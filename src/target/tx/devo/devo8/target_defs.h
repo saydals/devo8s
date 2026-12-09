@@ -16,7 +16,7 @@
 #define HAS_RTC             0
 #define HAS_VIBRATINGMOTOR  OPTIONAL
 #define HAS_DATALOG         1
-#define SUPPORT_SCANNER     1
+#define SUPPORT_SCANNER     0
 #define HAS_EXTRA_SWITCHES  0
 #define HAS_EXTRA_BUTTONS   0
 #define HAS_BUTTON_MATRIX_PULLUP 0
@@ -26,6 +26,7 @@
 #define HAS_EXTENDED_AUDIO  1
 #define HAS_AUDIO_UART      0
 #define HAS_MUSIC_CONFIG    1
+#define SUPPORT_XN297DUMP 0
 
 #ifdef BUILDTYPE_DEV
    #define DEBUG_WINDOW_SIZE 200

@@ -59,7 +59,7 @@ void AUDIO_Init() {
     }
 
 #ifndef _DEVO12_TARGET_H_
-    if ( PPMin_Mode() || Model.protocol == PROTOCOL_PPM ) {
+    if ( PPMin_Mode() || 0 ) {
         printf("Voice: Cannot initialize UART for extended-audio, PPM in use\n");
         UART_SetDataRate(0);
     }
@@ -161,9 +161,9 @@ void AUDIO_SetVolume() {
 
 #ifndef _DEVO12_TARGET_H_
 #if HAS_AUDIO_UART
-    if ( !Transmitter.audio_uart && (PPMin_Mode() || Model.protocol == PROTOCOL_PPM) ) {  // don't send volume command when using PPM port
+    if ( !Transmitter.audio_uart && (PPMin_Mode() || 0) ) {  // don't send volume command when using PPM port
 #else
-    if ( PPMin_Mode() || Model.protocol == PROTOCOL_PPM ) { // don't send volume command when using PPM port
+    if ( PPMin_Mode() || 0 ) { // don't send volume command when using PPM port
 #endif
         printf("Voice: PPM port in use, cannot set volume\n");
         return;
@@ -219,9 +219,9 @@ int AUDIO_VoiceAvailable() {
 #endif  // BUILDTYPE_DEV
 #ifndef _DEVO12_TARGET_H_
 #if HAS_AUDIO_UART
-    if ( !Transmitter.audio_uart && (PPMin_Mode() || Model.protocol == PROTOCOL_PPM) ) {  // don't send play command when using PPM port
+    if ( !Transmitter.audio_uart && (PPMin_Mode() || 0) ) {  // don't send play command when using PPM port
 #else
-    if ( PPMin_Mode() || Model.protocol == PROTOCOL_PPM ) { // don't send play command when using PPM port
+    if ( PPMin_Mode() || 0 ) { // don't send play command when using PPM port
 #endif
         printf("Voice: PPM port in use\n");
         num_audio = 0;  // Reset queue when audio not available

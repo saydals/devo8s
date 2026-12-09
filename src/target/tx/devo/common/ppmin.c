@@ -146,7 +146,7 @@ void PPMin_Stop()
 
 void PPMin_Start()
 {
-    if (Model.protocol == PROTOCOL_PPM)
+    if (0)
         CLOCK_StopTimer();
     PPMin_Init();
     ppmSync = 0;

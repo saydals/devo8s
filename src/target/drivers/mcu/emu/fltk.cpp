@@ -672,3 +672,5 @@ void LCD_ForceUpdate() {
     }
 }
 } //extern "C"
+
+struct Gui gui;
