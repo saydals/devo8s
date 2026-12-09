@@ -696,10 +696,6 @@ static u16 serial_cb()
 static void initialize()
 {
     CLOCK_StopTimer();
-    if (PPMin_Mode())
-    {
-        return;
-    }
 #if HAS_EXTENDED_AUDIO
 #if HAS_AUDIO_UART
     if (!Transmitter.audio_uart)
