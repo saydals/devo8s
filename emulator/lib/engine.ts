@@ -272,10 +272,6 @@ export const TX_MENU_ITEMS: { name: string; page: PageId; simple?: SimplePageDef
     },
   },
   {
-    name: 'Scanner', page: 'simple',
-    simple: { title: 'Scanner', rows: [{ label: 'Scan CYRF', value: '2.4GHz' }], note: 'The scanner is not active in the emulator.' },
-  },
-  {
     name: 'XN297 Dump', page: 'simple',
     simple: { title: 'XN297 Dump', rows: [{ label: 'Listening', value: '' }], note: 'The dump receiver is not active in the emulator.' },
   },
