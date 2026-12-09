@@ -38,11 +38,6 @@ struct ImageMap TGLICO_GetImage(int idx);
  *  TXPOWER_100mW, // 20db
  *  TXPOWER_150mW, // 22db
  */
-static const char *_power_to_string()
-{
-    return radio_tx_power_val(Model.radio, Model.tx_power);
-}
-
 struct LabelDesc *get_box_font(u8 idx, u8 neg)
 {
     if(neg) {
@@ -416,10 +411,10 @@ void show_elements()
                 break;
             }
             case ELEM_BATTERY:
+                if (x >= 8) x -= 8;
                 GUI_CreateLabelBox(&gui->elem[i].box, x, y, w, h, &BATTERY_FONT, voltage_cb, NULL, NULL);
                 break; 
             case ELEM_TXPOWER:
-                GUI_CreateLabelBox(&gui->elem[i].box, x, y, w, h, &TINY_FONT, _power_to_string, NULL, NULL);
                 break; 
         }
     }
