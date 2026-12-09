@@ -411,7 +411,6 @@ void show_elements()
                 break;
             }
             case ELEM_BATTERY:
-                if (x >= 8) x -= 8;
                 GUI_CreateLabelBox(&gui->elem[i].box, x, y, w, h, &BATTERY_FONT, voltage_cb, NULL, NULL);
                 break; 
             case ELEM_TXPOWER:
