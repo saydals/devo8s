@@ -69,7 +69,7 @@ void PAGE_MainInit(int page)
         void (*cb)(guiObject_t *, const void *) = HAS_TOUCH ? press_icon2_cb : NULL;
         GUI_CreateIcon(&gui->modelico, 32, 0, &icons[ICON_MODELICO], cb, (void *)1);
     }
-    GUI_CreateLabelBox(&gui->name, (LCD_WIDTH-128)/2, 8, 128, 24, &MODELNAME_FONT,
+    GUI_CreateLabelBox(&gui->name, (LCD_WIDTH-192)/2, 6, 192, 30, &MODELNAME_FONT,
                                       NULL, press_icon_cb, Model.name);
 
     show_elements();
