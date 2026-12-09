@@ -54,11 +54,7 @@ void GUI_DrawLabelHelper(u16 obj_x, u16 obj_y, u16 obj_w, u16 obj_h, const char 
     if (desc->style == LABEL_LISTBOX) {
         LCD_SetFontColor(is_selected ? Display.listbox.fg_select : Display.listbox.fg_color);
     } else {
-        if (desc->style != LABEL_FILL && is_selected) {
-            LCD_SetFontColor(~desc->font_color);
-        } else {
-            LCD_SetFontColor(desc->font_color);
-        }
+        LCD_SetFontColor(desc->font_color);
     }
     LCD_PrintStringXY(txt_x, txt_y, str);
 }
