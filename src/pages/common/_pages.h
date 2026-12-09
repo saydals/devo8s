@@ -23,7 +23,6 @@
 #include "config/display.h"
 #include "rtc_config.h"
 #include "voiceconfig_page.h"
-#include "scanner_page.h"
 #include "xn297dump_page.h"
 #include "crsfconfig_page.h"
 #include "crsfdevice_page.h"
@@ -120,10 +119,6 @@ void PAGE_ChantestEvent();
 void PAGE_ChantestExit();
 void PAGE_ChantestModal(void(*return_page)(int page), int page);
 
-/* Scanner */
-void PAGE_ScannerInit(int page);
-void PAGE_ScannerEvent();
-void PAGE_ScannerExit();
 
 /* XN297 Dump */
 void PAGE_XN297DumpInit(int page);
