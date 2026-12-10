@@ -351,7 +351,7 @@ void TELEMETRY_Alarm()
                                         alarm->value) == alarm->above) {
             if (!alarm->state) {
                 alarm->state++;
-                alarm->limit_threshold_time = current_time + (alarm->threshold * 1000);
+                alarm->limit_threshold_time = current_time + ((alarm->threshold ? alarm->threshold : 1) * 1000);
 #ifdef DEBUG_TELEMALARM
                 printf("set: 0x%x\n\n", telem_idx);
 #endif

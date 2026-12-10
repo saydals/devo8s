@@ -111,25 +111,7 @@ static const char *limit_cb(guiObject_t *obj, int dir, void *data)
 
     alarm->value = GUI_TextSelectHelper(value, min, max, dir, small_step, big_step, NULL);
     TELEMETRY_GetValueStrByValue(tempstring, telem_src, alarm->value);
-    if (alarm->threshold > 0) {
-        char tmpstr[sizeof(tempstring)];
-        strlcpy(tmpstr, tempstring, sizeof(tmpstr));
-        snprintf(tempstring, sizeof(tempstring),
-            "%ds%s%s", alarm->threshold, ALARM_TH_SPACER, tmpstr);
-    }
     return tempstring;
-}
-
-static void limit_th_cb(guiObject_t *obj, void *data)
-{
-    (void)obj;
-    int idx = (long)data;
-    struct TelemetryAlarm *alarm = &Model.alarms[idx];
-    if (alarm->threshold < 9) {
-        alarm->threshold++;
-    } else {
-        alarm->threshold = 0;
-    }
 }
 
 static void sound_test_cb(guiObject_t *obj, void *data)

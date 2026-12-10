@@ -48,7 +48,7 @@ void PAGE_TelemconfigInit(int page)
            label_cb, NULL, (void *)i);
         GUI_CreateTextSelect(&gui->type[i], COL2, ROW1 + row_height * i, TEXTSELECT_96, NULL, telem_name_cb, (void *)i);
         GUI_CreateTextSelect(&gui->gtlt[i], COL3, ROW1 + row_height * i, TEXTSELECT_64, sound_test_cb, gtlt_cb, (void *)i);
-        GUI_CreateTextSelect(&gui->value[i], COL4, ROW1 + row_height * i, TEXTSELECT_96, limit_th_cb, limit_cb, (void *)i);
+        GUI_CreateTextSelect(&gui->value[i], COL4, ROW1 + row_height * i, TEXTSELECT_96, NULL, limit_cb, (void *)i);
     }
 }
 
