@@ -469,6 +469,11 @@ u8 LCD_ImageIsTransparent(const char *file)
         {
             return 1;
         }
+        /* V3/V4/V5 headers carry an explicit alpha mask */
+        if(*((u32 *)(buf + 0x0e)) >= 56 && *((u32 *)(buf + 0x42)) != 0)
+        {
+            return 1;
+        }
     }
     return 0;
 }
@@ -477,6 +482,9 @@ u8 LCD_ImageDimensions(const char *file, u16 *w, u16 *h)
 {
     FILE *fh;
     u8 buf[0x1a];
+    s32 iw, ih;
+    *w = 0;
+    *h = 0;
     fh = fopen(file, "r");
     if(! fh) {
         return 0;
@@ -489,9 +497,301 @@ u8 LCD_ImageDimensions(const char *file, u16 *w, u16 *h)
         return 0;
     }
     fclose(fh);
-    *w = *((u32 *)(buf + 0x12));
-    *h = *((u32 *)(buf + 0x16));
+    iw = *((s32 *)(buf + 0x12));
+    ih = *((s32 *)(buf + 0x16));
+    if(ih < 0) /* top-down BMP */
+        ih = -ih;
+    if(iw <= 0 || ih <= 0)
+        return 0;
+    *w = iw;
+    *h = ih;
     return 1;
+}
+
+/* Generic BMP decoder for non-native formats: converts 1/4/8bpp palette
+ * and 16/24/32bpp direct BMPs (BI_RGB defaults or arbitrary BI_BITFIELDS
+ * masks, top-down or bottom-up, headers of 40/52/56/108/124 bytes) to
+ * RGB565 on the fly, streaming row by row. Window semantics (w/h/x_off/
+ * y_off, 1:1 crop) match LCD_DrawWindowedImageFromFile. RLE-compressed
+ * and OS/2 CORE-header BMPs are rejected. Takes ownership of fh. */
+struct bmp_chan {
+    u32 mask;
+    int shift;
+    int bits;
+};
+
+static void bmp_chan_init(struct bmp_chan *c, u32 mask)
+{
+    c->mask = mask;
+    c->shift = 0;
+    c->bits = 0;
+    if (mask) {
+        while (! (mask & 1)) {
+            mask >>= 1;
+            c->shift++;
+        }
+        while (mask & 1) {
+            mask >>= 1;
+            c->bits++;
+        }
+    }
+}
+
+static int bmp_chan_valid(const struct bmp_chan *c, u16 bpp)
+{
+    if (! c->mask || c->bits == 0 || c->bits > 16)
+        return 0;
+    if (bpp < 32 && (c->mask >> bpp))
+        return 0;
+    return (c->mask >> c->shift) == ((1u << c->bits) - 1);
+}
+
+static unsigned bmp_scale_chan(unsigned val, int bits, unsigned maxout)
+{
+    unsigned maxin;
+    if (bits == 0)
+        return 0;
+    maxin = (1u << bits) - 1;
+    if (maxin == maxout)
+        return val;
+    return (val * maxout + (maxin >> 1)) / maxin;
+}
+
+static u16 bmp_convert_direct(u32 v, const struct bmp_chan *r, const struct bmp_chan *g, const struct bmp_chan *b)
+{
+    unsigned rv = bmp_scale_chan((v & r->mask) >> r->shift, r->bits, 31);
+    unsigned gv = bmp_scale_chan((v & g->mask) >> g->shift, g->bits, 63);
+    unsigned bv = bmp_scale_chan((v & b->mask) >> b->shift, b->bits, 31);
+    return (u16)((rv << 11) | (gv << 5) | bv);
+}
+
+#define BMP_CHUNK 256
+struct bmp_cursor {
+    FILE *fh;
+    u8 buf[BMP_CHUNK];
+    unsigned len;
+    unsigned pos;
+};
+
+static int bmp_next_byte(struct bmp_cursor *c)
+{
+    if (c->pos >= c->len) {
+        c->len = fread(c->buf, 1, sizeof(c->buf), c->fh);
+        c->pos = 0;
+        if (c->len == 0)
+            return -1;
+    }
+    return c->buf[c->pos++];
+}
+
+static u16 bmp_palette[256];
+
+static void bmp_draw_generic(FILE *fh, u16 x, u16 y, const char *file, s16 w, s16 h, u16 x_off, u16 y_off)
+{
+    u8 hdr[0x46];
+    u32 pixoff, hdrsize, compression, clrused;
+    s32 img_w_s, img_h_s;
+    u32 img_w, img_h, stride;
+    u16 planes, bpp;
+    int top_down;
+    struct bmp_chan rchan, gchan, bchan, achan;
+    struct bmp_cursor cur;
+    int need_resync = 0;
+    int failed = 0;
+    u32 row;
+
+    fseek(fh, 0, SEEK_SET);
+    if (fread(hdr, 0x46, 1, fh) != 1 || hdr[0] != 'B' || hdr[1] != 'M') {
+        fclose(fh);
+        return;
+    }
+    pixoff = *((u32 *)(hdr + 0x0a));
+    hdrsize = *((u32 *)(hdr + 0x0e));
+    img_w_s = *((s32 *)(hdr + 0x12));
+    img_h_s = *((s32 *)(hdr + 0x16));
+    planes = *((u16 *)(hdr + 0x1a));
+    bpp = *((u16 *)(hdr + 0x1c));
+    compression = *((u32 *)(hdr + 0x1e));
+    clrused = *((u32 *)(hdr + 0x2e));
+    top_down = img_h_s < 0;
+    img_w = (u32)img_w_s;
+    img_h = top_down ? (u32)(-img_h_s) : (u32)img_h_s;
+    if (planes != 1 || ! (hdrsize == 40 || hdrsize == 52 || hdrsize == 56 || hdrsize == 108 || hdrsize == 124)
+        || (compression != 0 && compression != 3)
+        || ! (bpp == 1 || bpp == 4 || bpp == 8 || bpp == 16 || bpp == 24 || bpp == 32)
+        || img_w_s <= 0 || img_h_s == 0 || img_w > 4096 || img_h > 4096
+        || (bpp <= 8 && compression != 0))
+    {
+        printf("DEBUG: LCD_DrawWindowedImageFromFile: BMP Format not correct\n");
+        fclose(fh);
+        return;
+    }
+    memset(&rchan, 0, sizeof(rchan));
+    memset(&gchan, 0, sizeof(gchan));
+    memset(&bchan, 0, sizeof(bchan));
+    memset(&achan, 0, sizeof(achan));
+    if (bpp > 8) {
+        u32 rm, gm, bm, am = 0;
+        if (compression == 3) {
+            rm = *((u32 *)(hdr + 0x36));
+            gm = *((u32 *)(hdr + 0x3a));
+            bm = *((u32 *)(hdr + 0x3e));
+            if (hdrsize >= 56)
+                am = *((u32 *)(hdr + 0x42));
+        } else if (bpp == 16) {
+            rm = 0x7c00; gm = 0x03e0; bm = 0x001f;
+        } else { /* 24/32 BI_RGB: byte order B,G,R[,unused] */
+            rm = 0x00ff0000; gm = 0x0000ff00; bm = 0x000000ff;
+        }
+        bmp_chan_init(&rchan, rm);
+        bmp_chan_init(&gchan, gm);
+        bmp_chan_init(&bchan, bm);
+        bmp_chan_init(&achan, am);
+        if (! bmp_chan_valid(&rchan, bpp) || ! bmp_chan_valid(&gchan, bpp) || ! bmp_chan_valid(&bchan, bpp)
+            || (am && ! bmp_chan_valid(&achan, bpp)))
+        {
+            printf("DEBUG: LCD_DrawWindowedImageFromFile: BMP Format not correct\n");
+            fclose(fh);
+            return;
+        }
+    } else {
+        u32 count = clrused ? clrused : (1u << bpp);
+        u32 i;
+        if (count > 256)
+            count = 256;
+        memset(bmp_palette, 0, sizeof(bmp_palette));
+        fseek(fh, 14 + hdrsize, SEEK_SET);
+        for (i = 0; i < count; i++) {
+            u8 e[4];
+            if (fread(e, 4, 1, fh) != 1)
+                break;
+            /* RGBQUAD entry: blue, green, red, reserved */
+            bmp_palette[i] = (u16)(((e[2] >> 3) << 11) | ((e[1] >> 2) << 5) | (e[0] >> 3));
+        }
+    }
+    if (w < 0)
+        w = (s16)img_w;
+    if (h < 0)
+        h = (s16)img_h;
+    if ((u32)x_off + (u32)(u16)w > img_w || (u32)y_off + (u32)(u16)h > img_h)
+    {
+        printf("DEBUG: LCD_DrawWindowedImageFromFile (%s): Dimensions asked for are out of bounds\n", file);
+        printf("size: (%d x %d) bounds(%d x %d)\n", (u16)img_w, (u16)img_h, (u16)(w + x_off), (u16)(h + y_off));
+        fclose(fh);
+        return;
+    }
+    stride = ((img_w * bpp + 31) / 32) * 4;
+    cur.fh = fh;
+    LCD_DrawStart(x, y, x + w - 1, y + h - 1, top_down ? DRAW_NWSE : DRAW_SWNE);
+    for (row = 0; row < (u32)(u16)h && ! failed; row++) {
+        u32 file_row = top_down ? (y_off + row) : (img_h - (y_off + (u32)(u16)h) + row);
+        u16 dst_y = top_down ? (y + row) : (y + h - 1 - row);
+        u32 i;
+        int cur_byte = 0;
+        int second_half = 0;  /* 4bpp: next pixel is low nibble of cur_byte */
+        int bits_left = 0;    /* 1bpp: bits remaining in cur_byte */
+        fseek(fh, pixoff + file_row * stride + (x_off * bpp) / 8, SEEK_SET);
+        cur.len = 0;
+        cur.pos = 0;
+        if (bpp == 4) {
+            second_half = (x_off & 1) ? 1 : 0;
+            if (second_half) {
+                cur_byte = bmp_next_byte(&cur);
+                if (cur_byte < 0)
+                    failed = 1;
+            }
+        } else if (bpp == 1) {
+            cur_byte = bmp_next_byte(&cur);
+            if (cur_byte < 0) {
+                failed = 1;
+            } else {
+                cur_byte <<= (x_off % 8);
+                bits_left = 8 - (x_off % 8);
+            }
+        }
+        for (i = 0; i < (u32)(u16)w && ! failed; i++) {
+            u16 color = 0;
+            int transparent = 0;
+            int b1, b2, b3, b4;
+            u32 v;
+            switch (bpp) {
+            case 32:
+                b1 = bmp_next_byte(&cur);
+                b2 = bmp_next_byte(&cur);
+                b3 = bmp_next_byte(&cur);
+                b4 = bmp_next_byte(&cur);
+                if (b1 < 0 || b2 < 0 || b3 < 0 || b4 < 0) { failed = 1; break; }
+                v = (u32)b1 | ((u32)b2 << 8) | ((u32)b3 << 16) | ((u32)b4 << 24);
+                color = bmp_convert_direct(v, &rchan, &gchan, &bchan);
+                if (achan.mask && ((v & achan.mask) >> achan.shift) == 0)
+                    transparent = 1;
+                break;
+            case 24:
+                b1 = bmp_next_byte(&cur);
+                b2 = bmp_next_byte(&cur);
+                b3 = bmp_next_byte(&cur);
+                if (b1 < 0 || b2 < 0 || b3 < 0) { failed = 1; break; }
+                v = (u32)b1 | ((u32)b2 << 8) | ((u32)b3 << 16);
+                color = bmp_convert_direct(v, &rchan, &gchan, &bchan);
+                if (achan.mask && ((v & achan.mask) >> achan.shift) == 0)
+                    transparent = 1;
+                break;
+            case 16:
+                b1 = bmp_next_byte(&cur);
+                b2 = bmp_next_byte(&cur);
+                if (b1 < 0 || b2 < 0) { failed = 1; break; }
+                v = (u32)b1 | ((u32)b2 << 8);
+                color = bmp_convert_direct(v, &rchan, &gchan, &bchan);
+                if (achan.mask && ((v & achan.mask) >> achan.shift) == 0)
+                    transparent = 1;
+                break;
+            case 8:
+                b1 = bmp_next_byte(&cur);
+                if (b1 < 0) { failed = 1; break; }
+                color = bmp_palette[b1 & 0xff];
+                break;
+            case 4:
+                if (! second_half) {
+                    cur_byte = bmp_next_byte(&cur);
+                    if (cur_byte < 0) { failed = 1; break; }
+                    color = bmp_palette[(cur_byte >> 4) & 0x0f];
+                    second_half = 1;
+                } else {
+                    color = bmp_palette[cur_byte & 0x0f];
+                    second_half = 0;
+                }
+                break;
+            default: /* 1bpp */
+                color = bmp_palette[(cur_byte >> 7) & 1];
+                cur_byte <<= 1;
+                if (--bits_left == 0 && i + 1 < (u32)(u16)w) {
+                    cur_byte = bmp_next_byte(&cur);
+                    if (cur_byte < 0) { failed = 1; break; }
+                    bits_left = 8;
+                }
+                break;
+            }
+            if (failed)
+                break;
+            if (LCD_DEPTH == 1)
+                color = (color & 0x8410) == 0x8410 ? 0 : 0xffff;
+#ifdef TRANSPARENT_COLOR
+            LCD_DrawPixel(transparent ? TRANSPARENT_COLOR : color);
+#else
+            if (transparent) {
+                need_resync = 1;
+            } else if (need_resync) {
+                LCD_DrawPixelXY(x + i, dst_y, color);
+                need_resync = 0;
+            } else {
+                LCD_DrawPixel(color);
+            }
+#endif
+        }
+        CLOCK_ResetWatchdog();
+    }
+    LCD_DrawStop();
+    fclose(fh);
 }
 
 void LCD_DrawWindowedImageFromFile(u16 x, u16 y, const char *file, s16 w, s16 h, u16 x_off, u16 y_off)
@@ -524,6 +824,18 @@ void LCD_DrawWindowedImageFromFile(u16 x, u16 y, const char *file, s16 w, s16 h,
         return;
     }
     compression = *((u32 *)(buf + 0x1e));
+    {
+        /* Native fast path: 16bpp BI_BITFIELDS with 565 masks or 1555+alpha
+         * masks is handled by the original code below. Everything else is
+         * converted by the generic decoder. bmp_draw_generic() closes fh. */
+        int native = *((u16 *)(buf + 0x1a)) == 1 && *((u16 *)(buf + 0x1c)) == 16 && compression == 3
+            && (((*((u16 *)(buf + 0x36)) == 0xf800 && *((u16 *)(buf + 0x3a)) == 0x07e0 && *((u16 *)(buf + 0x3e)) == 0x001f))
+             || (*((u16 *)(buf + 0x36)) == 0x7c00 && *((u16 *)(buf + 0x3a)) == 0x03e0 && *((u16 *)(buf + 0x3e)) == 0x001f && *((u16 *)(buf + 0x42)) == 0x8000));
+        if (! native) {
+            bmp_draw_generic(fh, x, y, file, w, h, x_off, y_off);
+            return;
+        }
+    }
     if(*((u16 *)(buf + 0x1a)) != 1      /* 1 plane */
        || *((u16 *)(buf + 0x1c)) != 16  /* 16bpp */
        || (compression != 0 && compression != 3)  /* BI_RGB or BI_BITFIELDS */
