@@ -29,7 +29,6 @@ struct pagemem {
         struct xn297dump_page xn297dump_page;
 #endif
 #if HAS_MUSIC_CONFIG
-        struct voiceconfig_page voiceconfig_page;
 #endif
 #if SUPPORT_CRSF_CONFIG
         struct crsfconfig_page crsfconfig_page;

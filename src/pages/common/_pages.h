@@ -22,7 +22,6 @@
 #include "_menus.h"
 #include "config/display.h"
 #include "rtc_config.h"
-#include "voiceconfig_page.h"
 #include "xn297dump_page.h"
 #include "crsfconfig_page.h"
 #include "crsfdevice_page.h"
@@ -164,10 +163,6 @@ void PAGE_DebuglogInit();
 void PAGE_DebuglogEvent();
 void PAGE_DebuglogExit();
 
-/* Voiceconfig */
-void PAGE_VoiceconfigInit();
-void PAGE_VoiceconfigEvent();
-void PAGE_VoiceconfigExit();
 
 /* CRSF config */
 void PAGE_CrsfconfigInit();
