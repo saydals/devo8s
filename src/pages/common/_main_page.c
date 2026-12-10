@@ -190,6 +190,10 @@ void PAGE_MainEvent()
                     int alarm = TELEMETRY_HasAlarm(src - NUM_RTC - NUM_TIMERS);
                     if (alarm || ! TELEMETRY_IsUpdated(0xff)) {
                         GUI_SetLabelDesc(&gui->elem[i].box, get_box_font(type == ELEM_BIGBOX ? 0 : 2, 1));
+                        if (mp->elem[i] != val) {
+                            mp->elem[i] = val;
+                            GUI_Redraw(&gui->elem[i].box);
+                        }
                     } else if(mp->elem[i] != val) {
                         GUI_SetLabelDesc(&gui->elem[i].box, get_box_font(type == ELEM_BIGBOX ? 0 : 2, 0));
                         mp->elem[i] = val;
