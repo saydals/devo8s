@@ -28,7 +28,7 @@ enum {
 };
 #endif
 
-#define LINE_HEIGHT    28
+#define LINE_HEIGHT    24
 #define HEADER_HEIGHT  40
 #define LINE_SPACE     20
 
@@ -38,8 +38,8 @@ static int row_cb(int absrow, int relrow, int y, void *data)
 {
     (void)data;
 
-    GUI_CreateLabelBox(&gui->name[relrow], LCD_WIDTH/2-100, y,
-            200 - ARROW_WIDTH, LINE_HEIGHT, &BIGBOX_FONT, crsfconfig_str_cb, press_cb, (void *)absrow);
+    GUI_CreateLabelBox(&gui->name[relrow], (LCD_WIDTH - (LCD_WIDTH*9/10))/2, y,
+            (LCD_WIDTH*9/10) - ARROW_WIDTH, LINE_HEIGHT, &BIGBOX_FONT, crsfconfig_str_cb, press_cb, (void *)absrow);
     return 1;
 }
 
