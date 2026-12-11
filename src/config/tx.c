@@ -44,6 +44,7 @@ const char VIBRATION[] = "vibration";
 const char POWER_ALARM[] = "power_alarm";
 
 const char BATT_ALARM[] = "batt_alarm";
+const char BATT_CALIB[] = "batt_calib";
 const char BATT_CRITICAL[] = "batt_critical";
 const char BATT_WARNING_INTERVAL[] = "batt_warning_interval";
 
@@ -137,6 +138,10 @@ static int ini_handler(void* user, const char* section, const char* name, const 
         }
         if (MATCH_KEY(BATT_ALARM)) {
             t->batt_alarm = atoi(value);
+            return 1;
+        }
+        if (MATCH_KEY(BATT_CALIB)) {
+            t->batt_calib = atoi(value);
             return 1;
         }
         if (MATCH_KEY(BATT_CRITICAL)) {
@@ -274,6 +279,7 @@ void CONFIG_WriteTx()
     fprintf(fh, "%s=%d\n", VIBRATION, Transmitter.vibration_state);
     fprintf(fh, "%s=%d\n", POWER_ALARM, Transmitter.power_alarm);
     fprintf(fh, "%s=%d\n", BATT_ALARM, Transmitter.batt_alarm);
+    fprintf(fh, "%s=%d\n", BATT_CALIB, Transmitter.batt_calib);
     fprintf(fh, "%s=%d\n", BATT_CRITICAL, Transmitter.batt_critical);
     fprintf(fh, "%s=%d\n", BATT_WARNING_INTERVAL, Transmitter.batt_warning_interval);
     fprintf(fh, "%s=%d\n", SPLASH_DELAY, Transmitter.splash_delay);
@@ -323,6 +329,7 @@ void CONFIG_LoadTx()
     Transmitter.vibration_state = 0; // default to off since only devo10 support it
     Transmitter.power_alarm = 0;     // default to off
     Transmitter.batt_alarm = DEFAULT_BATTERY_ALARM;
+    Transmitter.batt_calib = 100;
     Transmitter.batt_critical = DEFAULT_BATTERY_CRITICAL;
     Transmitter.batt_warning_interval = DEFAULT_BATTERY_WARNING_INTERVAL;
     Transmitter.splash_delay = DEFAULT_SPLASH_DELAY;
