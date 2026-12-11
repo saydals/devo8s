@@ -329,7 +329,7 @@ void CONFIG_LoadTx()
     Transmitter.vibration_state = 0; // default to off since only devo10 support it
     Transmitter.power_alarm = 0;     // default to off
     Transmitter.batt_alarm = DEFAULT_BATTERY_ALARM;
-    Transmitter.batt_calib = 100;
+    Transmitter.batt_calib = 1000;
     Transmitter.batt_critical = DEFAULT_BATTERY_CRITICAL;
     Transmitter.batt_warning_interval = DEFAULT_BATTERY_WARNING_INTERVAL;
     Transmitter.splash_delay = DEFAULT_SPLASH_DELAY;

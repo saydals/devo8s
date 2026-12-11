@@ -70,7 +70,7 @@ struct Transmitter {
 #endif
     enum Mode mode;
     u16 batt_alarm;
-    u8 batt_calib;
+    u16 batt_calib;
     u16 batt_critical;
     u16 batt_warning_interval;
     u16 telem_alert_interval;
