@@ -390,6 +390,8 @@ void show_elements()
                             show_box_cb,
                             press_box_cb,
                             (void *)((long)src));
+                if (src > NUM_RTC + NUM_TIMERS && src <= NUM_RTC + NUM_TIMERS + NUM_TELEM)
+                    GUI_Redraw(&gui->elem[i].box);
                 break;
             }
             case ELEM_BAR:
