@@ -14,7 +14,8 @@
  */
 
 static guiLabel_t batcalib_volt_lbl;
-static guiTextSelect_t batcalib_pct_ts;
+static guiLabel_t batcalib_pct_lbl;
+static struct buttonAction batcalib_action;
 
 static const char *batcalib_volt_cb(guiObject_t *obj, const void *data)
 {
@@ -25,19 +26,33 @@ static const char *batcalib_volt_cb(guiObject_t *obj, const void *data)
     return tempstring;
 }
 
-static const char *batcalib_pct_cb(guiObject_t *obj, int dir, void *data)
+static const char *batcalib_pct_cb(guiObject_t *obj, const void *data)
 {
     (void)obj;
     (void)data;
-    u8 changed = 0;
-    int val = GUI_TextSelectHelper(Transmitter.batt_calib ? Transmitter.batt_calib : 1000, 800, 1200, dir, 1, 10, &changed);
-    Transmitter.batt_calib = val;
-    if (changed) {
-        CONFIG_SaveTxIfNeeded();
-        GUI_Redraw((guiObject_t *)&batcalib_volt_lbl);
-    }
-    sprintf(tempstring, "%d.%d%%", val / 10, val % 10);
+    sprintf(tempstring, "%d.%d%%", (Transmitter.batt_calib ? Transmitter.batt_calib : 1000) / 10,
+            (Transmitter.batt_calib ? Transmitter.batt_calib : 1000) % 10);
     return tempstring;
+}
+
+static unsigned _batcalib_action_cb(u32 button, unsigned flags, void *data)
+{
+    (void)data;
+    if (flags & BUTTON_PRESS) {
+        int val = Transmitter.batt_calib ? Transmitter.batt_calib : 1000;
+        if (button == BUT_UP || button == BUT_RIGHT) {
+            if (val < 1200) val++;
+        } else if (button == BUT_DOWN || button == BUT_LEFT) {
+            if (val > 800) val--;
+        }
+        if (val != (Transmitter.batt_calib ? Transmitter.batt_calib : 1000)) {
+            Transmitter.batt_calib = val;
+            CONFIG_SaveTxIfNeeded();
+            GUI_Redraw((guiObject_t *)&batcalib_volt_lbl);
+            GUI_Redraw((guiObject_t *)&batcalib_pct_lbl);
+        }
+    }
+    return 0;
 }
 
 void PAGE_BatCalibInit(int page)
@@ -49,6 +64,9 @@ void PAGE_BatCalibInit(int page)
     if (Transmitter.batt_calib < 800 || Transmitter.batt_calib > 1200)
         Transmitter.batt_calib = 1000;
 
+    BUTTON_RegisterCallback(&batcalib_action,
+          CHAN_ButtonMask(BUT_UP) | CHAN_ButtonMask(BUT_DOWN) | CHAN_ButtonMask(BUT_LEFT) | CHAN_ButtonMask(BUT_RIGHT),
+          BUTTON_PRESS | BUTTON_LONGPRESS | BUTTON_PRIORITY, _batcalib_action_cb, NULL);
     GUI_CreateLabelBox(&batcalib_volt_lbl, (LCD_WIDTH-160)/2, 40, 160, 40, &BIGBOX_FONT, batcalib_volt_cb, NULL, NULL);
-    GUI_CreateTextSelectPlate(&batcalib_pct_ts, (LCD_WIDTH-160)/2, 100, 160, 40, &BIGBOX_FONT, NULL, batcalib_pct_cb, NULL);
+    GUI_CreateLabelBox(&batcalib_pct_lbl, (LCD_WIDTH-160)/2, 100, 160, 40, &BIGBOX_FONT, batcalib_pct_cb, NULL, NULL);
 }
