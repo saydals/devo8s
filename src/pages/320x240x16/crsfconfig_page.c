@@ -28,7 +28,7 @@ enum {
 };
 #endif
 
-#define LINE_HEIGHT    18
+#define LINE_HEIGHT    28
 #define HEADER_HEIGHT  40
 #define LINE_SPACE     20
 
@@ -39,7 +39,7 @@ static int row_cb(int absrow, int relrow, int y, void *data)
     (void)data;
 
     GUI_CreateLabelBox(&gui->name[relrow], LCD_WIDTH/2-100, y,
-            200 - ARROW_WIDTH, LINE_HEIGHT, &LABEL_FONT, crsfconfig_str_cb, press_cb, (void *)absrow);
+            200 - ARROW_WIDTH, LINE_HEIGHT, &BIGBOX_FONT, crsfconfig_str_cb, press_cb, (void *)absrow);
     return 1;
 }
 
@@ -49,8 +49,8 @@ void PAGE_CrsfconfigInit(int page)
     PAGE_SetModal(0);
 
     memset(crsf_devices, 0, sizeof crsf_devices);
-    strlcpy(deviation.name, Model.name, CRSF_MAX_NAME_LEN);
-    memcpy((void *)&crsf_devices[CRSF_MAX_DEVICES-1], (void *)&deviation, sizeof (crsf_device_t));
+    strlcpy(deviation.name, "ELRS Configuration", CRSF_MAX_NAME_LEN);
+    memcpy((void *)&crsf_devices[0], (void *)&deviation, sizeof (crsf_device_t));
     CRSF_ping_devices(ADDR_BROADCAST);    // ask all TBS devices to respond with device info
 
     PAGE_ShowHeader(PAGE_GetName(PAGEID_CRSFCFG));

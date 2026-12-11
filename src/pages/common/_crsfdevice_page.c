@@ -750,10 +750,16 @@ static void parse_device(u8* buffer, crsf_device_t *device) {
 static void add_device(u8 *buffer) {
     for (int i=0; i < CRSF_MAX_DEVICES; i++) {
         if (crsf_devices[i].address == buffer[2]        //  device already in table
-         || crsf_devices[i].address == 0                //  not found, add to table
-         || crsf_devices[i].address == ADDR_RADIO) {    //  replace deviation device if necessary
+         || crsf_devices[i].address == 0) {             //  not found, add to table
             parse_device(buffer, &crsf_devices[i]);
-            break;
+            return;
+        }
+    }
+    // no empty slot: replace deviation device if necessary
+    for (int i=0; i < CRSF_MAX_DEVICES; i++) {
+        if (crsf_devices[i].address == ADDR_RADIO) {
+            parse_device(buffer, &crsf_devices[i]);
+            return;
         }
     }
     //  no new device added if no more space in table
