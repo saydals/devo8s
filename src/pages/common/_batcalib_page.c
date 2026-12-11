@@ -40,9 +40,9 @@ static unsigned _batcalib_action_cb(u32 button, unsigned flags, void *data)
     (void)data;
     if (flags & BUTTON_PRESS) {
         int val = Transmitter.batt_calib ? Transmitter.batt_calib : 1000;
-        if (button == BUT_UP || button == BUT_RIGHT) {
+        if (CHAN_ButtonIsPressed(button, BUT_UP) || CHAN_ButtonIsPressed(button, BUT_RIGHT)) {
             if (val < 1200) val++;
-        } else if (button == BUT_DOWN || button == BUT_LEFT) {
+        } else if (CHAN_ButtonIsPressed(button, BUT_DOWN) || CHAN_ButtonIsPressed(button, BUT_LEFT)) {
             if (val > 800) val--;
         }
         if (val != (Transmitter.batt_calib ? Transmitter.batt_calib : 1000)) {
