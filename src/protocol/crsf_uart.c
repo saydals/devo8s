@@ -36,6 +36,7 @@
 volatile uint16_t crcErrorCount;
 static const u32 bitrates[] = { 115200, 416666, 420000, 921600, 1875000 };
 static s8 new_bitrate_index = -1;
+/* Keep CRSF_OPT_* constants in sync with this array order */
 static const char * const crsf_opts[] = {
   _tr_noop("Bit Rate"), "115.2k (Low)", "416.6k (TBS)", "420k (ELRS)", "921.6k (Fast)", "1.875M (Max)", NULL,
   _tr_noop("Show Hidden"), "No", "Yes", NULL,
@@ -139,6 +140,12 @@ void protocol_module_info(module_type_t type, u32 firmware_id) {
 };
 inline u8 protocol_module_is_elrs(u8 maj_version) { return MODULE_IS_ELRS && (((module_firmware_id >> 16) & 0xff) >= maj_version); }
 inline u8 protocol_elrs_is_armed() { return elrs_info.flags & FLAG_ARMD; }
+/* Indices into crsf_opts[] (must track the array order above) */
+#define CRSF_OPT_BITRATE     0
+#define CRSF_OPT_SHOWHIDDEN  7
+#define CRSF_OPT_ELRSARM     11
+#define CRSF_OPT_DUPLEX      24
+
 void protocol_read_params(u8 device_idx, crsf_param_t params[]) {
     params[0].device = device_idx;            // device index of device parameter belongs to
     params[0].id = 1;                // Parameter number (starting from 1)
@@ -146,7 +153,7 @@ void protocol_read_params(u8 device_idx, crsf_param_t params[]) {
     params[0].type = TEXT_SELECTION;  // (Parameter type definitions and hidden bit)
     params[0].hidden = 0;            // set if hidden
     params[0].loaded = 1;
-    params[0].name = (char*)crsf_opts[0];           // Null-terminated string
+    params[0].name = (char*)crsf_opts[CRSF_OPT_BITRATE];           // Null-terminated string
     params[0].value = "115.2k (Low)\000416.6k (TBS)\000420k (ELRS)\000921.6k (Fast)\0001.875M (Max)";    // must match crsf_opts
     params[0].default_value = 0;  // size depending on data type. Not present for COMMAND.
     params[0].min_value = 0;        // not sent for string type
@@ -162,7 +169,7 @@ void protocol_read_params(u8 device_idx, crsf_param_t params[]) {
     params[1].type = TEXT_SELECTION;  // (Parameter type definitions and hidden bit)
     params[1].hidden = 0;            // set if hidden
     params[1].loaded = 1;
-    params[1].name = (char*)crsf_opts[6];           // Null-terminated string
+    params[1].name = (char*)crsf_opts[CRSF_OPT_SHOWHIDDEN];           // Null-terminated string
     params[1].value = "No\000Yes";    // must match crsf_opts
     params[1].default_value = 0;  // size depending on data type. Not present for COMMAND.
     params[1].min_value = 0;        // not sent for string type
@@ -178,7 +185,7 @@ void protocol_read_params(u8 device_idx, crsf_param_t params[]) {
     params[2].type = TEXT_SELECTION;  // (Parameter type definitions and hidden bit)
     params[2].hidden = 0;            // set if hidden
     params[2].loaded = 1;
-    params[2].name = (char*)crsf_opts[10];           // Null-terminated string
+    params[2].name = (char*)crsf_opts[CRSF_OPT_ELRSARM];           // Null-terminated string
     params[2].value = "CH5 (Std)\000Virt1\000Virt2\000Virt3\000Virt4\000Virt5\000Virt6\000Virt7\000Virt8\000Virt9\000Virt10";
     params[2].default_value = 0;  // size depending on data type. Not present for COMMAND.
     params[2].min_value = 0;        // not sent for string type
@@ -194,7 +201,7 @@ void protocol_read_params(u8 device_idx, crsf_param_t params[]) {
     params[3].type = TEXT_SELECTION;  // (Parameter type definitions and hidden bit)
     params[3].hidden = 0;            // set if hidden
     params[3].loaded = 1;
-    params[3].name = (char*)crsf_opts[23];           // Null-terminated string
+    params[3].name = (char*)crsf_opts[CRSF_OPT_DUPLEX];           // Null-terminated string
     params[3].value = "Half (1W)\000Full (2W)";    // must match crsf_opts
     params[3].default_value = 0;  // size depending on data type. Not present for COMMAND.
     params[3].min_value = 0;        // not sent for string type

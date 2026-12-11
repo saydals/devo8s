@@ -76,10 +76,7 @@ void PAGE_Exit()
 // Pages that need special handling before saving on power off or battery low
 void PAGE_Test(void)
 {
-    if (cur_page == PAGEID_RANGE) {
-        PAGE_RangeExit();
-        PAGE_RangeInit(0);
-    }
+
 }
 
 

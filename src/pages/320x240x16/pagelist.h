@@ -72,7 +72,6 @@ PAGEDEF(PAGEID_CRSFDEVICE, PAGE_CrsfdeviceInit, PAGE_CRSFDeviceEvent, NULL,     
 PAGEDEF(PAGEID_TXCFG,    PAGE_TxConfigureInit, NULL,                  NULL,               TX_MENU,     _tr_noop("Transmitter config"))
 PAGEDEF(PAGEID_CHANMON,  PAGE_ChantestInit,    PAGE_ChantestEvent,    PAGE_ChantestExit,  TX_MENU,     _tr_noop("Channel monitor"))
 PAGEDEF(PAGEID_TELEMMON, PAGE_TelemtestInit,   PAGE_TelemtestEvent,   NULL,               TX_MENU,     _tr_noop("Telemetry monitor"))
-PAGEDEF(PAGEID_RANGE,    PAGE_RangeInit,       NULL,	              PAGE_RangeExit,     TX_MENU,     _tr_noop("Range Test"))
 PAGEDEF(PAGEID_INPUTMON, PAGE_InputtestInit,   PAGE_ChantestEvent,    PAGE_ChantestExit,  TX_MENU,     _tr_noop("Input monitor"))
 PAGEDEF(PAGEID_BTNMON,   PAGE_ButtontestInit,  PAGE_ChantestEvent,    PAGE_ChantestExit,  TX_MENU,     _tr_noop("Button monitor"))
 #if SUPPORT_XN297DUMP

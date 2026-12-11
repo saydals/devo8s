@@ -19,7 +19,6 @@ struct pagemem {
         struct model_page model_page;
         struct timer_page timer_page;
         struct chantest_page chantest_page;
-        struct range_page range_page;
         struct gyrosense_page gyrosense_page;
         struct switchassign_page switchassign_page;
 #if SUPPORT_SCANNER
