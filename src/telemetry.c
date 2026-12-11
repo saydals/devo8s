@@ -61,8 +61,8 @@ void _get_value_str(char *str, s32 value, u8 decimals, char units)
         len -= decimals;
     }
     if (units == 'w') {
-        str[len++] = 'm';
-        str[len++] = 'w';
+        str[len++] = 'M';
+        str[len++] = 'W';
     } else {
         str[len++] = units;
     }
