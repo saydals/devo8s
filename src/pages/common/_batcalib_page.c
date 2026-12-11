@@ -49,6 +49,6 @@ void PAGE_BatCalibInit(int page)
     if (Transmitter.batt_calib < 800 || Transmitter.batt_calib > 1200)
         Transmitter.batt_calib = 1000;
 
-    GUI_CreateLabelBox(&batcalib_volt_lbl, 60, 60, 80, 20, &BATTERY_FONT, batcalib_volt_cb, NULL, NULL);
-    GUI_CreateTextSelect(&batcalib_pct_ts, 60, 90, TEXTSELECT_64, NULL, batcalib_pct_cb, NULL);
+    GUI_CreateLabelBox(&batcalib_volt_lbl, (LCD_WIDTH-160)/2, 40, 160, 40, &BIGBOX_FONT, batcalib_volt_cb, NULL, NULL);
+    GUI_CreateTextSelectPlate(&batcalib_pct_ts, (LCD_WIDTH-160)/2, 100, 160, 40, &BIGBOX_FONT, NULL, batcalib_pct_cb, NULL);
 }
