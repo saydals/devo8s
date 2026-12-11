@@ -343,6 +343,11 @@ void TELEMETRY_Alarm()
     telem_idx = (telem_idx + 1) % TELEM_NUM_ALARMS;
     struct TelemetryAlarm *alarm = &Model.alarms[telem_idx];
 
+    if (alarm->src == 0) {
+        TELEMETRY_ResetAlarm(telem_idx);
+        return;
+    }
+
     if (current_time >= alarm->alarm_time) {
         alarm->alarm_time = current_time + CHECK_DURATION;
         if (!TELEMETRY_IsUpdated(alarm->src)) {
