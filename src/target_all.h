@@ -7,5 +7,5 @@
 #endif
 
 #ifndef SUPPORT_CRSF_CONFIG
-#define SUPPORT_CRSF_CONFIG 0
+#define SUPPORT_CRSF_CONFIG 1
 #endif
