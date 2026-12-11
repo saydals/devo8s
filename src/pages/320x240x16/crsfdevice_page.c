@@ -87,13 +87,35 @@ static int row_cb(int absrow, int relrow, int y, void *data) {
     return 1;
 }
 
-static void show_header() {}
+static const char *crsf_title_cb(guiObject_t *obj, const void *data) {
+    (void)obj;
+    (void)data;
+    int total = crsf_devices[device_idx].number_of_params;
+    int need = params_needed();
+    if (need)
+        snprintf(tempstring, sizeof tempstring, "%s  loading %d/%d",
+                 crsf_devices[device_idx].name, total - need, total);
+    else
+        snprintf(tempstring, sizeof tempstring, "%s", crsf_devices[device_idx].name);
+    return tempstring;
+}
+
+static u8 title_need;
+
+static void show_header() {
+    u8 need = params_needed();
+    if (need != title_need) {
+        title_need = need;
+        GUI_Redraw(&gui_objs.page.title);
+    }
+}
 
 static void show_page(u8 folder) {
     int row_count = folder_rows(folder);
     int row_idx = GUI_ScrollableGetObjRowOffset(&gui->scrollable, GUI_GetSelected());
 
-    if (current_folder && crsf_params[current_folder-1].parent == folder) {
+    if (current_folder && current_folder <= CRSF_MAX_PARAMS
+     && crsf_params[current_folder-1].parent == folder) {
         crsf_params[current_folder-1].child_row_idx = row_idx;     // save row when leaving child
         row_idx = crsf_params[current_folder-1].parent_row_idx;    // use row when returning to parent
     } else if (folder && current_folder != folder) {
@@ -107,6 +129,10 @@ static void show_page(u8 folder) {
     current_folder = folder;
 
     GUI_RemoveAllObjects();
+    PAGE_ShowHeader(NULL);
+    if (HAS_TOUCH && OBJ_IS_USED(&gui_objs.page.exitico))
+        gui_objs.page.exitico.CallBack = crsf_exit_touch_cb;
+    PAGE_ShowHeader_SetLabel(crsf_title_cb, NULL);
     GUI_CreateScrollable(&gui->scrollable, 0, HEADER_HEIGHT, LCD_WIDTH,
                          LISTBOX_ITEMS * LINE_HEIGHT, LINE_HEIGHT,
                          row_count, row_cb, NULL, NULL, NULL);

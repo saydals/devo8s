@@ -61,6 +61,8 @@ static void crsfdevice_init() {
     next_string = mp->strings;
     memset(crsf_params, 0, sizeof crsf_params);
     CBUF_Init(send_buf);
+    read_timeout = 0;
+    need_show_folder = 255;
 }
 
 crsf_param_t *current_param(int absrow) {
@@ -339,6 +341,18 @@ static crsf_param_t *param_by_id(int id) {
     return NULL;
 }
 
+static void crsf_exit_touch_cb(guiObject_t *obj, const void *data)
+{
+    (void)obj;
+    (void)data;
+    if (current_folder != 0) {
+        crsf_param_t *p = param_by_id(current_folder);
+        folder_load(p ? p->parent : 0);
+    } else {
+        PAGE_Pop();
+    }
+}
+
 // Handle buttons
 static unsigned action_cb(u32 button, unsigned flags, void *data)
 {
@@ -351,7 +365,7 @@ static unsigned action_cb(u32 button, unsigned flags, void *data)
         int absrow = (idx >> 8) + (idx & 0xff);
         crsf_param_t *param = current_param(absrow);
 
-        if (param->type <= STRING && param->changed) {
+        if (param && param->type <= STRING && param->changed) {
             param->changed = 0;
 
             // ELRS does not echo parameters that are changed, or other parameters
