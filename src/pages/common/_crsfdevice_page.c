@@ -424,7 +424,7 @@ void PAGE_CRSFDeviceEvent() {
     }
 
     // spec calls for 2 second timeout on requests. Retry on timeout.
-    if (read_timeout && (CLOCK_getms() - read_timeout > 2000)) {
+    if (read_timeout && (CLOCK_getms() - read_timeout > 500)) {
         read_timeout = 0;
         if (next_param) CRSF_read_param(device_idx, next_param, 0);
     }
