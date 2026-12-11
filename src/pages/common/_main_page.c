@@ -382,14 +382,19 @@ void show_elements()
                            ((src <= NUM_RTC + NUM_TIMERS && mp->elem[i] < 0)
 //                           || ((u8)(src - NUM_RTC - NUM_TIMERS - 1) < NUM_TELEM && Telemetry.time[0] == 0)
                            ));
-                GUI_CreateLabelBox(&gui->elem[i].box, x, y, w, h,
-                            get_box_font(type == ELEM_BIGBOX ? 0 : 2, font),
+                {
+                    struct LabelDesc *boxfont = get_box_font(type == ELEM_BIGBOX ? 0 : 2, font);
+                    if (src > NUM_RTC + NUM_TIMERS && src - NUM_RTC - NUM_TIMERS == TELEM_CRSF_TX_POWER)
+                        boxfont = &LABEL_FONT;
+                    GUI_CreateLabelBox(&gui->elem[i].box, x, y, w, h,
+                                boxfont,
 #if HAS_RTC
-                            type == ELEM_BIGBOX ? show_bigbox_cb :
+                                type == ELEM_BIGBOX ? show_bigbox_cb :
 #endif
-                            show_box_cb,
-                            press_box_cb,
-                            (void *)((long)src));
+                                show_box_cb,
+                                press_box_cb,
+                                (void *)((long)src));
+                }
                 if (src > NUM_RTC + NUM_TIMERS && src <= NUM_RTC + NUM_TIMERS + NUM_TELEM)
                     GUI_Redraw(&gui->elem[i].box);
                 break;
