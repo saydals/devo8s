@@ -31,7 +31,6 @@
 #define CRSF_FRAME_PERIOD_MIN     850    // 1000Hz 1ms, but allow shorter for offset cancellation
 #define CRSF_FRAME_PERIOD_MAX     50000  // 25Hz  40ms, but allow longer for offset cancellation
 #define CRSF_CHANNELS             16
-#define CRSF_PACKET_SIZE          26
 
 volatile uint16_t crcErrorCount;
 static const u32 bitrates[] = { 115200, 416666, 420000, 921600, 1875000 };
@@ -127,6 +126,7 @@ void crsf_crc8_BA_acc(u8 *crc, const u8 val) {
 }
 
 #if SUPPORT_CRSF_CONFIG
+static volatile u8 telemetry_ready, ping_pending, speed_reply;
 static u8 model_id_send;
 static u32 elrs_info_time;
 static module_type_t module_type;
@@ -135,11 +135,31 @@ static u32 module_firmware_id;
 #define MODULE_IS_ELRS     (module_type == MODULE_ELRS)
 #define MODULE_IS_UNKNOWN  (module_type == MODULE_UNKNOWN)
 void protocol_module_info(module_type_t type, u32 firmware_id) {
-    module_type = type;
     module_firmware_id = firmware_id;
+    module_type = type;
 };
 inline u8 protocol_module_is_elrs(u8 maj_version) { return MODULE_IS_ELRS && (((module_firmware_id >> 16) & 0xff) >= maj_version); }
 inline u8 protocol_elrs_is_armed() { return elrs_info.flags & FLAG_ARMD; }
+// Only the main loop produces outgoing configuration frames. The timer
+// consumes complete frames while the telemetry interrupt posts requests.
+void protocol_crsf_background(void)
+{
+    if (!__atomic_load_n(&telemetry_ready, __ATOMIC_RELAXED)) return;
+    __atomic_exchange_n(&telemetry_ready, 0, __ATOMIC_ACQUIRE);
+    if (model_id_send && CRSF_send_model_id(Model.fixed_id))
+        model_id_send = 0;
+    if (__atomic_exchange_n(&ping_pending, 0, __ATOMIC_RELAXED)) {
+        if (MODULE_IS_UNKNOWN) CRSF_ping_devices(ADDR_MODULE);
+    }
+    u8 reply = __atomic_exchange_n(&speed_reply, 0, __ATOMIC_RELAXED);
+    if (reply) CRSF_speed_response(reply == 2, NULL);
+    if (protocol_module_is_elrs(3)
+        && CLOCK_getms() - elrs_info_time > (protocol_elrs_is_armed() ? 500 : 200)) {
+        CRSF_get_elrs();
+        elrs_info_time = CLOCK_getms();
+    }
+}
+
 /* Indices into crsf_opts[] (must track the array order above) */
 #define CRSF_OPT_BITRATE     0
 #define CRSF_OPT_SHOWHIDDEN  7
@@ -240,8 +260,8 @@ void protocol_set_param(crsf_param_t *param) {
 #if HAS_EXTENDED_TELEMETRY
 
 static struct {
-    volatile uint8_t    m_get_idx;
-    volatile uint8_t    m_put_idx;
+    volatile uint16_t   m_get_idx;
+    volatile uint16_t   m_put_idx;
     uint8_t             m_entry[1024];  // must be power of 2
 } receive_buf;
 
@@ -263,13 +283,15 @@ static u8 checkCrossfireTelemetryFrameCRC() {
 
 static u8 getCrossfireTelemetryValue(u8 index, s32 *value, u8 len) {
   u8 result = 0;
+  if (index + len > telemetryRxBuffer[1] + 1) return 0;
   u8 *byte = &telemetryRxBuffer[index];
-  *value = (*byte & 0x80) ? -1 : 0;
+  u32 bits = (*byte & 0x80) ? UINT32_MAX : 0;
   for (u8 i=0; i < len; i++) {
-    *value <<= 8;
+    bits <<= 8;
     if (*byte != 0xff) result = 1;
-    *value += *byte++;
+    bits += *byte++;
   }
+  *value = (s32)bits;
   return result;
 }
 
@@ -429,19 +451,13 @@ static void processCrossfireTelemetryFrame()
 // The code is left in to respond positively if the requested speed is the same as the current
 // speed.  This keeps the XF from repeating the request forever.
     case TYPE_COMMAND_ID:
-      if (telemetryRxBuffer[3] == ADDR_RADIO && telemetryRxBuffer[5] == GENERAL_SUBCMD) {
+      if (telemetryRxBuffer[1] >= 11 && telemetryRxBuffer[3] == ADDR_RADIO && telemetryRxBuffer[5] == GENERAL_SUBCMD) {
           if (telemetryRxBuffer[6] == SUBCMD_SPD_PROPOSAL) {
               if (telemetryRxBuffer[7] != 0) break;
               getCrossfireTelemetryValue(8, &value, 4);
               new_bitrate_index = check_bitrate((u32)value);
-              if (new_bitrate_index >= 0)
-                  if (new_bitrate_index == Model.proto_opts[PROTO_OPTS_BITRATE])
-                      CRSF_speed_response(1, NULL);
-                  else
-                      CRSF_speed_response(0, NULL); // enable speed change if necessary   CRSF_speed_response(1, set_bitrate);
-              else
-                  CRSF_speed_response(0, NULL);
-
+              u8 accept = new_bitrate_index >= 0 && new_bitrate_index == Model.proto_opts[PROTO_OPTS_BITRATE];
+              __atomic_store_n(&speed_reply, accept ? 2 : 1, __ATOMIC_RELAXED);
           }
       }
       break;
@@ -462,9 +478,9 @@ static void processCrossfireTelemetryFrame()
       break;
 
     case TYPE_RADIO_ID:
-      if (telemetryRxBuffer[3] == ADDR_RADIO && telemetryRxBuffer[5] == CRSF_SUBCOMMAND) {
-        if (getCrossfireTelemetryValue(6, (s32 *)&updateInterval, 4))
-          updateInterval /= 10;  // values are in 10th of micro-seconds
+      if (telemetryRxBuffer[1] >= 13 && telemetryRxBuffer[3] == ADDR_RADIO && telemetryRxBuffer[5] == CRSF_SUBCOMMAND) {
+        if (getCrossfireTelemetryValue(6, &value, 4) && value >= 10)
+          updateInterval = constrain((u32)value / 10, CRSF_FRAME_PERIOD_MIN, CRSF_FRAME_PERIOD_MAX);  // values are in 10th of micro-seconds
         if (getCrossfireTelemetryValue(10, (s32 *)&correction, 4)) {
           correction /= 10;  // values are in 10th of micro-seconds
           // truncate - can be greater than interval
@@ -475,7 +491,7 @@ static void processCrossfireTelemetryFrame()
         }
       }
 #if SUPPORT_CRSF_CONFIG
-      if (MODULE_IS_UNKNOWN) CRSF_ping_devices(ADDR_MODULE);
+      if (MODULE_IS_UNKNOWN) __atomic_store_n(&ping_pending, 1, __ATOMIC_RELAXED);
 #endif
       break;
 
@@ -554,22 +570,13 @@ static void processCrossfireTelemetryData() {
                  || telemetryRxBuffer[2] == TYPE_COMMAND_ID) {
                     processCrossfireTelemetryFrame();
 #if SUPPORT_CRSF_CONFIG
-                    // wait for telemetry running before sending model id
-                    if (model_id_send) {
-                        CRSF_send_model_id(Model.fixed_id);
-                        model_id_send = 0;
-                        return;
-                    }
                 } else {
-                    CRSF_serial_rcv(telemetryRxBuffer+2, telemetryRxBuffer[1]-1);  // Extended frame
-                }
-                if (protocol_module_is_elrs(3)
-                    && (CLOCK_getms() - elrs_info_time) > (protocol_elrs_is_armed() ? 500 : 200))
-                {
-                    CRSF_get_elrs();
-                    elrs_info_time = CLOCK_getms();
+                    CRSF_serial_rcv(telemetryRxBuffer+2, telemetryRxBuffer[1]-1);
 #endif
                 }
+#if SUPPORT_CRSF_CONFIG
+                __atomic_store_n(&telemetry_ready, 1, __ATOMIC_RELEASE);
+#endif
             }
             telemetryRxBufferCount = 0;
         }
@@ -580,7 +587,9 @@ static void processCrossfireTelemetryData() {
 static void serial_rcv(u8 data, u8 status) {
     (void)status;
 
-    CBUF_Push(receive_buf, data);
+    if (!CBUF_IsFull(receive_buf)) {
+        CBUF_Push(receive_buf, data);
+    }
     CLOCK_RunOnce(processCrossfireTelemetryData);
 }
 
@@ -599,7 +608,7 @@ static u32 get_update_interval() {
 #endif  // HAS_EXTENDED_TELEMETRY
 
 
-static u8 packet[CRSF_PACKET_SIZE+1];   // plus 1 for ELRS Arming extension
+static u8 packet[TELEMETRY_RX_PACKET_SIZE];   // RC and extended frames
 
 
 
@@ -715,6 +724,12 @@ static void initialize()
         UART_SetDuplex(UART_DUPLEX_HALF);
 #if HAS_EXTENDED_TELEMETRY
     CBUF_Init(receive_buf);
+    telemetryRxBufferCount = 0;
+#if SUPPORT_CRSF_CONFIG
+    telemetry_ready = ping_pending = speed_reply = 0;
+    CRSF_reset_queues();
+    module_type = MODULE_UNKNOWN;
+#endif
     UART_StartReceive(serial_rcv);
 #endif
     state = ST_DATA0;
@@ -732,7 +747,14 @@ uintptr_t CRSF_Cmds(enum ProtoCmds cmd)
 {
     switch(cmd) {
         case PROTOCMD_INIT:  initialize(); return 0;
-        case PROTOCMD_DEINIT: UART_Stop(); UART_Initialize(); return 0;
+        case PROTOCMD_DEINIT:
+            UART_Stop();
+#if SUPPORT_CRSF_CONFIG
+            telemetry_ready = ping_pending = speed_reply = 0;
+            CRSF_reset_queues();
+#endif
+            UART_Initialize();
+            return 0;
         case PROTOCMD_CHECK_AUTOBIND: return 0;
         case PROTOCMD_CHANGED_ID:
 #if SUPPORT_CRSF_CONFIG

@@ -26,6 +26,9 @@
 #include "config/display.h"
 #include "rtc.h"
 #include "extended_audio.h"
+#if SUPPORT_CRSF_CONFIG
+#include "crsf.h"
+#endif
 
 void Init();
 void Banner();
@@ -250,6 +253,9 @@ void EventLoop()
 
         PWR_Shutdown();
     }
+#endif
+#if SUPPORT_CRSF_CONFIG
+    CRSF_process_pending();
 #endif
     BUTTON_Handler();
     TOUCH_Handler();

@@ -24,16 +24,18 @@ static struct crsfdevice_page * const mp = &pagemem.u.crsfdevice_page;
 static struct crsfdevice_obj * const gui = &gui_objs.u.crsfdevice;
 
 static u32 read_timeout;
-static volatile u8 current_folder;
-static volatile u8 need_show_folder = 255;
-static u8 device_idx;   // current device index
-static u8 next_param;   // parameter and chunk currently being read
-static u8 next_chunk;
+static u8 current_folder, need_show_folder = 255;
+static u8 device_idx, device_active, next_param, next_chunk, remaining;
+enum request_state { IDLE, RETRY_PENDING, WAITING };
+static enum request_state awaiting;
+static u8 retries, load_error;
+#define READ_TIMEOUT_MS 500
+#define MAX_RETRIES 4
+#define MAX_WRITE_STRING (TELEMETRY_RX_PACKET_SIZE - 8)
 
 static struct {
     crsf_param_t *param;
     u32 time;
-    u16 timeout;
     u8  dialog;
 } command;
 
@@ -45,23 +47,52 @@ static struct {
 
 #define CRSF_MAX_CHUNK_SIZE   58   // 64 - header - type - destination - origin
 #define CRSF_MAX_CHUNKS        8   // not in specification. Max observed is 5 for ELRS 2.3 (HappyModel ES2400TX)
-static char recv_param_buffer[CRSF_MAX_CHUNKS * CRSF_MAX_CHUNK_SIZE];
-static char *recv_param_ptr;
-
-#define SEND_MSG_BUF_SIZE  64      // don't send more than one chunk
-
+static u8 recv_param_buffer[CRSF_MAX_CHUNKS * CRSF_MAX_CHUNK_SIZE];
+static size_t received;
 static char *next_string;
 
-#define MIN(a, b) ((a) < (b) ? a : b)
+// Single producer (telemetry interrupt), single consumer (main loop).
+struct pending_frame {
+    u8 len;
+    u8 data[TELEMETRY_RX_PACKET_SIZE];
+};
+static struct pending_frame pending[8];
+static u8 posted, consumed;
 
-static void crsfdevice_init() {
-    next_param = 0;
-    next_chunk = 0;
-    recv_param_ptr = recv_param_buffer;
+static void discard_pending(void)
+{
+    __atomic_store_n(&consumed, __atomic_load_n(&posted, __ATOMIC_ACQUIRE), __ATOMIC_RELEASE);
+}
+
+static void reset_read(void)
+{
+    next_param = next_chunk = remaining = retries = 0;
+    awaiting = IDLE;
+    received = 0;
+    memset(&command, 0, sizeof command);
+}
+
+void PAGE_CRSFDeviceExit(void)
+{
+    device_active = 0;
+    reset_read();
+}
+
+void CRSF_reset_queues(void)
+{
+    PAGE_CRSFDeviceExit();
+    discard_pending();
+    CBUF_Init(send_buf);
+}
+
+static void crsfdevice_init(void)
+{
+    discard_pending();
+    reset_read();
+    device_active = 1;
+    load_error = 0;
     next_string = mp->strings;
     memset(crsf_params, 0, sizeof crsf_params);
-    CBUF_Init(send_buf);
-    read_timeout = 0;
     need_show_folder = 255;
 }
 
@@ -69,7 +100,7 @@ crsf_param_t *current_param(int absrow) {
     int idx = 0;
 
     for (int i=0; i < crsf_devices[device_idx].number_of_params; i++) {
-        if (!crsf_params[i].id) break;
+        if (!crsf_params[i].loaded) continue;
         if (crsf_params[i].parent != current_folder || (!Model.proto_opts[PROTO_OPTS_HIDDEN] && crsf_params[i].hidden)) continue;
         if (idx++ == absrow) return &crsf_params[i];
     }
@@ -78,6 +109,7 @@ crsf_param_t *current_param(int absrow) {
 
 static const char *current_text(crsf_param_t *param) {
     const char *p = (const char *)param->value;
+    if (!p || param->u.text_sel > param->max_value) return "--";
     int i = param->u.text_sel;
     while (i--) while (*p++) {}
     return p;
@@ -86,10 +118,11 @@ static const char *current_text(crsf_param_t *param) {
 static u8 non_null_values(crsf_param_t *param) {
     const char *p = (const char *)param->value;
     u8 count = 0;
-    u8 idx = 0;
+    int idx = 0;
+    if (!p) return 0;
 
     while (idx <= param->max_value) {
-        if (*p) count++;
+        if (*p && ++count == 2) break;
         while (*p++);
         idx += 1;
     }
@@ -220,20 +253,36 @@ static const char *value_numsel(guiObject_t *obj, int dir, void *data)
     crsf_param_t *param = (crsf_param_t *)data;
     u8 changed = 0;
 
-    param->value = (void *)(intptr_t)GUI_TextSelectHelper((intptr_t)param->value,
-                                        param->min_value, param->max_value,
-                                        dir, param->step, 10*param->step, &changed);
-
+    s32 value = (intptr_t)param->value;
+    if (dir) {
+        int64_t step = param->step;
+        if (dir > 1 || dir < -1) step *= 10;
+        int64_t v = value + (dir > 0 ? step : -step);
+        value = v < param->min_value ? param->min_value : v > param->max_value ? param->max_value : v;
+        changed = value != (intptr_t)param->value;
+    }
     if (changed) {
+        param->value = (void *)(intptr_t)value;
         param->changed = 1;
         CRSF_set_param(param);
     }
-
-    snprintf(tempstring, sizeof tempstring, "%d", (intptr_t)param->value);
-    if (param->type == FLOAT && param->u.point > 0) {
-        int pos = strlen(tempstring) - param->u.point;
-        memmove(&tempstring[pos+1], &tempstring[pos], param->u.point+1);
-        tempstring[pos] = '.';
+    if (param->type == FLOAT && param->u.point > 0 && param->u.point <= 9) {
+        unsigned digits = param->u.point;
+        unsigned magnitude = value < 0 ? 0u - (unsigned)value : (unsigned)value;
+        char *p = tempstring;
+        if (value < 0) *p++ = '-';
+        unsigned divisor = 1;
+        for (unsigned i = 0; i < digits; ++i) divisor *= 10;
+        snprintf(p, sizeof tempstring - (p - tempstring), "%u", magnitude / divisor);
+        p += strlen(p);
+        *p++ = '.';
+        while (divisor > 1) {
+            divisor /= 10;
+            *p++ = '0' + magnitude / divisor % 10;
+        }
+        *p = 0;
+    } else {
+        snprintf(tempstring, sizeof tempstring, "%d", (int)value);
     }
     return tempstring;
 }
@@ -241,44 +290,58 @@ static const char *value_numsel(guiObject_t *obj, int dir, void *data)
 static void show_page(u8 folder);
 static void show_header();
 
-static u8 param_next(u8 param) {
-    int break_count = 0;
-    if (param == 0) param = 1;  // exception for root folder
-    while (crsf_params[param-1].loaded) {
-        if (param < crsf_devices[device_idx].number_of_params)
-            param += 1;
-        else
-            param = 1;
-        if (break_count++ >= crsf_devices[device_idx].number_of_params)
-            return 0;
+static u8 param_next(u8 id)
+{
+    int count = crsf_devices[device_idx].number_of_params;
+    if (!id || id > count) id = 1;
+    for (int i = 0; i < count; ++i) {
+        if (!crsf_params[id-1].loaded) return id;
+        id = id == count ? 1 : id + 1;
     }
-    return param;
+    return 0;
 }
 
-static void clear_param(u8 param_id) {
-    crsf_params[param_id-1].loaded = 0;
-    crsf_params[param_id-1].lines_per_row = 0;
-    crsf_params[param_id-1].name = NULL;
-    crsf_params[param_id-1].value = NULL;
-    crsf_params[param_id-1].s.info = NULL;
-}
-
-static void folder_load(u8 param_id) {
-    // param_id of 0 indicates root folder
-    if (param_id != 0) {
-        clear_param(param_id);
-    }
-    if (param_id == 0 || crsf_params[param_id-1].type == FOLDER) {
-        for (int i=0; i < crsf_devices[device_idx].number_of_params; i++) {
-            if (crsf_params[i].parent == param_id) {
-                clear_param(crsf_params[i].id);
-            }
+// Each remote entry owns one contiguous block starting with its name.
+// Compact retained blocks in address order, including strings with embedded NULs.
+static void compact_strings(void)
+{
+    char *scan = mp->strings;
+    char *dest = scan;
+    for (;;) {
+        crsf_param_t *p = NULL;
+        for (int i = 0; i < crsf_devices[device_idx].number_of_params; ++i) {
+            crsf_param_t *q = &crsf_params[i];
+            if (q->loaded && q->storage_size && q->name >= scan && (!p || q->name < p->name))
+                p = q;
         }
+        if (!p) break;
+        scan = p->name + p->storage_size;
+        size_t shift = p->name - dest;
+        memmove(dest, p->name, p->storage_size);
+        p->name = dest;
+        if (p->type == STRING || p->type == INFO || p->type == TEXT_SELECTION)
+            p->value = (char *)p->value - shift;
+        if (p->s.info) p->s.info -= shift;
+        if (p->max_str) p->max_str -= shift;
+        dest += p->storage_size;
     }
-    need_show_folder = param_id;
-    next_string = mp->strings;      // re-allocate all strings, requires clear_param
-    next_param = param_next(param_id);
-    CRSF_read_param(device_idx, next_param, 0);
+    next_string = dest;
+}
+
+static void folder_load(u8 id)
+{
+    if (next_param || id > crsf_devices[device_idx].number_of_params) return;
+    reset_read();
+    for (int i = 0; i < crsf_devices[device_idx].number_of_params; ++i) {
+        crsf_param_t *p = &crsf_params[i];
+        if (p->id == id || p->parent == id)
+            p->loaded = 0;
+    }
+    compact_strings();
+    next_param = param_next(id);
+    need_show_folder = id;
+    show_page(id);
+    if (next_param) CRSF_read_param(device_idx, next_param, 0);
 }
 
 static void folder_cb(struct guiObject *obj, s8 press_type, const void *data)
@@ -301,15 +364,19 @@ static void noop_press(struct guiObject *obj, s8 press_type, const void *data)
     return;
 }
 
-static void stredit_done_cb(guiObject_t *obj, void *data)  // devo8 doesn't handle cancel/discard properly,
-{
-    crsf_param_t *param = (crsf_param_t *)data;
+// The keyboard writes its accept/cancel result into an int. Never let it
+// overwrite the first bytes of the parameter descriptor.
+static int edit_accepted;
+static crsf_param_t *editing;
 
+static void stredit_done_cb(guiObject_t *obj, void *data)
+{
+    (void)data;
     GUI_RemoveObj(obj);
-    if (param) {  // Keyboard sets to null if changes discarded
-        strlcpy((char *)param->value, (const char *)tempstring, param->u.string_max_len);
-        param->changed = 1;
-        CRSF_set_param(param);
+    PAGE_SetModal(0);
+    if (edit_accepted) {
+        strlcpy(editing->value, tempstring, editing->u.string_max_len + 1);
+        CRSF_set_param(editing);
     }
     folder_load(current_folder);
 }
@@ -323,29 +390,28 @@ static void stredit_cb(struct guiObject *obj, s8 press_type, const void *data)
 
     crsf_param_t *param = (crsf_param_t *)data;
 
+    if (strlen(param->value) > MAX_WRITE_STRING) return;
+    editing = param;
+    edit_accepted = 1;
     PAGE_SetModal(1);
     PAGE_RemoveAllObjects();
     tempstring_cpy((const char *)param->value);
-    GUI_CreateKeyboard(&gui->keyboard, KEYBOARD_ALPHA, tempstring, param->u.string_max_len,
-            stredit_done_cb, param);
+    u8 limit = param->u.string_max_len;
+    GUI_CreateKeyboard(&gui->keyboard, KEYBOARD_ALPHA, tempstring,
+            limit > MAX_WRITE_STRING ? MAX_WRITE_STRING : limit,
+            stredit_done_cb, &edit_accepted);
 }
 
 static crsf_param_t *param_by_id(int id) {
-    crsf_param_t *param = crsf_params;
-
-    while (param->id) {
-        if (param->id == id)
-            return param;
-        param++;
-    }
-    return NULL;
+    if (id < 1 || id > crsf_devices[device_idx].number_of_params) return NULL;
+    return &crsf_params[id-1];
 }
 
 static void crsf_exit_touch_cb(guiObject_t *obj, const void *data)
 {
     (void)obj;
     (void)data;
-    if (current_folder != 0) {
+    if (!next_param && !load_error && current_folder != 0) {
         crsf_param_t *p = param_by_id(current_folder);
         folder_load(p ? p->parent : 0);
     } else {
@@ -356,7 +422,7 @@ static void crsf_exit_touch_cb(guiObject_t *obj, const void *data)
 // Handle buttons
 static unsigned action_cb(u32 button, unsigned flags, void *data)
 {
-    if (((flags & BUTTON_PRESS) && !(flags & BUTTON_LONGPRESS))
+    if (!load_error && !next_param && ((flags & BUTTON_PRESS) && !(flags & BUTTON_LONGPRESS))
      && (CHAN_ButtonIsPressed(button, BUT_EXIT)
         || CHAN_ButtonIsPressed(button, BUT_DOWN)
         || CHAN_ButtonIsPressed(button, BUT_UP)))
@@ -375,9 +441,10 @@ static unsigned action_cb(u32 button, unsigned flags, void *data)
         }
     }
 
-    if (current_folder != 0 && CHAN_ButtonIsPressed(button, BUT_EXIT)) {
+    if (!next_param && !load_error && current_folder != 0 && CHAN_ButtonIsPressed(button, BUT_EXIT)) {
         if (flags & BUTTON_RELEASE) {
-            folder_load(param_by_id(current_folder)->parent);
+            crsf_param_t *p = param_by_id(current_folder);
+            folder_load(p ? p->parent : 0);
         }
         return 1;
     }
@@ -389,6 +456,7 @@ void PAGE_CRSFDeviceEvent() {
     // until all parameters loaded
     static u8 armed_state;
 
+    if (!device_active || load_error) return;
     if (params_needed()) {
         if (need_show_folder == 255) need_show_folder = current_folder;
         show_header();
@@ -405,14 +473,14 @@ void PAGE_CRSFDeviceEvent() {
     }
 
     // commands may require interaction through dialog
-    if (command.dialog == 1) {
+    if (!next_param && command.dialog == 1) {
         command.dialog = 0;
         PAGE_CRSFdialog((void *)command.param);
     } else if (command.dialog == 2) {
         command.dialog = 0;
         PAGE_CRSFdialogClose();
     }
-    if (command.time && (CLOCK_getms() - command.time > command.param->timeout * 100)) {
+    if (!next_param && command.param && command.time && (CLOCK_getms() - command.time > command.param->timeout * 100)) {
         if (command.param->u.status != READY) {
             CRSF_send_command(command.param, POLL);
             command.time = CLOCK_getms();
@@ -423,10 +491,15 @@ void PAGE_CRSFDeviceEvent() {
         }
     }
 
-    // spec calls for 2 second timeout on requests. Retry on timeout.
-    if (read_timeout && (CLOCK_getms() - read_timeout > 500)) {
-        read_timeout = 0;
-        if (next_param) CRSF_read_param(device_idx, next_param, 0);
+    if (next_param && (awaiting == IDLE || CLOCK_getms() - read_timeout >= READ_TIMEOUT_MS)) {
+        if (awaiting != IDLE && ++retries > MAX_RETRIES) {
+            reset_read();
+            load_error = 1;
+            show_page(0);
+            return;
+        }
+        awaiting = IDLE;
+        CRSF_read_param(device_idx, next_param, 0);
     }
 }
 
@@ -532,15 +605,23 @@ u8 CRSF_command_ack(u8 cmd_id, u8 sub_cmd_id, u8 action) {
 
 // Request parameter info from known device
 void CRSF_read_param(u8 device, u8 id, u8 chunk) {
-    if (chunk == 0) next_chunk = 0;
-
-    // intercept tx parameter read
+    if (!device_active || device != device_idx || !id || id != next_param ||
+        id > crsf_devices[device].number_of_params || awaiting != IDLE) return;
+    if (chunk == 0) {
+        received = 0;
+        next_chunk = remaining = 0;
+    }
     if (crsf_devices[device].address == ADDR_RADIO) {
-        protocol_read_params(device_idx, crsf_params);  // loads all params at once
+        protocol_read_params(device_idx, crsf_params);
+        next_param = 0;
         return;
     }
 
-    if (CBUF_Space(send_buf) < 8 || id == 0 || read_timeout) return;
+    // Keep a deadline even when the queue is full so the page can recover.
+    read_timeout = CLOCK_getms();
+    awaiting = RETRY_PENDING;
+    if (CBUF_Space(send_buf) < 8) return;
+    awaiting = WAITING;
     u8 crc = 0;
     CBUF_Push(send_buf, ADDR_MODULE);
     CBUF_Push(send_buf, 6);
@@ -550,12 +631,11 @@ void CRSF_read_param(u8 device, u8 id, u8 chunk) {
     buf_push_crc(&crc, id);
     buf_push_crc(&crc, chunk);
     CBUF_Push(send_buf, crc);
-    read_timeout = CLOCK_getms();
 }
 
 void CRSF_get_elrs() {
     // request ELRS_info message
-    if (CBUF_Space(send_buf) < 8 || params_needed()) return;
+    if (CBUF_Space(send_buf) < 8 || (device_active && next_param)) return;
     u8 crc = 0;
     CBUF_Push(send_buf, ADDR_MODULE);
     CBUF_Push(send_buf, 6);
@@ -593,6 +673,7 @@ void CRSF_set_param(crsf_param_t *param) {
         return;
     }
 
+    if (param->type == STRING && (!param->value || strlen(param->value) > MAX_WRITE_STRING)) return;
     u16 length = param_len(param) + 5;
     if ((u16)CBUF_Space(send_buf) < length+2) return;
 
@@ -629,10 +710,8 @@ void CRSF_set_param(crsf_param_t *param) {
         buf_push_crc(&crc, (u8)param->u.text_sel);
         break;
     case STRING:
-        {  char *p = (char*)param->value;
-        for (size_t i=0; i <= strlen((char *)param->value); i++)
-            buf_push_crc(&crc, *p++);
-        }
+        for (int i = 0; i < length - 5; ++i)
+            buf_push_crc(&crc, ((const u8 *)param->value)[i]);
         break;
     case OUT_OF_RANGE:
     default:
@@ -644,7 +723,8 @@ void CRSF_set_param(crsf_param_t *param) {
 void CRSF_send_command(crsf_param_t *param, enum cmd_status status) {
     if (CBUF_Space(send_buf) < 8) return;
 
-    recv_param_ptr = recv_param_buffer;
+    command.param = param;
+    received = next_chunk = remaining = 0;
 
     u8 crc = 0;
     CBUF_Push(send_buf, ADDR_MODULE);
@@ -656,8 +736,7 @@ void CRSF_send_command(crsf_param_t *param, enum cmd_status status) {
     buf_push_crc(&crc, status);
     CBUF_Push(send_buf, crc);
 
-    if (param->u.status != CONFIRMATION_NEEDED)
-        command.time = CLOCK_getms();
+    command.time = CLOCK_getms();
 }
 
 /**************************************************************************/
@@ -668,9 +747,10 @@ u8 CRSF_serial_txd(u8 *buffer) {
     u8 len = CBUF_Len(send_buf);
     if (len < 2) return 0;
 
-    u8 pkt_size = CBUF_Get(send_buf, 1) + 2;
+    unsigned pkt_size = CBUF_Get(send_buf, 1) + 2;
+    if (pkt_size > TELEMETRY_RX_PACKET_SIZE || pkt_size < 4) return 0;
     if (len >= pkt_size) {
-        for (int i=0; i < pkt_size; i++)
+        for (unsigned i = 0; i < pkt_size; i++)
             buffer[i] = CBUF_Pop(send_buf);
         return pkt_size;
     }
@@ -679,50 +759,26 @@ u8 CRSF_serial_txd(u8 *buffer) {
 /**************************************************************************/
 
 /*****************************************************************************************/
-// Code in this section runs in CLOCK_RunOnce interrupt context (software initiated EXTI3)
-/*****************************************************************************************/
-static u32 parse_u32(const u8 *buffer) {
-    return (buffer[0] << 24) | (buffer[1] << 16) | (buffer[2] << 8) | buffer[3];
+// All parsing below runs on the main loop, never in the telemetry ISR.
+static u32 parse_u32(const u8 *buffer)
+{
+    return ((u32)buffer[0] << 24) | (buffer[1] << 16) | (buffer[2] << 8) | buffer[3];
 }
 
-static void parse_bytes(enum data_type type, char **buffer, void *dest) {
-    switch (type) {
-    case UINT8:
-        *(u8 *)dest = (u8) (*buffer)[0];
-        *buffer += 1;
-        break;
-    case INT8:
-        *(s8 *)dest = (s8) (*buffer)[0];
-        *buffer += 1;
-        break;
-    case UINT16:
-        *(u16 *)dest = (u16) (((*buffer)[0] << 8) | (*buffer)[1]);
-        *buffer += 2;
-        break;
-    case INT16:
-        *(s16 *)dest = (s16) (((*buffer)[0] << 8) | (*buffer)[1]);
-        *buffer += 2;
-        break;
-    case FLOAT:
-        *(s32 *)dest = (s32) (((*buffer)[0] << 24) | ((*buffer)[1] << 16)
-                     |        ((*buffer)[2] << 8)  |  (*buffer)[3]);
-        *buffer += 4;
-        break;
-    default:
-        break;
+static s32 read_number(const u8 **cursor, enum data_type type)
+{
+    const u8 *p = *cursor;
+    if (type == FLOAT) {
+        *cursor += 4;
+        return (s32)parse_u32(p);
     }
-}
-
-static char *alloc_string(s32 bytes) {
-#ifdef EMULATOR
-  return calloc(1, bytes);
-#endif
-    if (CRSF_STRING_BYTES_AVAIL(next_string) < bytes)
-        return NULL;
-
-    char *p = next_string;
-    next_string += bytes;
-    return p;
+    if (type == INT16 || type == UINT16) {
+        *cursor += 2;
+        u16 v = (p[0] << 8) | p[1];
+        return type == INT16 ? (s16)v : v;
+    }
+    ++*cursor;
+    return type == INT8 ? (s8)*p : *p;
 }
 
 static void parse_device(u8* buffer, crsf_device_t *device) {
@@ -747,7 +803,11 @@ static void parse_device(u8* buffer, crsf_device_t *device) {
     }
 }
 
-static void add_device(u8 *buffer) {
+static void add_device(u8 *buffer, size_t len) {
+    // Origin, terminated name and 14 bytes of fixed device metadata.
+    if (len < 18 || !buffer[2] || buffer[2] == ADDR_RADIO || device_active) return;
+    const u8 *end = memchr(buffer + 3, 0, len - 17);
+    if (!end || end[13] > CRSF_MAX_PARAMS) return;
     for (int i=0; i < CRSF_MAX_DEVICES; i++) {
         if (crsf_devices[i].address == buffer[2]        //  device already in table
          || crsf_devices[i].address == 0) {             //  not found, add to table
@@ -781,7 +841,7 @@ enum lua_Flags{
   };
 */
 static void parse_elrs_info(u8 *buffer) {
-    elrs_info_t local_info;
+    elrs_info_t local_info = {0};
 
     local_info.bad_pkts = buffer[3];                      // bad packet rate (should be 0)
     local_info.good_pkts = (buffer[4] << 8) + buffer[5];  // good packet rate (configured rate)
@@ -804,202 +864,227 @@ static void parse_elrs_info(u8 *buffer) {
     }
 }
 
-static void add_param(u8 *buffer, u8 num_bytes) {
-    u32 length;
+// All fields must fit in this response, including string terminators.
+// Reserve the entire block before publishing any pointers to the UI.
+static int parse_entry(u8 id, int reply)
+{
+    const u8 *end = recv_param_buffer + received;
+    if (received < 3) return 0;
+    crsf_param_t *old = &crsf_params[id-1];
+    crsf_param_t entry = {
+        .device = device_idx, .id = id,
+        .parent = recv_param_buffer[0],
+        .type = recv_param_buffer[1] & 0x7f,
+        .hidden = recv_param_buffer[1] >> 7,
+        .child_row_idx = old->child_row_idx,
+        .parent_row_idx = old->parent_row_idx,
+    };
+    if (entry.parent > crsf_devices[device_idx].number_of_params || entry.parent == id) return 0;
+    const u8 *name = recv_param_buffer + 2;
+    const u8 *nul = memchr(name, 0, end - name);
+    if (!nul) return 0;
+    const u8 *data = nul + 1;
+    size_t name_len = data - name;
+    size_t size = 0, len = 0;
+    const u8 *text = data;
+    if (reply && entry.type != COMMAND) return 0;
 
-    // abort if wrong device, or not enough buffer space
-    if (buffer[2] != crsf_devices[device_idx].address
-     || ((int)((sizeof recv_param_buffer) - (recv_param_ptr - recv_param_buffer)) < (num_bytes-4))) {
-        recv_param_ptr = recv_param_buffer;
-        next_param = 0;
-        return;
-    }
-
-    // ignore unsolicited update from TBS
-    if (next_param == 0) {
-        if ((buffer[6] & 0x7f) <= TEXT_SELECTION) return;
-
-        next_param = buffer[3];
-        next_chunk = 0;
-        recv_param_ptr = recv_param_buffer;
-        crsf_params[next_param-1].loaded = 0;
-        crsf_params[next_param-1].lines_per_row = 0;
-    }
-
-    memcpy(recv_param_ptr, buffer+5, num_bytes-5);
-    recv_param_ptr += num_bytes - 5;
-
-    if (buffer[4] > 0) {
-        if (buffer[4] >= CRSF_MAX_CHUNKS) {
-            recv_param_ptr = recv_param_buffer;
-            next_param = 0;
-            return;
-        } else {
-            next_chunk += 1;
-            CRSF_read_param(device_idx, buffer[3], next_chunk);
-        }
-        return;
-    }
-
-    // received all chunks for current parameter
-    recv_param_ptr = recv_param_buffer;
-    // all devices so far start parameter id at 1...fingers crossed
-    if (buffer[3] >= CRSF_MAX_PARAMS) {
-        next_param = 0;
-        return;
-    }
-    crsf_param_t *parameter = &crsf_params[buffer[3]-1];
-
-    parameter->device = device_idx;
-    parameter->id = buffer[3];
-    parameter->parent = *recv_param_ptr++;
-    parameter->type = *recv_param_ptr & 0x7f;
-    parameter->hidden = *recv_param_ptr++ >> 7;
-
-    length = strlen(recv_param_ptr) + 1;
-    if (!parameter->name || strlen(parameter->name) <= length-1)
-        parameter->name = alloc_string(length);
-    strlcpy(parameter->name, (const char *)recv_param_ptr, length);
-    recv_param_ptr += length;
-
-    switch (parameter->type) {
+    switch (entry.type) {
     case UINT8:
     case INT8:
     case UINT16:
     case INT16:
-    case FLOAT:
-        parse_bytes(parameter->type, &recv_param_ptr, &parameter->value);
-        parse_bytes(parameter->type, &recv_param_ptr, &parameter->min_value);
-        parse_bytes(parameter->type, &recv_param_ptr, &parameter->max_value);
-        parse_bytes(parameter->type, &recv_param_ptr, &parameter->default_value);
-        if (parameter->type == FLOAT) {
-            parse_bytes(UINT8, &recv_param_ptr, &parameter->u.point);
-            parse_bytes(FLOAT, &recv_param_ptr, &parameter->step);
-        } else {
-            parameter->step = parameter->min_value != parameter->max_value;
-            if (*recv_param_ptr) {
-                length = strlen(recv_param_ptr) + 1;
-                if (!parameter->s.unit || strlen(parameter->s.unit) < length-1)
-                    parameter->s.unit = alloc_string(length);
-                strlcpy(parameter->s.unit, (const char *)recv_param_ptr, length);
-            }
+    case FLOAT: {
+        int required = entry.type == FLOAT ? 21 : entry.type <= INT8 ? 4 : 8;
+        if (end - data < required) return 0;
+        entry.value = (void *)(intptr_t)read_number(&data, entry.type);
+        entry.min_value = read_number(&data, entry.type);
+        entry.max_value = read_number(&data, entry.type);
+        entry.default_value = (void *)(intptr_t)read_number(&data, entry.type);
+        if (entry.min_value > entry.max_value) return 0;
+        entry.step = 1;
+        if (entry.type == FLOAT) {
+            entry.u.point = *data++;
+            entry.step = read_number(&data, FLOAT);
+            if (entry.u.point > 9 || entry.step < 0) return 0;
         }
-        break;
-
-    case TEXT_SELECTION:
-        length = strlen(recv_param_ptr) + 1;
-        if (!parameter->value || strlen(parameter->value) < length-1)
-            parameter->value = alloc_string(length);
-        strlcpy(parameter->value, (const char *)recv_param_ptr, length);
-        recv_param_ptr += length;
-        // put null between selection options
-        // find max choice string length to adjust textselectplate size
-        char *start = (char *)parameter->value;
-        int max_len = 0;
-
-        char *p = (char *)parameter->value;
-        while (*p) {
-            if (*p == ';') {
-                *p = '\0';
-                if (p - start > max_len) {
-                    parameter->max_str = start;  // save max to determine gui box size
-                    max_len = p - start;
-                }
-                start = p+1;
-            }
-            // handle "Lua up arrow and down arrow - replace with u and d
-            else if (*p == 0xc0) *p = 'u';
-            else if (*p == 0xc1) *p = 'd';
-            else if (*p &  0x80) *p = '?';
-
-            p += 1;
+        if (data < end && *data) {
+            text = data;
+            nul = memchr(data, 0, end - data);
+            if (!nul) return 0;
+            size = len = nul - data + 1;
         }
-        if (p - start > max_len) {
-            parameter->max_str = start;  // save max to determine gui box size
-            max_len = p - start;
-        }
-
-        parse_bytes(UINT8, &recv_param_ptr, &parameter->u.text_sel);
-        parse_bytes(UINT8, &recv_param_ptr, &parameter->min_value);
-        parse_bytes(UINT8, &recv_param_ptr, &parameter->max_value);
-        parse_bytes(UINT8, &recv_param_ptr, &parameter->default_value);
-        break;
-
-    case INFO:
-        length = strlen(recv_param_ptr) + 1;
-        if (!parameter->value || strlen(parameter->value) < length-1)
-            parameter->value = alloc_string(length);
-        strlcpy(parameter->value, (const char *)recv_param_ptr, length);
-        break;
-
-    case STRING:
-        {
-            const char *value;
-            value = recv_param_ptr;
-            recv_param_ptr += strlen(value) + 1;
-            parse_bytes(UINT8, &recv_param_ptr, &parameter->u.string_max_len);
-
-            if (!parameter->value || strlen(parameter->value) < (u32)parameter->u.string_max_len+1)
-                parameter->value = alloc_string(parameter->u.string_max_len+1);
-            strlcpy(parameter->value, value, parameter->u.string_max_len+1);
-        }
-        break;
-
-    case COMMAND:
-        parse_bytes(UINT8, &recv_param_ptr, &parameter->u.status);
-        parse_bytes(UINT8, &recv_param_ptr, &parameter->timeout);
-        if (!parameter->s.info)
-            parameter->s.info = alloc_string(40);
-        strlcpy(parameter->s.info, (const char *)recv_param_ptr, 40);
-
-        command.param = parameter;
-        command.time = 0;
-        switch (parameter->u.status) {
-        case PROGRESS:
-            command.time = CLOCK_getms();
-            // FALLTHROUGH
-        case CONFIRMATION_NEEDED:
-            command.dialog = 1;
-            break;
-        case READY:
-            command.dialog = 2;
-            break;
-        }
-        break;
-
-    case FOLDER:
-    case OUT_OF_RANGE:
-    default:
         break;
     }
-    parameter->loaded = 1;
+    case TEXT_SELECTION:
+    case STRING:
+    case INFO:
+        nul = memchr(data, 0, end - data);
+        if (!nul) return 0;
+        size = len = nul - data + 1;
+        data = nul + 1;
+        if (entry.type == TEXT_SELECTION) {
+            if (end - data < 4) return 0;
+            entry.u.text_sel = data[0];
+            entry.min_value = data[1];
+            entry.max_value = data[2];
+            entry.default_value = (void *)(uintptr_t)data[3];
+            int choices = 1;
+            for (const u8 *p = text; p < nul; ++p)
+                if (*p == ';') ++choices;
+            if (entry.max_value >= choices || entry.min_value > entry.max_value ||
+                entry.u.text_sel > entry.max_value) return 0;
+        } else if (entry.type == STRING) {
+            if (data == end) return 0;
+            entry.u.string_max_len = *data;
+            size = *data + 1;
+            if (len > size) return 0;
+        }
+        break;
+    case COMMAND:
+        if (end - data < 3) return 0;
+        entry.u.status = *data++;
+        entry.timeout = *data++;
+        text = data;
+        nul = memchr(data, 0, end - data);
+        if (!nul) return 0;
+        size = 40;
+        len = nul - data + 1;
+        if (len > size) len = size;
+        break;
+    case FOLDER:
+        break;
+    default:
+        entry.type = OUT_OF_RANGE;
+        entry.hidden = 1;
+        break;
+    }
 
-    recv_param_ptr = recv_param_buffer;
-
-    // read params until all loaded
-    next_param = param_next(next_param);
-    if (next_param > 0) CRSF_read_param(device_idx, next_param, 0);
+    if (reply) {
+        // Polling a command must never consume more pool space.
+        if (old->type != COMMAND || !old->s.info) return 0;
+        old->u.status = entry.u.status;
+        old->timeout = entry.timeout;
+        memcpy(old->s.info, text, len);
+        old->s.info[len-1] = 0;
+    } else {
+        if (name_len + size > (size_t)CRSF_STRING_BYTES_AVAIL(next_string)) return -1;
+        entry.storage_size = name_len + size;
+        entry.name = next_string;
+        memcpy(next_string, name, name_len);
+        next_string += name_len;
+        if (size) {
+            char *dst = next_string;
+            next_string += size;
+            memcpy(dst, text, len);
+            dst[len-1] = 0;
+            if (entry.type == INFO || entry.type == TEXT_SELECTION || entry.type == STRING)
+                entry.value = dst;
+            else
+                entry.s.info = dst;
+            if (entry.type == TEXT_SELECTION) {
+                for (size_t i = 0; i < len; ++i) {
+                    u8 c = dst[i];
+                    if (c == ';') dst[i] = 0;
+                    else if (c >= 0x80) dst[i] = c == 0xc0 ? 'u' : c == 0xc1 ? 'd' : '?';
+                }
+            }
+        }
+        entry.loaded = 1;
+        *old = entry;
+    }
+    if (entry.type == COMMAND && (reply || entry.u.status != READY)) {
+        command.param = old;
+        command.time = entry.u.status == PROGRESS ? CLOCK_getms() : 0;
+        command.dialog = entry.u.status == READY ? 2 : 1;
+        if (entry.u.status == READY) command.param = NULL;
+    }
+    return 1;
 }
 
-// called from UART receive ISR when extended packet received
-void CRSF_serial_rcv(u8 *buffer, u8 num_bytes) {
-    switch (buffer[0]) {
-    case TYPE_DEVICE_INFO:
-        add_device(buffer);
-        break;
-
-    case TYPE_ELRS_INFO:
-        parse_elrs_info(buffer);
-        break;
-
-    case TYPE_SETTINGS_ENTRY:
-        read_timeout = 0;
-        add_param(buffer, num_bytes);
-        break;
-
-    default:
-        break;
+static void add_param(const u8 *buffer, size_t len)
+{
+    if (!device_active || load_error || len <= 5 || len > TELEMETRY_RX_PACKET_SIZE - 3 ||
+        buffer[2] != crsf_devices[device_idx].address) return;
+    u8 id = buffer[3], left = buffer[4];
+    if (!id || id > crsf_devices[device_idx].number_of_params) return;
+    int reply = !next_param;
+    if (reply) {
+        if (command.param != &crsf_params[id-1]) return;
+    } else if (id != next_param || awaiting != WAITING) {
+        return;
     }
+
+    // The response carries chunks remaining, not the requested index.
+    // Ignore repeats and gaps without cancelling the request deadline.
+    if (left >= CRSF_MAX_CHUNKS || (next_chunk && left + 1 != remaining) ||
+        len - 5 > sizeof recv_param_buffer - received) return;
+    memcpy(recv_param_buffer + received, buffer + 5, len - 5);
+    received += len - 5;
+    if (left) {
+        remaining = left;
+        awaiting = IDLE;
+        if (reply) next_param = id;
+        CRSF_read_param(device_idx, id, ++next_chunk);
+        return;
+    }
+
+    int result = parse_entry(id, reply || crsf_params[id-1].loaded);
+    received = remaining = next_chunk = 0;
+    if (!result) {
+        if (!reply) awaiting = RETRY_PENDING;  // discard late fragments until retry
+        return;
+    }
+    if (result < 0) {
+        reset_read();
+        load_error = 1;
+        show_page(0);
+        return;
+    }
+    awaiting = IDLE;
+    retries = 0;
+    next_param = param_next(id);
+    if (next_param) CRSF_read_param(device_idx, next_param, 0);
+}
+
+void CRSF_serial_rcv(u8 *buffer, u8 len)
+{
+    if (len < 3 || len > TELEMETRY_RX_PACKET_SIZE - 3 ||
+        (buffer[1] != ADDR_RADIO && buffer[1] != ADDR_BROADCAST && buffer[1] != ADDR_ELRS_LUA))
+        return;
+    if (buffer[0] != TYPE_DEVICE_INFO && buffer[0] != TYPE_ELRS_INFO &&
+        buffer[0] != TYPE_SETTINGS_ENTRY) return;
+    u8 put = __atomic_load_n(&posted, __ATOMIC_RELAXED);
+    u8 capacity = sizeof pending / sizeof pending[0];
+    if ((u8)(put - __atomic_load_n(&consumed, __ATOMIC_ACQUIRE)) >= capacity) return;
+    struct pending_frame *frame = &pending[put % capacity];
+    frame->len = len;
+    memcpy(frame->data, buffer, len);
+    __atomic_store_n(&posted, put + 1, __ATOMIC_RELEASE);
+}
+
+void CRSF_process_pending(void)
+{
+    u8 get = __atomic_load_n(&consumed, __ATOMIC_RELAXED);
+    u8 stop = __atomic_load_n(&posted, __ATOMIC_ACQUIRE);
+    while (get != stop) {
+        struct pending_frame *frame = &pending[get % (sizeof pending / sizeof pending[0])];
+        u8 *buffer = frame->data;
+        switch (buffer[0]) {
+        case TYPE_DEVICE_INFO:
+            add_device(buffer, frame->len);
+            break;
+        case TYPE_ELRS_INFO:
+            if (frame->len >= 8 && memchr(buffer + 7, 0, frame->len - 7))
+                parse_elrs_info(buffer);
+            break;
+        case TYPE_SETTINGS_ENTRY:
+            add_param(buffer, frame->len);
+            break;
+        }
+        __atomic_store_n(&consumed, ++get, __ATOMIC_RELEASE);
+    }
+    protocol_crsf_background();
 }
 
 #endif

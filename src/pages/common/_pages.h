@@ -167,6 +167,7 @@ void PAGE_CrsfconfigInit();
 void PAGE_CrsfdeviceInit();
 void PAGE_CRSFConfigEvent();
 void PAGE_CRSFDeviceEvent();
+void PAGE_CRSFDeviceExit(void);
 
 void PAGE_ChangeByID(enum PageID id, s8 menuPage);
 void PAGE_PushByID(enum PageID id, int page);

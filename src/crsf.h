@@ -80,7 +80,7 @@ ctassert(LAST_PROTO_OPT <= NUM_PROTO_OPTS, too_many_protocol_opts);
 
 #define CRSF_MAX_DEVICES       4
 #define CRSF_MAX_NAME_LEN      20
-#define CRSF_MAX_PARAMS        100     // one extra required, max observed is 50 in XF Transmitter
+#define CRSF_MAX_PARAMS        100
 #define CRSF_MAX_STRING_BYTES  5000    // max observed is 2010 in Nano RX, TBS WiFi depends on number of networks
 #define CRSF_STRING_BYTES_AVAIL(current)  (CRSF_MAX_STRING_BYTES-((char *)(current)-mp->strings))
 
@@ -162,6 +162,7 @@ typedef struct {
     s32 step;             // Step size ( type float only otherwise this entry is not sent )
     u8 timeout;           // COMMAND timeout (100ms/count)
     u8 changed;           // flag if set needed when edit element is de-selected
+    u16 storage_size;    // contiguous bytes owned in the page string pool
     char *max_str;        // Longest choice length for text select
     union {
         u8 point;             // Decimal point ( type float only otherwise this entry is not sent )
@@ -180,6 +181,9 @@ typedef struct {
 extern crsf_device_t crsf_devices[CRSF_MAX_DEVICES];
 extern elrs_info_t elrs_info;
 
+void protocol_crsf_background(void);
+void CRSF_process_pending(void);
+void CRSF_reset_queues(void);
 void CRSF_serial_rcv(u8 *buffer, u8 num_bytes);
 u8 CRSF_serial_txd(u8 *buffer);
 u8 crsf_crc8(const u8 *ptr, u8 len);

@@ -92,7 +92,9 @@ static const char *crsf_title_cb(guiObject_t *obj, const void *data) {
     (void)data;
     int total = crsf_devices[device_idx].number_of_params;
     int need = params_needed();
-    if (need)
+    if (load_error)
+        snprintf(tempstring, sizeof tempstring, "%s  read failed", crsf_devices[device_idx].name);
+    else if (need)
         snprintf(tempstring, sizeof tempstring, "%s  loading %d/%d",
                  crsf_devices[device_idx].name, total - need, total);
     else
@@ -111,8 +113,11 @@ static void show_header() {
 }
 
 static void show_page(u8 folder) {
-    int row_count = folder_rows(folder);
-    int row_idx = GUI_ScrollableGetObjRowOffset(&gui->scrollable, GUI_GetSelected());
+    int row_count = (next_param || load_error) ? 0 : folder_rows(folder);
+    static int saved_row;
+    int row_idx = gui->scrollable.item_count
+        ? GUI_ScrollableGetObjRowOffset(&gui->scrollable, GUI_GetSelected()) : saved_row;
+    if (current_folder == 255) row_idx = 0;
 
     if (current_folder && current_folder <= CRSF_MAX_PARAMS
      && crsf_params[current_folder-1].parent == folder) {
@@ -123,6 +128,7 @@ static void show_page(u8 folder) {
         row_idx = crsf_params[folder-1].child_row_idx;             // use row when returning to child
     }
 
+    saved_row = row_idx;
     int absrow = (row_idx >> 8) + (row_idx & 0xff);
     if (absrow >= row_count) row_idx = 0;
 
@@ -133,6 +139,10 @@ static void show_page(u8 folder) {
     if (HAS_TOUCH && OBJ_IS_USED(&gui_objs.page.exitico))
         gui_objs.page.exitico.CallBack = crsf_exit_touch_cb;
     PAGE_ShowHeader_SetLabel(crsf_title_cb, NULL);
+    if (!row_count) {
+        memset(&gui->scrollable, 0, sizeof gui->scrollable);
+        return;
+    }
     GUI_CreateScrollable(&gui->scrollable, 0, HEADER_HEIGHT, LCD_WIDTH,
                          LISTBOX_ITEMS * LINE_HEIGHT, LINE_HEIGHT,
                          row_count, row_cb, NULL, NULL, NULL);
@@ -142,12 +152,14 @@ static void show_page(u8 folder) {
 
 void PAGE_CrsfdeviceInit(int page)
 {
+    if (page < 0 || page >= CRSF_MAX_DEVICES) return;
     device_idx = page;
     crsfdevice_init();
-    next_param = 1;
-    if (crsf_devices[device_idx].number_of_params)
+    next_param = param_next(1);
+    if (next_param)
         CRSF_read_param(device_idx, next_param, 0);
 
+    if (next_param) need_show_folder = 0;
     current_folder = 255;
     show_page(0);
     PAGE_SetActionCB(action_cb);
