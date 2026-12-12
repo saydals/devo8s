@@ -5,7 +5,7 @@
 #define HAS_EXTENDED_TELEMETRY 0
 #endif
 
-#define TELEM_ERROR_TIME 5000
+#define TELEM_ERROR_TIME 2000
 #define TELEM_NUM_ALARMS 6
 
 

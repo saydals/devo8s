@@ -1,0 +1,308 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1384" height="1424" viewBox="0 0 1384 1424" font-family="DejaVu Sans, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1384" height="1424" fill="#fff"/>
+<path d="M276,250H1108L1134,276V1108L1108,1134H276L250,1108V276Z" fill="#f7f7f7" stroke="#222" stroke-width="2"/>
+<rect x="278" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="284" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">1</text>
+<text x="284" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 284 1162)">PE2</text>
+<rect x="1134" y="1094" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="1100" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">26</text>
+<text x="1162" y="1100" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PA3</text>
+<rect x="1094" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1100" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">51</text>
+<text x="1100" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 1100 222)">PB12</text>
+<rect x="230" y="278" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="284" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">76</text>
+<text x="222" y="284" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PA14</text>
+<rect x="312" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="318" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">2</text>
+<text x="318" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 318 1162)">PE3</text>
+<rect x="1134" y="1060" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="1066" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">27</text>
+<text x="1162" y="1066" font-size="17" fill="#0047b3" text-anchor="start" dominant-baseline="central">VSS_4</text>
+<rect x="1060" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1066" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">52</text>
+<text x="1066" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 1066 222)">PB13</text>
+<rect x="230" y="312" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="318" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">77</text>
+<text x="222" y="318" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PA15</text>
+<rect x="346" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="352" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">3</text>
+<text x="352" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 352 1162)">PE4</text>
+<rect x="1134" y="1026" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="1032" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">28</text>
+<text x="1162" y="1032" font-size="17" fill="#c00000" text-anchor="start" dominant-baseline="central">VDD_4</text>
+<rect x="1026" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1032" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">53</text>
+<text x="1032" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 1032 222)">PB14</text>
+<rect x="230" y="346" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="352" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">78</text>
+<text x="222" y="352" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PC10</text>
+<rect x="380" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="386" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">4</text>
+<text x="386" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 386 1162)">PE5</text>
+<rect x="1134" y="992" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="998" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">29</text>
+<text x="1162" y="998" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PA4</text>
+<rect x="992" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="998" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">54</text>
+<text x="998" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 998 222)">PB15</text>
+<rect x="230" y="380" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="386" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">79</text>
+<text x="222" y="386" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PC11</text>
+<rect x="414" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="420" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">5</text>
+<text x="420" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 420 1162)">PE6</text>
+<rect x="1134" y="958" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="964" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">30</text>
+<text x="1162" y="964" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PA5</text>
+<rect x="958" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="964" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">55</text>
+<text x="964" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 964 222)">PD8</text>
+<rect x="230" y="414" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="420" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">80</text>
+<text x="222" y="420" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PC12</text>
+<rect x="448" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="454" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">6</text>
+<text x="454" y="1162" font-size="17" fill="#c00000" text-anchor="end" dominant-baseline="central" transform="rotate(-90 454 1162)">VBAT</text>
+<rect x="1134" y="924" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="930" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">31</text>
+<text x="1162" y="930" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PA6</text>
+<rect x="924" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="930" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">56</text>
+<text x="930" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 930 222)">PD9</text>
+<rect x="230" y="448" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="454" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">81</text>
+<text x="222" y="454" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PD0</text>
+<rect x="482" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="488" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">7</text>
+<text x="488" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 488 1162)">PC13-TAMPER-RTC</text>
+<rect x="1134" y="890" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="896" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">32</text>
+<text x="1162" y="896" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PA7</text>
+<rect x="890" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="896" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">57</text>
+<text x="896" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 896 222)">PD10</text>
+<rect x="230" y="482" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="488" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">82</text>
+<text x="222" y="488" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PD1</text>
+<rect x="516" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="522" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">8</text>
+<text x="522" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 522 1162)">PC14-OSC32_IN</text>
+<rect x="1134" y="856" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="862" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">33</text>
+<text x="1162" y="862" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PC4</text>
+<rect x="856" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="862" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">58</text>
+<text x="862" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 862 222)">PD11</text>
+<rect x="230" y="516" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="522" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">83</text>
+<text x="222" y="522" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PD2</text>
+<rect x="550" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="556" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">9</text>
+<text x="556" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 556 1162)">PC15-OSC32_OUT</text>
+<rect x="1134" y="822" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="828" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">34</text>
+<text x="1162" y="828" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PC5</text>
+<rect x="822" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="828" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">59</text>
+<text x="828" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 828 222)">PD12</text>
+<rect x="230" y="550" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="556" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">84</text>
+<text x="222" y="556" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PD3</text>
+<rect x="584" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="590" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">10</text>
+<text x="590" y="1162" font-size="17" fill="#0047b3" text-anchor="end" dominant-baseline="central" transform="rotate(-90 590 1162)">VSS_5</text>
+<rect x="1134" y="788" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="794" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">35</text>
+<text x="1162" y="794" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PB0</text>
+<rect x="788" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="794" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">60</text>
+<text x="794" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 794 222)">PD13</text>
+<rect x="230" y="584" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="590" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">85</text>
+<text x="222" y="590" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PD4</text>
+<rect x="618" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="624" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">11</text>
+<text x="624" y="1162" font-size="17" fill="#c00000" text-anchor="end" dominant-baseline="central" transform="rotate(-90 624 1162)">VDD_5</text>
+<rect x="1134" y="754" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="760" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">36</text>
+<text x="1162" y="760" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PB1</text>
+<rect x="754" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="760" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">61</text>
+<text x="760" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 760 222)">PD14</text>
+<rect x="230" y="618" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="624" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">86</text>
+<text x="222" y="624" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PD5</text>
+<rect x="652" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="658" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">12</text>
+<text x="658" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 658 1162)">OSC_IN</text>
+<rect x="1134" y="720" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="726" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">37</text>
+<text x="1162" y="726" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PB2</text>
+<rect x="720" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="726" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">62</text>
+<text x="726" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 726 222)">PD15</text>
+<rect x="230" y="652" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="658" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">87</text>
+<text x="222" y="658" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PD6</text>
+<rect x="686" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="692" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">13</text>
+<text x="692" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 692 1162)">OSC_OUT</text>
+<rect x="1134" y="686" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="692" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">38</text>
+<text x="1162" y="692" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PE7</text>
+<rect x="686" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="692" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">63</text>
+<text x="692" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 692 222)">PC6</text>
+<rect x="230" y="686" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="692" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">88</text>
+<text x="222" y="692" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PD7</text>
+<rect x="720" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="726" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">14</text>
+<text x="726" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 726 1162)">NRST</text>
+<rect x="1134" y="652" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="658" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">39</text>
+<text x="1162" y="658" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PE8</text>
+<rect x="652" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="658" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">64</text>
+<text x="658" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 658 222)">PC7</text>
+<rect x="230" y="720" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="726" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">89</text>
+<text x="222" y="726" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PB3</text>
+<rect x="754" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="760" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">15</text>
+<text x="760" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 760 1162)">PC0</text>
+<rect x="1134" y="618" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="624" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">40</text>
+<text x="1162" y="624" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PE9</text>
+<rect x="618" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="624" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">65</text>
+<text x="624" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 624 222)">PC8</text>
+<rect x="230" y="754" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="760" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">90</text>
+<text x="222" y="760" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PB4</text>
+<rect x="788" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="794" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">16</text>
+<text x="794" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 794 1162)">PC1</text>
+<rect x="1134" y="584" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="590" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">41</text>
+<text x="1162" y="590" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PE10</text>
+<rect x="584" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="590" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">66</text>
+<text x="590" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 590 222)">PC9</text>
+<rect x="230" y="788" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="794" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">91</text>
+<text x="222" y="794" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PB5</text>
+<rect x="822" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="828" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">17</text>
+<text x="828" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 828 1162)">PC2</text>
+<rect x="1134" y="550" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="556" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">42</text>
+<text x="1162" y="556" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PE11</text>
+<rect x="550" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="556" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">67</text>
+<text x="556" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 556 222)">PA8</text>
+<rect x="230" y="822" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="828" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">92</text>
+<text x="222" y="828" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PB6</text>
+<rect x="856" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="862" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">18</text>
+<text x="862" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 862 1162)">PC3</text>
+<rect x="1134" y="516" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="522" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">43</text>
+<text x="1162" y="522" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PE12</text>
+<rect x="516" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="522" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">68</text>
+<text x="522" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 522 222)">PA9</text>
+<rect x="230" y="856" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="862" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">93</text>
+<text x="222" y="862" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PB7</text>
+<rect x="890" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="896" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">19</text>
+<text x="896" y="1162" font-size="17" fill="#0047b3" text-anchor="end" dominant-baseline="central" transform="rotate(-90 896 1162)">VSSA</text>
+<rect x="1134" y="482" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="488" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">44</text>
+<text x="1162" y="488" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PE13</text>
+<rect x="482" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="488" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">69</text>
+<text x="488" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 488 222)">PA10</text>
+<rect x="230" y="890" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="896" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">94</text>
+<text x="222" y="896" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">BOOT0</text>
+<rect x="924" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="930" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">20</text>
+<text x="930" y="1162" font-size="17" fill="#0047b3" text-anchor="end" dominant-baseline="central" transform="rotate(-90 930 1162)">VREF-</text>
+<rect x="1134" y="448" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="454" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">45</text>
+<text x="1162" y="454" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PE14</text>
+<rect x="448" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="454" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">70</text>
+<text x="454" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 454 222)">PA11</text>
+<rect x="230" y="924" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="930" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">95</text>
+<text x="222" y="930" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PB8</text>
+<rect x="958" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="964" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">21</text>
+<text x="964" y="1162" font-size="17" fill="#c00000" text-anchor="end" dominant-baseline="central" transform="rotate(-90 964 1162)">VREF+</text>
+<rect x="1134" y="414" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="420" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">46</text>
+<text x="1162" y="420" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PE15</text>
+<rect x="414" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="420" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">71</text>
+<text x="420" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 420 222)">PA12</text>
+<rect x="230" y="958" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="964" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">96</text>
+<text x="222" y="964" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PB9</text>
+<rect x="992" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="998" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">22</text>
+<text x="998" y="1162" font-size="17" fill="#c00000" text-anchor="end" dominant-baseline="central" transform="rotate(-90 998 1162)">VDDA</text>
+<rect x="1134" y="380" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="386" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">47</text>
+<text x="1162" y="386" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PB10</text>
+<rect x="380" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="386" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">72</text>
+<text x="386" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 386 222)">PA13</text>
+<rect x="230" y="992" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="998" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">97</text>
+<text x="222" y="998" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PE0</text>
+<rect x="1026" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1032" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">23</text>
+<text x="1032" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 1032 1162)">PA0-WKUP</text>
+<rect x="1134" y="346" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="352" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">48</text>
+<text x="1162" y="352" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central">PB11</text>
+<rect x="346" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="352" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">73</text>
+<text x="352" y="222" font-size="17" fill="#111" text-anchor="start" dominant-baseline="central" transform="rotate(-90 352 222)">NC</text>
+<rect x="230" y="1026" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="1032" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">98</text>
+<text x="222" y="1032" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central">PE1</text>
+<rect x="1060" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1066" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">24</text>
+<text x="1066" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 1066 1162)">PA1</text>
+<rect x="1134" y="312" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="318" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">49</text>
+<text x="1162" y="318" font-size="17" fill="#0047b3" text-anchor="start" dominant-baseline="central">VSS_1</text>
+<rect x="312" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="318" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">74</text>
+<text x="318" y="222" font-size="17" fill="#0047b3" text-anchor="start" dominant-baseline="central" transform="rotate(-90 318 222)">VSS_2</text>
+<rect x="230" y="1060" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="1066" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">99</text>
+<text x="222" y="1066" font-size="17" fill="#0047b3" text-anchor="end" dominant-baseline="central">VSS_3</text>
+<rect x="1094" y="1134" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1100" y="1116" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">25</text>
+<text x="1100" y="1162" font-size="17" fill="#111" text-anchor="end" dominant-baseline="central" transform="rotate(-90 1100 1162)">PA2</text>
+<rect x="1134" y="278" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="1124" y="284" font-size="15" fill="#111" text-anchor="end" dominant-baseline="central">50</text>
+<text x="1162" y="284" font-size="17" fill="#c00000" text-anchor="start" dominant-baseline="central">VDD_1</text>
+<rect x="278" y="230" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="284" y="268" font-size="15" fill="#111" text-anchor="middle" dominant-baseline="central">75</text>
+<text x="284" y="222" font-size="17" fill="#c00000" text-anchor="start" dominant-baseline="central" transform="rotate(-90 284 222)">VDD_2</text>
+<rect x="230" y="1094" width="20" height="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="260" y="1100" font-size="15" fill="#111" text-anchor="start" dominant-baseline="central">100</text>
+<text x="222" y="1100" font-size="17" fill="#c00000" text-anchor="end" dominant-baseline="central">VDD_3</text>
+<circle cx="294" cy="1086" r="8" fill="#222"/>
+<text x="692.0" y="674.0" font-size="34" fill="#111" text-anchor="middle" dominant-baseline="central">STM32F103VCT6</text>
+<text x="692.0" y="716.0" font-size="24" fill="#555" text-anchor="middle" dominant-baseline="central">LQFP100</text>
+<text x="692.0" y="1389" font-size="22" fill="#1f6fb2" text-anchor="middle" dominant-baseline="central">STM32F103VCT6 Pinout (rotated 90° CCW)</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkMzFhODVhMS05MWMzLTQ0MmYtYjZjMi01NzE5ZWUwMjBmM2YAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaMSao4eHOEOh8rgRZe9KgsAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo3YTE4ZjE3Yy1mM2M4LTQ5ZGMtYTVhYy0wZWVlN2RkNGM0YmNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoTBmndBWoUwEOP7cukgJemwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggnXo/YodCKGtQS68P/DGmbIy/DPAG0Dn13i8aOk6/fqOkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaB4DaJjOdyqi1yKcRJnKPlYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIE+nf94EQDjTv/eO6Vpo8gyeb2J/IQ7nF8kGIVG8lhfQZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GYJKZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmQzMWE4NWExLTkxYzMtNDQyZi1iNmMyLTU3MTllZTAyMGYzZi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjlmMTFmM2I2LWRmYWMtNDc4MS05YzM5LWU5ZjUxMWJkMTkyY3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCdej9ih0Ioa1BLrw/8MaZsjL8M8AbQOfXeLxo6Tr9+o6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg5D4KKe30n4BZoPi6dpsR4SceOFFUG54PHfSr+8Y7UQaiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggEzmoeRaQ/gxeTgHSYa5KXBQDStainxtCALkfPNgPI/x0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQPEyjq64ax/VkFd6VlSE9PJT953Xf+e+ahuCprM/O7FyqGwVXWhgd1Ctd3t8vaQF/D+VxnvZ60E/g2AUkmgXlvE=</c2pa:manifest></metadata></svg>
