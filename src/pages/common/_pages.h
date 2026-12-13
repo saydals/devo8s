@@ -126,9 +126,6 @@ void PAGE_USBInit(int page);
 void PAGE_BatCalibInit(int page);
 void PAGE_USBEvent();
 void PAGE_USBExit();
-#if HAS_ELRS_MODULE_UPDATE
-void PAGE_ElrsUpdateInit(int page);
-#endif
 
 /* TX configure */
 void PAGE_TxConfigureInit(int page);

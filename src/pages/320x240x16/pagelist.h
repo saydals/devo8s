@@ -32,9 +32,6 @@ PAGEDEF(PAGEID_MODELMNU, PAGE_ModelMenuInit,   NULL,                  NULL,     
 PAGEDEF(PAGEID_TXMENU,   PAGE_TxMenuInit,      NULL,                  NULL,               MAIN_MENU,   _tr_noop("Transmitter menu"))
 PAGEDEF(PAGEID_USB,      PAGE_USBInit,         PAGE_USBEvent,         PAGE_USBExit,       MAIN_MENU,   _tr_noop("USB Storage"))
 PAGEDEF(PAGEID_BATCALIB, PAGE_BatCalibInit,    NULL,                  NULL,               MAIN_MENU,   _tr_noop("Battery calib"))
-#if HAS_ELRS_MODULE_UPDATE
-PAGEDEF(PAGEID_ELRSUPDATE, PAGE_ElrsUpdateInit, NULL,                  NULL,               MAIN_MENU,   _tr_noop("Elrs module update"))
-#endif
 #if DEBUG_WINDOW_SIZE
 PAGEDEF(PAGEID_DEBUGLOG, PAGE_DebuglogInit,    PAGE_DebuglogEvent,    NULL,               MAIN_MENU,   _tr_noop("Debuglog"))
 #endif

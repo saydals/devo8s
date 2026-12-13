@@ -80,25 +80,11 @@ void UART_Initialize()
 #endif
 }
 
-volatile u8 busy;
-usart_callback_t *rx_callback;
-usart_callback_t *tx_callback;
-
 void UART_Stop()
 {
+    UART_StopReceive();
     nvic_disable_irq(get_nvic_dma_irq(USART_DMA));
     nvic_disable_irq(get_nvic_irq(UART_CFG.uart));
-    UART_StopReceive();
-
-    // Cancel any protocol transfer before a different client takes the port.
-    usart_disable_tx_dma(UART_CFG.uart);
-    USART_CR1(UART_CFG.uart) &= ~USART_CR1_TCIE;
-    DMA_stream_reset(USART_DMA);
-    nvic_clear_pending_irq(get_nvic_dma_irq(USART_DMA));
-    nvic_clear_pending_irq(get_nvic_irq(UART_CFG.uart));
-    tx_callback = NULL;
-    busy = 0;
-
     usart_set_mode(UART_CFG.uart, 0);
     usart_disable(UART_CFG.uart);
     rcc_periph_clock_disable(get_rcc_from_port(UART_CFG.uart));
@@ -143,6 +129,7 @@ void UART_SetFormat(int bits, uart_parity parity, uart_stopbits stopbits)
     }
 }
 
+volatile u8 busy;
 u8 UART_Send(u8 *data, u16 len) {
     if (busy) return 1;
     busy = 1;
@@ -167,6 +154,9 @@ u8 UART_Send(u8 *data, u16 len) {
 
     return 0;
 }
+
+usart_callback_t *rx_callback;
+usart_callback_t *tx_callback;
 
 /* Enable serial data reception by providing a callback function
    to accept received character and status. Disable by calling with argument NULL.
