@@ -10,7 +10,6 @@
 #include "timer.h"
 #include "rtc.h"
 #include "telemetry.h"
-#include "datalog.h"
 #include "pagecfg.h"
 #if HAS_EXTENDED_AUDIO
 #include "music.h"
@@ -66,9 +65,6 @@ struct Model {
     struct Limit limits[NUM_OUT_CHANNELS];
     struct Timer timer[NUM_TIMERS];
     struct PageCfg2 pagecfg2;
-#if HAS_DATALOG
-    struct datalog datalog;
-#endif
 #if HAS_EXTENDED_AUDIO
     struct Voice voice;
 #endif // HAS_EXTENDED_AUDIO

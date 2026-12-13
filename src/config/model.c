@@ -222,14 +222,6 @@ static const char TELEM_ABOVE[] =  "above";
 static const char TELEM_VALUE[] = "value";
 static const char TELEM_THRESHOLD[] ="threshold";
 
-#if HAS_DATALOG
-/* Section: Datalog */
-static const char SECTION_DATALOG[] = "datalog";
-static const char DATALOG_RATE[] = "rate";
-#define DATALOG_SWITCH MIXER_SWITCH
-#define DATALOG_SOURCE TELEM_SRC
-#endif
-
 /* Section: Gui-QVGA */
 #define STRINGIFY(x) _STRINGIFY(x)
 #define _STRINGIFY(x) #x
@@ -436,6 +428,10 @@ static int layout_ini_handler(void* user, const char* section, const char* name,
                 m->pagecfg2.quickpage[idx] = i;
                 return 1;
             }
+        }
+        if (mapstrcasecmp(value, "Datalog") == 0) {
+            m->pagecfg2.quickpage[idx] = 0;
+            return 1;
         }
         printf("%s: Unknown page '%s' for quickpage%d\n", section, value, idx+1);
         return 1;
@@ -997,29 +993,9 @@ int assign_int(void* ptr, const struct struct_map *map, int map_size)
             return 1;
         }
     }
-#if HAS_DATALOG
-    if (MATCH_SECTION(SECTION_DATALOG)) {
-        if (MATCH_KEY(DATALOG_SWITCH)) {
-            m->datalog.enable = get_source(section, value);
-        } else if (MATCH_KEY(DATALOG_RATE)) {
-            for (i = 0; i < DLOG_RATE_LAST; i++) {
-                if(mapstrcasecmp(DATALOG_RateString(i), value) == 0) {
-                    m->datalog.rate = i;
-                    break;
-                }
-            }
-        } else if (MATCH_KEY(DATALOG_SOURCE)) {
-            char cmp[10];
-            for (i = 0; i < DLOG_LAST; i++) {
-                if(mapstrcasecmp(DATALOG_Source(cmp, i), value) == 0) {
-                    m->datalog.source[DATALOG_BYTE(i)] |= 1 << DATALOG_POS(i);
-                    break;
-                }
-            }
-        }
+    // Older model files may still include settings for the removed Datalog page.
+    if (MATCH_SECTION("datalog"))
         return 1;
-    }
-#endif //HAS_DATALOG
     if (MATCH_START(section, SECTION_SAFETY)) {
         int found = 0;
         u8 src;
@@ -1374,15 +1350,6 @@ u8 CONFIG_WriteModel(u8 model_num) {
         fprintf(fh, "%s=%d\n", TELEM_VALUE, alarm->value);
         fprintf(fh, "%s=%d\n", TELEM_THRESHOLD, alarm->threshold);
     }
-#if HAS_DATALOG
-    fprintf(fh, "[%s]\n", SECTION_DATALOG);
-    fprintf(fh, "%s=%s\n", DATALOG_SWITCH, INPUT_SourceNameReal(file, m->datalog.enable));
-    fprintf(fh, "%s=%s\n", DATALOG_RATE, DATALOG_RateString(m->datalog.rate));
-    for(idx = 0; idx < DLOG_LAST; idx++) {
-        if(m->datalog.source[DATALOG_BYTE(idx)] & (1 << DATALOG_POS(idx)))
-            fprintf(fh, "%s=%s\n", DATALOG_SOURCE, DATALOG_Source(file, idx));
-    }
-#endif //HAS_DATALOG
     fprintf(fh, "[%s]\n", SECTION_SAFETY);
     for(int i = 0; i < NUM_SOURCES + 1; i++) {
         if (WRITE_FULL_MODEL || m->safety[i]) {

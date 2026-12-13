@@ -151,11 +151,6 @@ void PAGE_TelemconfigInit(int page);
 void PAGE_TelemconfigEvent();
 void PAGE_TelemconfigExit();
 
-/* Datalog */
-void PAGE_DatalogInit();
-void PAGE_DatalogEvent();
-void PAGE_DatalogExit();
-
 /* Debuglog */
 void PAGE_DebuglogInit();
 void PAGE_DebuglogEvent();

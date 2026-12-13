@@ -26,7 +26,6 @@
 #include "config/tx.h"
 #include "music.h"
 #include "target.h"
-#include "datalog.h"
 #include <stdlib.h>
 
 static void _map_inp(unsigned *chmap, u8 *val, int offset)
@@ -77,10 +76,6 @@ void RemapChannelsForProtocol(const u8 *oldmap)
     memcpy(template, Model.templates, sizeof(template));
     memcpy(limit, Model.limits, sizeof(limit));
     memcpy(safety, Model.safety, sizeof(safety));
-#if HAS_DATALOG
-    struct datalog datalog;
-    memcpy(&datalog, &Model.datalog, sizeof(datalog));
-#endif
     for(j = 0; j < PROTO_MAP_LEN; j++) {
         //Map mixer-templates
         Model.templates[j] = template[chmap[j]];
@@ -88,11 +83,6 @@ void RemapChannelsForProtocol(const u8 *oldmap)
         Model.limits[j]    = limit[chmap[j]];
         //Map safety
         Model.safety[j + NUM_INPUTS + 1] = safety[chmap[j] + NUM_INPUTS+1];
-#if HAS_DATALOG
-        //Map datalog
-        DATALOG_ApplyMask(j + DLOG_CHANNELS,
-                          datalog.source[DATALOG_BYTE(chmap[j] + DLOG_CHANNELS)] & (1  << DATALOG_POS(chmap[j] + DLOG_CHANNELS)));
-#endif
     }
     //Map trims
     for(i = 0; i < NUM_TRIMS; i++) {

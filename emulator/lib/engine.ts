@@ -219,10 +219,6 @@ export const MODEL_MENU_ITEMS: { name: string; page: PageId; simple?: SimplePage
     },
   },
   {
-    name: 'Datalog', page: 'simple',
-    simple: { title: 'Datalog', rows: [{ label: 'Datalog', value: 'Off' }] },
-  },
-  {
     name: 'Main page config', page: 'simple',
     simple: { title: 'Main page config', rows: [{ label: 'Layout', value: 'Default' }] },
   },
