@@ -66,7 +66,7 @@ export interface SimplePageDef {
 export const MAIN_MENU_ITEMS: { name: string; page: PageId; simple?: SimplePageDef }[] = [
   { name: 'Model menu', page: 'modelmnu' },
   { name: 'Transmitter menu', page: 'txmnu' },
-  { name: 'USB', page: 'simple', simple: { title: 'USB', rows: [{ label: 'USB', value: 'Mass Storage' }] } },
+  { name: 'USB Storage', page: 'simple', simple: { title: 'USB Storage', rows: [{ label: 'USB', value: 'Mass Storage' }] } },
 ];
 
 export const MODEL_MENU_ITEMS: { name: string; page: PageId; simple?: SimplePageDef }[] = [

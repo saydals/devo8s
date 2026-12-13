@@ -422,6 +422,8 @@ static int layout_ini_handler(void* user, const char* section, const char* name,
             printf("%s: Only %d quickpages are supported\n", section, NUM_QUICKPAGES);
             return 1;
         }
+        if (mapstrcasecmp(value, "USB") == 0)
+            value = "USB Storage";
         int max = PAGE_GetNumPages();
         for(i = 0; i < max; i++) {
             if(mapstrcasecmp(PAGE_GetName(i), value) == 0) {

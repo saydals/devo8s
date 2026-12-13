@@ -106,6 +106,13 @@ struct menu_obj {
     guiScrollable_t scrollable;
 };
 
+#if HAS_ELRS_MODULE_UPDATE
+struct elrs_update_obj {
+    guiButton_t start;
+    guiLabel_t message;
+};
+#endif
+
 struct modelcfg_obj {
     guiLabel_t title;
     guiLabel_t swashlbl;
@@ -615,6 +622,9 @@ struct _gui_objs {
         struct mainlayout_obj mainlayout;
         struct mainpage_obj mainpage;
         struct menu_obj menu;
+#if HAS_ELRS_MODULE_UPDATE
+        struct elrs_update_obj elrs_update;
+#endif
         struct modelcfg_obj modelcfg;
         struct modelload_obj modelload;
         struct modelpage_obj modelpage;

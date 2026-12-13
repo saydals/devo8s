@@ -292,6 +292,9 @@ void SSER_Stop();
 /* USB*/
 void USB_Enable(unsigned use_interrupt);
 void USB_Disable();
+#if HAS_ELRS_MODULE_UPDATE
+void ELRS_UpdateRun(void);
+#endif
 void USB_HandleISR();
 void USB_Connect();
 
