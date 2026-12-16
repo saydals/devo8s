@@ -17,6 +17,8 @@
 #include "config/tx.h"
 #include "emu.h"
 
+struct Gui gui;
+
 void start_event_loop()
 {
 }
@@ -123,6 +125,7 @@ void SWITCH_Init() {}
 
 void CLOCK_StartWatchdog() {}
 void CLOCK_ResetWatchdog() {}
+void CLOCK_RunOnce(void (*cb)(void)) { if (cb) cb(); }
 void CLOCK_RunMixer() {}
 void CLOCK_StartMixer() {}
 volatile mixsync_t mixer_sync;

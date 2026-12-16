@@ -17,7 +17,6 @@ void TestAllPages(CuTest* t)
     CONFIG_ReadDisplay();
     CONFIG_ResetModel();
     CONFIG_ReadTemplate("heli_std.ini");
-    Transmitter.audio_player = AUDIO_AUDIOFX;
     Transmitter.current_model = 1;
 
     PAGE_Init();
@@ -39,8 +38,7 @@ void TestAllPages(CuTest* t)
         if (i == PAGEID_DEBUGLOG ||
             i == PAGEID_USB ||
             i == PAGEID_SPLASH ||
-            i == PAGEID_LANGUAGE ||
-            i == PAGEID_VOICECFG)
+            i == PAGEID_LANGUAGE)
             continue;
 
         if (pages[i].pageName == NULL || pages[i].pageName[0] == '\0')

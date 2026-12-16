@@ -264,6 +264,16 @@ static void test_calibration(void)
 
 static void test_sensor_units(void)
 {
+    // Rotorflight standard RPM frame: main 1800, tail 9000.
+    const u8 rpm[] = {ADDR_RADIO, 9, TYPE_RPM, 0, 0,7,8, 0,0x23,0x28};
+    TELEMETRY_SetType(TELEM_CRSF);
+    memcpy(telemetryRxBuffer, rpm, sizeof rpm);
+    processCrossfireTelemetryFrame();
+    assert(TELEMETRY_IsUpdated(TELEM_CRSF_RPM_1));
+    assert(TELEMETRY_GetNumTelemSrc() >= TELEM_CRSF_RPM_1);
+    assert(!strcmp(TELEMETRY_Name(tempstring, TELEM_CRSF_RPM_1), "RPM1"));
+    assert(!strcmp(TELEMETRY_GetValueStr(tempstring, TELEM_CRSF_RPM_1), "1800"));
+
     // 36 km/h, 350 degrees, 100 m, 9 satellites.
     const u8 gps[] = {ADDR_RADIO, 17, TYPE_GPS, 0,0,0,0, 0,0,0,0,
                       0x01,0x68, 0x88,0xb8, 0x04,0x4c, 9};

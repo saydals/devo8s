@@ -3,13 +3,13 @@
 void TestLanguage(CuTest *t)
 {
     static const char input[] = "Airplane";
-    const char *loc;
 
     // for default language, input == loc
     CONFIG_ReadLang(0);
     CuAssertStrEquals(t, _tr(input), input);
 
-    // loc string is not equals to input
+#if SUPPORT_MULTI_LANGUAGE
+    const char *loc;
     CONFIG_ReadLang(1);
     CuAssertIntEquals(t, 1, Transmitter.language);
     CuAssertTrue(t, strcmp(_tr(input), input) != 0);
@@ -20,11 +20,16 @@ void TestLanguage(CuTest *t)
     CuAssertIntEquals(t, 2, Transmitter.language);
     CuAssertTrue(t, strcmp(_tr(input), loc) != 0);
 
+#else
+    CONFIG_ReadLang(1);
+    CuAssertStrEquals(t, input, _tr(input));
+#endif
     CuAssertStrEquals(t, "ok1", _tr("ok1"));
 }
 
 void TestV1Language(CuTest *t)
 {
+#if SUPPORT_MULTI_LANGUAGE
     const char name[] = "language/lang.tst";
     FILE *fh;
     fh = fopen(name, "w");
@@ -42,4 +47,9 @@ void TestV1Language(CuTest *t)
     CuAssertStrEquals(t, "abcd", _tr("test"));
     CuAssertStrEquals(t, "ko", _tr("ok"));
     CuAssertStrEquals(t, "ok1", _tr("ok1"));
+#else
+    CONFIG_EnableLanguage(1);
+    CuAssertStrEquals(t, "Airplane", _tr("Airplane"));
+    CONFIG_EnableLanguage(0);
+#endif
 }
