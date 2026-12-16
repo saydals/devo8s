@@ -19,8 +19,7 @@ static void show_header(void) {}
 static void show_page(u8 id) { current_folder = id; }
 void PAGE_CRSFdialog(void *p) { (void)p; }
 void PAGE_CRSFdialogClose(void) {}
-struct Telemetry Telemetry;
-void TELEMETRY_SetUpdated(int id) { (void)id; }
+struct Transmitter Transmitter;
 void UART_TxCallback(usart_callback_t cb) { (void)cb; }
 void UART_SetDuplex(uart_duplex d) { (void)d; }
 void UART_SetDataRate(u32 bps) { (void)bps; }
@@ -226,12 +225,112 @@ static void test_parser(void)
     }
 }
 
+// Exercise the actual page callbacks and button dispatcher without a display.
+struct display_settings Display;
+static unsigned voltage, redraws, saves;
+unsigned PWR_ReadVoltage(void) { return voltage; }
+void CONFIG_SaveTxIfNeeded(void) { saves++; }
+u8 PAGE_SetModal(u8 modal) { return modal; }
+const char *PAGE_GetName(int id) { (void)id; return ""; }
+void PAGE_ShowHeader(const char *title) { (void)title; }
+void _GUI_Redraw(guiObject_t *obj) { (void)obj; redraws++; }
+guiObject_t *GUI_CreateLabelBox(guiLabel_t *label, u16 x, u16 y, u16 w, u16 h,
+    const struct LabelDesc *desc, const char *(*text)(guiObject_t *, const void *),
+    void (*press)(guiObject_t *, s8, const void *), const void *data)
+{
+    (void)x; (void)y; (void)w; (void)h; (void)desc; (void)text; (void)press; (void)data;
+    return (guiObject_t *)label;
+}
+void exec_callbacks(u32 buttons, enum ButtonFlags flags);
+
+static void test_calibration(void)
+{
+    assert(valid_batt_calib(799) == 1000 && valid_batt_calib(1201) == 1000);
+    assert(valid_batt_calib(800) == 800 && valid_batt_calib(1200) == 1200);
+    voltage = 5000;
+    PAGE_BatCalibInit(0);
+    voltage += 9;
+    PAGE_BatCalibEvent();
+    assert(!redraws);
+    voltage++;
+    PAGE_BatCalibEvent();
+    assert(redraws == 1);
+    exec_callbacks(CHAN_ButtonMask(BUT_UP), BUTTON_PRESS);
+    assert(Transmitter.batt_calib == 1001 && saves == 1);
+    PAGE_BatCalibExit();
+    exec_callbacks(CHAN_ButtonMask(BUT_DOWN), BUTTON_PRESS);
+    assert(Transmitter.batt_calib == 1001 && saves == 1);
+}
+
+static void test_sensor_units(void)
+{
+    // 36 km/h, 350 degrees, 100 m, 9 satellites.
+    const u8 gps[] = {ADDR_RADIO, 17, TYPE_GPS, 0,0,0,0, 0,0,0,0,
+                      0x01,0x68, 0x88,0xb8, 0x04,0x4c, 9};
+    memcpy(telemetryRxBuffer, gps, sizeof gps);
+    processCrossfireTelemetryFrame();
+    assert(Telemetry.gps.velocity == 10000);
+    assert(Telemetry.gps.heading == 3500);
+    assert(Telemetry.gps.altitude == 100000);
+    telemetryRxBuffer[15] = 3;
+    telemetryRxBuffer[16] = 0x84;
+    processCrossfireTelemetryFrame();
+    assert(Telemetry.gps.altitude == -100000);
+
+    const u8 baro[] = {ADDR_RADIO, 4, TYPE_BARO_ALT, 0x8b, 0xb8};
+    memcpy(telemetryRxBuffer, baro, sizeof baro);
+    processCrossfireTelemetryFrame();
+    assert(Telemetry.value[TELEM_CRSF_ALTITUDE] == 300000);
+    telemetryRxBuffer[3] = 0x27;
+    telemetryRxBuffer[4] = 0x0f;
+    processCrossfireTelemetryFrame();
+    assert(Telemetry.value[TELEM_CRSF_ALTITUDE] == -10);
+}
+
+static void test_freshness(void)
+{
+    memset(&Telemetry, 0, sizeof Telemetry);
+    assert(!TELEMETRY_IsUpdated(0xff));
+    now = UINT32_MAX - 1000;
+    TELEMETRY_SetUpdated(TELEM_CRSF_BATT_VOLTAGE);
+    now += TELEM_ERROR_TIME - 1;
+    assert(TELEMETRY_IsUpdated(TELEM_CRSF_BATT_VOLTAGE));
+    TELEMETRY_SetUpdated(TELEM_CRSF_TX_RSSI);
+    now++;
+    assert(!TELEMETRY_IsUpdated(TELEM_CRSF_BATT_VOLTAGE));
+    assert(TELEMETRY_IsUpdated(TELEM_CRSF_TX_RSSI));
+    assert(TELEMETRY_IsUpdated(0xff));
+    TELEMETRY_SetUpdated(TELEM_CRSF_BATT_VOLTAGE);
+    assert(TELEMETRY_IsUpdated(TELEM_CRSF_BATT_VOLTAGE));
+    now += TELEM_ERROR_TIME;
+    assert(!TELEMETRY_IsUpdated(0xff));
+}
+
+static void test_write_backpressure(void)
+{
+    start(1);
+    crsf_param_t p = {.type = INT8, .id = 1, .step = 1, .max_value = 10};
+    send_buf.m_put_idx = send_buf.m_get_idx + sizeof send_buf.m_entry;
+    value_numsel(NULL, 1, &p);
+    assert(write_error && !p.changed && !p.value);
+    PAGE_CRSFDeviceEvent();
+    assert(!write_error);
+    CBUF_Init(send_buf);
+    value_numsel(NULL, 1, &p);
+    assert(p.changed && (intptr_t)p.value == 1);
+    assert(CRSF_serial_txd(tx) == 8 && tx[6] == 1);
+}
+
 int main(void)
 {
+    test_calibration();
+    test_sensor_units();
+    test_freshness();
+    test_write_backpressure();
     test_uart();
     test_parser();
     test_retry();
     test_bounds();
     test_pool();
-    puts("CRSF settings tests passed");
+    puts("CRSF, telemetry and battery tests passed");
 }

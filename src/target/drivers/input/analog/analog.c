@@ -271,7 +271,7 @@ unsigned PWR_ReadVoltage(void)
     u32 v = adc_array_raw[NUM_ADC_CHANNELS-1];
     /* Multily the above by 1000 to get milivolts */
     v = v * VOLTAGE_NUMERATOR / 100 + VOLTAGE_OFFSET;
-    u16 calib = Transmitter.batt_calib ? Transmitter.batt_calib : 1000;
+    u16 calib = valid_batt_calib(Transmitter.batt_calib);
     v = v * calib / 1000;
     return v;
 }

@@ -192,7 +192,7 @@ void crsf_crc8_acc(u8 *crc, const u8 val);
 void crsf_crc8_BA_acc(u8 *crc, const u8 val);
 void CRSF_ping_devices(u8 address);
 void CRSF_read_param(u8 device, u8 id, u8 chunk);
-void CRSF_set_param(crsf_param_t *param);
+int CRSF_set_param(crsf_param_t *param);
 void CRSF_send_command(crsf_param_t *param, enum cmd_status status);
 u8 CRSF_send_model_id(u8 fixed_id);
 u32 CRSF_read_timeout();

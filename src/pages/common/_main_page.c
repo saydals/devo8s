@@ -187,15 +187,11 @@ void PAGE_MainEvent()
                     }
                 } else if (src - NUM_RTC - NUM_TIMERS <= NUM_TELEM) {
                     //Telem
-                    int alarm = TELEMETRY_HasAlarm(src - NUM_RTC - NUM_TIMERS);
-                    if (alarm || ! TELEMETRY_IsUpdated(0xff)) {
-                        GUI_SetLabelDesc(&gui->elem[i].box, get_box_font(type == ELEM_BIGBOX ? 0 : 2, 1));
-                        if (mp->elem[i] != val) {
-                            mp->elem[i] = val;
-                            GUI_Redraw(&gui->elem[i].box);
-                        }
-                    } else if(mp->elem[i] != val) {
-                        GUI_SetLabelDesc(&gui->elem[i].box, get_box_font(type == ELEM_BIGBOX ? 0 : 2, 0));
+                    int sensor = src - NUM_RTC - NUM_TIMERS;
+                    int error = TELEMETRY_HasAlarm(sensor) || !TELEMETRY_IsUpdated(sensor);
+                    // GUI_SetLabelDesc dirties the box on status changes even at constant value.
+                    GUI_SetLabelDesc(&gui->elem[i].box, get_box_font(type == ELEM_BIGBOX ? 0 : 2, error));
+                    if (mp->elem[i] != val) {
                         mp->elem[i] = val;
                         GUI_Redraw(&gui->elem[i].box);
                     }

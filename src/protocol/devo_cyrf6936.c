@@ -516,8 +516,6 @@ static u16 devo_telemetry_cb()
         for(int i = 1; i < 13; i++)
             packet[i] = rand32() % 256;
         parse_telemetry_packet();
-        for(int i = 0; i < TELEM_UPDATE_SIZE; i++)
-            Telemetry.updated[i] = 0xff;
 #endif
         delay = 200;
     }

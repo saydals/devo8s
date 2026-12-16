@@ -6,6 +6,15 @@
 #include "telemetry.h"
 #include "music.h"
 
+#define BATT_CALIB_MIN 800
+#define BATT_CALIB_MAX 1200
+#define BATT_CALIB_DEFAULT 1000
+
+static inline u16 valid_batt_calib(int value)
+{
+    return value >= BATT_CALIB_MIN && value <= BATT_CALIB_MAX ? value : BATT_CALIB_DEFAULT;
+}
+
 #define DEFAULT_BATTERY_WARNING_INTERVAL 30
 #define MIN_BATTERY_WARNING_INTERVAL 0
 #define MAX_BATTERY_WARNING_INTERVAL 60

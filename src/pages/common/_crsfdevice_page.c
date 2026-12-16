@@ -28,7 +28,7 @@ static u8 current_folder, need_show_folder = 255;
 static u8 device_idx, device_active, next_param, next_chunk, remaining;
 enum request_state { IDLE, RETRY_PENDING, WAITING };
 static enum request_state awaiting;
-static u8 retries, load_error;
+static u8 retries, load_error, write_error;
 #define READ_TIMEOUT_MS 500
 #define MAX_RETRIES 4
 #define MAX_WRITE_STRING (TELEMETRY_RX_PACKET_SIZE - 8)
@@ -90,7 +90,7 @@ static void crsfdevice_init(void)
     discard_pending();
     reset_read();
     device_active = 1;
-    load_error = 0;
+    load_error = write_error = 0;
     next_string = mp->strings;
     memset(crsf_params, 0, sizeof crsf_params);
     need_show_folder = 255;
@@ -199,6 +199,23 @@ static int folder_rows(int folder) {
     return count;
 }
 
+// Publish the edit only after it has been accepted by the local radio or TX queue.
+static int apply_edit(crsf_param_t *param, crsf_param_t *edit)
+{
+    if (!CRSF_set_param(edit)) {
+        write_error = 1;
+        return 0;
+    }
+    if (edit->type == STRING)
+        strlcpy(param->value, edit->value, param->u.string_max_len + 1);
+    else {
+        param->u = edit->u;
+        param->value = edit->value;
+        param->changed = 1;
+    }
+    return 1;
+}
+
 void button_press(guiObject_t *obj, const void *data)
 {
     (void)obj;
@@ -206,13 +223,9 @@ void button_press(guiObject_t *obj, const void *data)
 
     if (non_null_values(param) <= 1) return;
 
-    if (param->u.text_sel == param->min_value)
-        param->u.text_sel = param->max_value;
-    else
-        param->u.text_sel = param->min_value;
-
-    param->changed = 1;
-    CRSF_set_param(param);
+    crsf_param_t edit = *param;
+    edit.u.text_sel = param->u.text_sel == param->min_value ? param->max_value : param->min_value;
+    apply_edit(param, &edit);
 }
 
 static void command_press(guiObject_t *obj, s8 press_type, const void *data)
@@ -236,14 +249,13 @@ static const char *value_textsel(guiObject_t *obj, int dir, void *data)
     crsf_param_t *param = (crsf_param_t *)data;
     u8 changed = 0;
 
-    param->u.text_sel = GUI_TextSelectHelper(param->u.text_sel,
+    crsf_param_t edit = *param;
+    edit.u.text_sel = GUI_TextSelectHelper(param->u.text_sel,
                             param->min_value, param->max_value,
                             dir, 1, 1, &changed);
 
-    if (changed) {
-        param->changed = 1;
-        CRSF_set_param(param);
-    }
+    if (changed)
+        apply_edit(param, &edit);
     return current_text(param);
 }
 
@@ -262,9 +274,10 @@ static const char *value_numsel(guiObject_t *obj, int dir, void *data)
         changed = value != (intptr_t)param->value;
     }
     if (changed) {
-        param->value = (void *)(intptr_t)value;
-        param->changed = 1;
-        CRSF_set_param(param);
+        crsf_param_t edit = *param;
+        edit.value = (void *)(intptr_t)value;
+        if (!apply_edit(param, &edit))
+            value = (intptr_t)param->value;
     }
     if (param->type == FLOAT && param->u.point > 0 && param->u.point <= 9) {
         unsigned digits = param->u.point;
@@ -375,8 +388,12 @@ static void stredit_done_cb(guiObject_t *obj, void *data)
     GUI_RemoveObj(obj);
     PAGE_SetModal(0);
     if (edit_accepted) {
-        strlcpy(editing->value, tempstring, editing->u.string_max_len + 1);
-        CRSF_set_param(editing);
+        crsf_param_t edit = *editing;
+        edit.value = tempstring;
+        if (!apply_edit(editing, &edit)) {
+            show_page(current_folder);
+            return;
+        }
     }
     folder_load(current_folder);
 }
@@ -457,6 +474,11 @@ void PAGE_CRSFDeviceEvent() {
     static u8 armed_state;
 
     if (!device_active || load_error) return;
+    if (write_error) {
+        write_error = 0;
+        PAGE_ShowWarning(NULL, _tr("Setting not sent. Try again."));
+        return;
+    }
     if (params_needed()) {
         if (need_show_folder == 255) need_show_folder = current_folder;
         show_header();
@@ -667,15 +689,15 @@ static u8 param_len(crsf_param_t *param) {
         return 0;
 }
 
-void CRSF_set_param(crsf_param_t *param) {
+int CRSF_set_param(crsf_param_t *param) {
     if (crsf_devices[param->device].address == ADDR_RADIO) {
         protocol_set_param(param);
-        return;
+        return 1;
     }
 
-    if (param->type == STRING && (!param->value || strlen(param->value) > MAX_WRITE_STRING)) return;
+    if (param->type == STRING && (!param->value || strlen(param->value) > MAX_WRITE_STRING)) return 0;
     u16 length = param_len(param) + 5;
-    if ((u16)CBUF_Space(send_buf) < length+2) return;
+    if ((u16)CBUF_Space(send_buf) < length+2) return 0;
 
     u8 crc = 0;
     CBUF_Push(send_buf, ADDR_MODULE);
@@ -718,6 +740,7 @@ void CRSF_set_param(crsf_param_t *param) {
         break;
     }
     CBUF_Push(send_buf, crc);
+    return 1;
 }
 
 void CRSF_send_command(crsf_param_t *param, enum cmd_status status) {

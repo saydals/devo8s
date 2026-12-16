@@ -124,6 +124,8 @@ void PAGE_XN297DumpExit();
 /* USB */
 void PAGE_USBInit(int page);
 void PAGE_BatCalibInit(int page);
+void PAGE_BatCalibEvent(void);
+void PAGE_BatCalibExit(void);
 void PAGE_USBEvent();
 void PAGE_USBExit();
 

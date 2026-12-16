@@ -355,15 +355,16 @@ static void processCrossfireTelemetryFrame()
         TELEMETRY_SetUpdated(TELEM_GPS_LONG);
       }
       if (getCrossfireTelemetryValue(11, &value, 2)) {
-        Telemetry.gps.velocity = value;
+        // CRSF sends tenths of km/h, the shared GPS display uses mm/s.
+        Telemetry.gps.velocity = ((u16)value * 250u + 4) / 9;
         TELEMETRY_SetUpdated(TELEM_GPS_SPEED);
       }
       if (getCrossfireTelemetryValue(13, &value, 2)) {
-        Telemetry.gps.heading = value;
+        Telemetry.gps.heading = (u16)value / 10; // hundredths to tenths of a degree
         TELEMETRY_SetUpdated(TELEM_GPS_HEADING);
       }
       if (getCrossfireTelemetryValue(15, &value, 2)) {
-        Telemetry.gps.altitude = value - 1000;
+        Telemetry.gps.altitude = ((u16)value - 1000) * 1000; // offset meters to mm
         TELEMETRY_SetUpdated(TELEM_GPS_ALT);
       }
       if (getCrossfireTelemetryValue(17, &value, 1)) {
@@ -423,7 +424,7 @@ static void processCrossfireTelemetryFrame()
       if (getCrossfireTelemetryValue(3, &value, 2)) {
         if (value & 0x8000) {
           // Altitude in meters
-          value &= ~(0x8000);
+          value &= 0x7fff; // discard the flag and sign extension
           value *= 100;        // cm
         } else {
           // Altitude in decimeters + 10000dm

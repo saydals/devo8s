@@ -35,9 +35,8 @@ static void _get_altitude_str(char *str, s32 value, u8 decimals, char units);
 
 struct Telemetry Telemetry;
 static u8 telem_idx = 0;
-static u32 last_updated[TELEM_UPDATE_SIZE] = {0};
+static volatile u32 last_update_ms[TELEM_GPS_HEADING + 1];
 static u32 music_time = 0;
-static u32 error_time = 0;
 #define CHECK_DURATION 500
 
 void _get_value_str(char *str, s32 value, u8 decimals, char units)
@@ -97,16 +96,23 @@ void _get_altitude_str(char *str, s32 value, u8 decimals, char units)
     _get_value_str(str, value, decimals, units);
 }
 
+static u32 sensor_updated(unsigned idx)
+{
+    if (!(Telemetry.updated[idx / 32] & (1u << (idx % 32))))
+        return 0;
+    u32 last = last_update_ms[idx];
+    return (u32)(CLOCK_getms() - last) < TELEM_ERROR_TIME;
+}
+
 u32 TELEMETRY_IsUpdated(int val)
 {
     if (val == 0xff) {
-        for(int i = 0; i < TELEM_UPDATE_SIZE; i++) {
-            if (last_updated[i] | Telemetry.updated[i])
+        for (unsigned i = 0; i <= TELEM_GPS_HEADING; ++i)
+            if (sensor_updated(i))
                 return 1;
-        }
         return 0;
     }
-    return ((last_updated[val/32] | Telemetry.updated[val/32]) >> (val % 32)) & 1;
+    return (unsigned)val <= TELEM_GPS_HEADING && sensor_updated(val);
 }
 
 s32 TELEMETRY_GetValue(int idx)
@@ -182,17 +188,17 @@ const char * TELEMETRY_GetValueStrByValue(char *str, int idx, s32 value)
                 value = -value;
             }
             if (Transmitter.telem & TELEMUNIT_FEET) {
-                value = value * 328 / 100;
+                value = (int64_t)value * 328 / 100;
                 unit = 1;
             }
             sprintf(str, "%c%u.%03u%s", letter, (unsigned)value / 1000, (unsigned)value % 1000, unit ? "ft" : "m");
             break;
         case TELEM_GPS_SPEED:
             if (Transmitter.telem & TELEMUNIT_FEET) {
-                value = value * 2237 / 1000;
+                value = (int64_t)value * 2237 / 1000;
                 unit = 1;
             } else {
-                value = value * 3600 / 1000;
+                value = (int64_t)value * 3600 / 1000;
             }
             sprintf(str, "%u.%03u%s", (unsigned)value / 1000, (unsigned)value % 1000, unit ? "mph" : "km/h");
             break;
@@ -291,7 +297,9 @@ s32 TELEMETRY_GetMinValue(int idx)
 
 void TELEMETRY_SetUpdated(int idx)
 {
-    Telemetry.updated[idx/32] |= (1 << idx % 32);
+    if ((unsigned)idx > TELEM_GPS_HEADING) return;
+    last_update_ms[idx] = CLOCK_getms();
+    Telemetry.updated[idx/32] |= (1u << (idx % 32));
 }
 
 int TELEMETRY_Type()
@@ -334,15 +342,7 @@ void TELEMETRY_Alarm()
     if (PROTOCOL_GetTelemetryState() != PROTO_TELEM_ON)
         return;
 
-    //Update 'updated' state every time we get here
     u32 current_time = CLOCK_getms();
-    if (current_time >= error_time) {
-        error_time = current_time + TELEM_ERROR_TIME;
-        for(int i = 0; i < TELEM_UPDATE_SIZE; i++) {
-            last_updated[i] = Telemetry.updated[i];
-            Telemetry.updated[i] = 0;
-        }
-    }
     // don't need to check all the 6 telem-configs at one time, this is not a critical and urgent task
     // instead, check 1 of them at a time
     telem_idx = (telem_idx + 1) % TELEM_NUM_ALARMS;

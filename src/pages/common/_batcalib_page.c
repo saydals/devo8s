@@ -16,13 +16,28 @@
 static guiLabel_t batcalib_volt_lbl;
 static guiLabel_t batcalib_pct_lbl;
 static struct buttonAction batcalib_action;
+static unsigned displayed_centivolts;
+
+void PAGE_BatCalibEvent(void)
+{
+    unsigned voltage = PWR_ReadVoltage() / 10;
+    if (voltage != displayed_centivolts) {
+        displayed_centivolts = voltage;
+        GUI_Redraw(&batcalib_volt_lbl);
+    }
+}
+
+void PAGE_BatCalibExit(void)
+{
+    BUTTON_UnregisterCallback(&batcalib_action);
+}
 
 static const char *batcalib_volt_cb(guiObject_t *obj, const void *data)
 {
     (void)obj;
     (void)data;
-    unsigned v = PWR_ReadVoltage();
-    sprintf(tempstring, "%2d.%02dV", v / 1000, (v % 1000) / 10);
+    unsigned v = displayed_centivolts;
+    sprintf(tempstring, "%2d.%02dV", v / 100, v % 100);
     return tempstring;
 }
 
@@ -30,8 +45,8 @@ static const char *batcalib_pct_cb(guiObject_t *obj, const void *data)
 {
     (void)obj;
     (void)data;
-    sprintf(tempstring, "%d.%d%%", (Transmitter.batt_calib ? Transmitter.batt_calib : 1000) / 10,
-            (Transmitter.batt_calib ? Transmitter.batt_calib : 1000) % 10);
+    sprintf(tempstring, "%d.%d%%", Transmitter.batt_calib / 10,
+            Transmitter.batt_calib % 10);
     return tempstring;
 }
 
@@ -39,16 +54,16 @@ static unsigned _batcalib_action_cb(u32 button, unsigned flags, void *data)
 {
     (void)data;
     if (flags & BUTTON_PRESS) {
-        int val = Transmitter.batt_calib ? Transmitter.batt_calib : 1000;
+        int val = Transmitter.batt_calib;
         if (CHAN_ButtonIsPressed(button, BUT_UP) || CHAN_ButtonIsPressed(button, BUT_RIGHT)) {
-            if (val < 1200) val++;
+            if (val < BATT_CALIB_MAX) val++;
         } else if (CHAN_ButtonIsPressed(button, BUT_DOWN) || CHAN_ButtonIsPressed(button, BUT_LEFT)) {
-            if (val > 800) val--;
+            if (val > BATT_CALIB_MIN) val--;
         }
-        if (val != (Transmitter.batt_calib ? Transmitter.batt_calib : 1000)) {
+        if (val != Transmitter.batt_calib) {
             Transmitter.batt_calib = val;
             CONFIG_SaveTxIfNeeded();
-            GUI_Redraw((guiObject_t *)&batcalib_volt_lbl);
+            PAGE_BatCalibEvent();
             GUI_Redraw((guiObject_t *)&batcalib_pct_lbl);
         }
     }
@@ -61,8 +76,8 @@ void PAGE_BatCalibInit(int page)
     PAGE_SetModal(0);
     PAGE_ShowHeader(PAGE_GetName(PAGEID_BATCALIB));
 
-    if (Transmitter.batt_calib < 800 || Transmitter.batt_calib > 1200)
-        Transmitter.batt_calib = 1000;
+    Transmitter.batt_calib = valid_batt_calib(Transmitter.batt_calib);
+    displayed_centivolts = PWR_ReadVoltage() / 10;
 
     BUTTON_RegisterCallback(&batcalib_action,
           CHAN_ButtonMask(BUT_UP) | CHAN_ButtonMask(BUT_DOWN) | CHAN_ButtonMask(BUT_LEFT) | CHAN_ButtonMask(BUT_RIGHT),
