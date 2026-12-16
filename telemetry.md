@@ -7,7 +7,9 @@
 - RX RSSI2
 - RX Quality (LQI)
 - TX RSSI
+- TX Power
 - Batt Voltage
+- RPM1 (first RPM from CRSF frame 0x0C, main rotor speed on Rotorflight)
 
 ### FrSky
 - RSSI (uplink)
@@ -27,8 +29,8 @@
 
 ## Removed from monitor (enum still present)
 Pitch, Roll, Current, Capacity, Remaining, Flight Mode, Yaw, RF Mode,
-VSpd, GPS (Lat/Long/Alt/Speed/Time/Sats), SNR, Antenna, TX Power,
-RPM, Temp, Altitude, VTX, etc.
+VSpd, GPS (Lat/Long/Alt/Speed/Time/Sats), SNR, Antenna,
+Temp, Altitude, VTX, etc.
 
 ## Alarm config (telemconfig)
 - Threshold fixed to 1 second.

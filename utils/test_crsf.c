@@ -234,11 +234,18 @@ u8 PAGE_SetModal(u8 modal) { return modal; }
 const char *PAGE_GetName(int id) { (void)id; return ""; }
 void PAGE_ShowHeader(const char *title) { (void)title; }
 void _GUI_Redraw(guiObject_t *obj) { (void)obj; redraws++; }
+u8 PAGE_TelemStateCheck(char *str, int len) { (void)str; (void)len; return 1; }
+static unsigned rpm_boxes;
 guiObject_t *GUI_CreateLabelBox(guiLabel_t *label, u16 x, u16 y, u16 w, u16 h,
     const struct LabelDesc *desc, const char *(*text)(guiObject_t *, const void *),
     void (*press)(guiObject_t *, s8, const void *), const void *data)
 {
-    (void)x; (void)y; (void)w; (void)h; (void)desc; (void)text; (void)press; (void)data;
+    (void)desc; (void)press;
+    if ((uintptr_t)data == TELEM_CRSF_RPM_1) {
+        assert(x + w <= LCD_WIDTH && y + h <= LCD_HEIGHT);
+        assert(!strcmp(text((guiObject_t *)label, data), rpm_boxes ? "1800" : "RPM1:"));
+        rpm_boxes++;
+    }
     return (guiObject_t *)label;
 }
 void exec_callbacks(u32 buttons, enum ButtonFlags flags);
@@ -273,6 +280,9 @@ static void test_sensor_units(void)
     assert(TELEMETRY_GetNumTelemSrc() >= TELEM_CRSF_RPM_1);
     assert(!strcmp(TELEMETRY_Name(tempstring, TELEM_CRSF_RPM_1), "RPM1"));
     assert(!strcmp(TELEMETRY_GetValueStr(tempstring, TELEM_CRSF_RPM_1), "1800"));
+
+    PAGE_TelemtestInit(0);
+    assert(rpm_boxes == 2);
 
     // 36 km/h, 350 degrees, 100 m, 9 satellites.
     const u8 gps[] = {ADDR_RADIO, 17, TYPE_GPS, 0,0,0,0, 0,0,0,0,
