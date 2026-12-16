@@ -208,4 +208,8 @@ u8 CRSF_command_ack(u8 cmd_id, u8 sub_cmd_id, u8 accept);
 
 #endif  // SUPPORT_CRSF_CONFIG
 
+#if HAS_EXTENDED_TELEMETRY
+int crsf_signal_lost(void);
+#endif
+
 #endif

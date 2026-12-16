@@ -269,6 +269,7 @@ static u8 telemetryRxBuffer[TELEMETRY_RX_PACKET_SIZE];
 static u8 telemetryRxBufferCount;
 static u32 updateInterval = CRSF_FRAME_PERIOD;
 static s32 correction;
+static u32 crsf_last_valid_frame_ms = 0;
 
 static void set_telemetry(crossfire_telem_t offset, s32 value) {
     Telemetry.value[offset] = value;
@@ -566,6 +567,7 @@ static void processCrossfireTelemetryData() {
         
         if (telemetryRxBufferCount >= length+2) {
             if (checkCrossfireTelemetryFrameCRC()) {
+                crsf_last_valid_frame_ms = CLOCK_getms();
                 if (telemetryRxBuffer[2] < TYPE_PING_DEVICES
                  || telemetryRxBuffer[2] == TYPE_RADIO_ID
                  || telemetryRxBuffer[2] == TYPE_COMMAND_ID) {
@@ -601,6 +603,10 @@ static u32 get_update_interval() {
     update = constrain(update, CRSF_FRAME_PERIOD_MIN, CRSF_FRAME_PERIOD_MAX);
     correction -= update - updateInterval;
     return update;
+}
+
+int crsf_signal_lost(void) {
+    return (u32)(CLOCK_getms() - crsf_last_valid_frame_ms) > TELEM_ERROR_TIME;
 }
 #else
 static u32 get_update_interval() {

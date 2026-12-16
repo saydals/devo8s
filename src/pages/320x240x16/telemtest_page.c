@@ -17,6 +17,9 @@
 #include "pages.h"
 #include "telemetry.h"
 #include "gui/gui.h"
+#if HAS_EXTENDED_TELEMETRY
+extern int crsf_signal_lost(void);
+#endif
 
 #include "../common/_telemtest_page.c"
 
@@ -52,14 +55,28 @@ const struct telem_layout frsky_layout[] = {
           {{0, 0, 0, 0}, {0, 0, 0, 0}, 0},
 };
 const struct telem_layout crsf_layout[] = {
-          {{15, 40, 40, 18}, {60, 40, 40, 18}, TELEM_CRSF_RX_RSSI1},
-          {{15, 60, 40, 18}, {60, 60, 40, 18}, TELEM_CRSF_RX_RSSI2},
-          {{15, 80, 40, 18}, {60, 80, 40, 18}, TELEM_CRSF_RX_QUALITY},
-          {{115, 40, 40, 18}, {160, 40, 40, 18}, TELEM_CRSF_TX_RSSI},
-          {{115, 60, 40, 18}, {160, 60, 40, 18}, TELEM_CRSF_TX_POWER},
-          {{210, 40, 40, 18}, {253, 40, 40, 18}, TELEM_CRSF_BATT_VOLTAGE},
-          {{210, 60, 43, 18}, {253, 60, 55, 18}, TELEM_CRSF_RPM_1},
-          {{0, 0, 0, 0}, {0, 0, 0, 0}, 0},
+    // 링크 통계(수신기 측)
+    {{15, 40, 40, 18}, {60, 40, 40, 18}, TELEM_CRSF_RX_RSSI1},
+    {{15, 60, 40, 18}, {60, 60, 40, 18}, TELEM_CRSF_RX_RSSI2},
+    {{15, 80, 40, 18}, {60, 80, 40, 18}, TELEM_CRSF_RX_QUALITY},
+    {{15, 100, 40, 18}, {60, 100, 40, 18}, TELEM_CRSF_RX_SNR},
+    // 링크 통계(송신기 측)
+    {{115, 40, 40, 18}, {160, 40, 40, 18}, TELEM_CRSF_TX_RSSI},
+    {{115, 60, 40, 18}, {160, 60, 40, 18}, TELEM_CRSF_TX_POWER},
+    {{115, 80, 40, 18}, {160, 80, 40, 18}, TELEM_CRSF_TX_SNR},
+    {{115, 100, 40, 18}, {160, 100, 40, 18}, TELEM_CRSF_TX_QUALITY},
+    // 배터리
+    {{210, 40, 40, 18}, {253, 40, 40, 18}, TELEM_CRSF_BATT_VOLTAGE},
+    {{210, 60, 43, 18}, {253, 60, 55, 18}, TELEM_CRSF_BATT_CURRENT},
+    // 비행 모드
+    {{210, 80, 43, 18}, {253, 80, 55, 18}, TELEM_CRSF_FLIGHT_MODE},
+    // 고도 / 변속도
+    {{210, 100, 40, 18}, {253, 100, 40, 18}, TELEM_CRSF_ALTITUDE},
+    {{210, 120, 40, 18}, {253, 120, 40, 18}, TELEM_CRSF_VERTSPD},
+    // 회전수 / 온도
+    {{210, 140, 40, 18}, {253, 140, 40, 18}, TELEM_CRSF_RPM_1},
+    {{210, 160, 40, 18}, {253, 160, 40, 18}, TELEM_CRSF_TEMP_1},
+    {{0, 0, 0, 0}, {0, 0, 0, 0}, 0},
 };
 const struct telem_layout dsm_layout[] = {
           {{15, 40, 40, 18}, {60, 40, 40, 18}, TELEM_DSM_FLOG_RSSI_DBM},
@@ -119,13 +136,15 @@ void PAGE_TelemtestEvent() {
     int flicker = ((++count & 3) == 0);
     struct Telemetry cur_telem = Telemetry;
     const struct telem_layout *ptr = _get_layout();
+    int signal_lost = crsf_signal_lost();
     for (int i = 0; ptr->source; ptr++, i++) {
         long cur_val = _TELEMETRY_GetValue(&cur_telem, ptr->source);
         long last_val = _TELEMETRY_GetValue(&tp->telem, ptr->source);
         struct LabelDesc *font;
         font = &TELEM_FONT;
-        if((TELEMETRY_HasAlarm(ptr->source) && flicker) || ! TELEMETRY_IsUpdated(ptr->source)) {
+        if(signal_lost || (TELEMETRY_HasAlarm(ptr->source) && flicker) || ! TELEMETRY_IsUpdated(ptr->source)) {
             font = &TELEM_ERR_FONT;
+            GUI_Redraw(&gui->value[i]);
         } else if (cur_val != last_val) {
             GUI_Redraw(&gui->value[i]);
         }

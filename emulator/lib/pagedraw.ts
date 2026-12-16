@@ -11,7 +11,7 @@
 import { DrawOp, Rect } from './lcd';
 import { Engine, MAIN_MENU_ITEMS, MODEL_MENU_ITEMS, TX_MENU_ITEMS } from './engine';
 import { protocolById } from './protocols';
-import { T, GPS_KEYS, telemShortName, telemValueStr } from './telemetry';
+import { T, telemShortName, telemValueStr } from './telemetry';
 
 const MODEL_TYPES = ['Helicopter', 'Airplane', 'Multirotor'];
 const PPMIN_VALUES = ['None', 'Channel', 'Stick', 'Extend'];
@@ -304,38 +304,36 @@ function drawTelemetryMonitor(eng: Engine): PageView {
   const ops: DrawOp[] = header('Telemetry monitor');
   const t = eng.telemetry;
   const items: { lx: number; ly: number; vx: number; vw: number; id: number | string }[] = [
-    // crsf_layout from telemtest_page.c
+    // crsf_layout from telemtest_page.c — grouped by type (GPS omitted)
+    // column 1: link stats (receiver side)
     { lx: 15, ly: 40, vx: 60, vw: 40, id: T.RX_RSSI1 },
     { lx: 15, ly: 60, vx: 60, vw: 40, id: T.RX_RSSI2 },
-    { lx: 15, ly: 80, vx: 60, vw: 40, id: T.RX_SNR },
-    { lx: 15, ly: 100, vx: 60, vw: 40, id: T.RX_QUALITY },
-    { lx: 15, ly: 120, vx: 60, vw: 40, id: T.ATTITUDE_PITCH },
+    { lx: 15, ly: 80, vx: 60, vw: 40, id: T.RX_QUALITY },
+    { lx: 15, ly: 100, vx: 60, vw: 40, id: T.RX_SNR },
+    // column 2: link stats (transmitter side)
     { lx: 115, ly: 40, vx: 160, vw: 40, id: T.TX_RSSI },
     { lx: 115, ly: 60, vx: 160, vw: 40, id: T.TX_POWER },
     { lx: 115, ly: 80, vx: 160, vw: 40, id: T.TX_SNR },
     { lx: 115, ly: 100, vx: 160, vw: 40, id: T.TX_QUALITY },
-    { lx: 115, ly: 120, vx: 160, vw: 40, id: T.ATTITUDE_ROLL },
+    // column 3: battery
     { lx: 210, ly: 40, vx: 253, vw: 40, id: T.BATT_VOLTAGE },
-    { lx: 210, ly: 60, vx: 253, vw: 40, id: T.BATT_CURRENT },
-    { lx: 210, ly: 80, vx: 253, vw: 40, id: T.BATT_CAPACITY },
-    { lx: 210, ly: 100, vx: 253, vw: 60, id: T.FLIGHT_MODE },
-    { lx: 210, ly: 120, vx: 253, vw: 40, id: T.ATTITUDE_YAW },
-    { lx: 210, ly: 140, vx: 253, vw: 40, id: T.RF_MODE },
-    { lx: 210, ly: 160, vx: 253, vw: 40, id: T.VERTSPD },
-    { lx: 210, ly: 180, vx: 253, vw: 40, id: T.BATT_REMAINING },
-    { lx: 210, ly: 200, vx: 253, vw: 40, id: 25 }, // RX_RF_POWER
-    { lx: 210, ly: 220, vx: 253, vw: 40, id: 27 }, // TX_RF_POWER
-    { lx: 0, ly: 140, vx: 60, vw: 140, id: GPS_KEYS.LAT },
-    { lx: 0, ly: 160, vx: 60, vw: 140, id: GPS_KEYS.LONG },
-    { lx: 0, ly: 180, vx: 60, vw: 90, id: GPS_KEYS.ALT },
-    { lx: 0, ly: 200, vx: 60, vw: 140, id: GPS_KEYS.SPEED },
-    { lx: 0, ly: 220, vx: 60, vw: 140, id: GPS_KEYS.TIME },
-    { lx: 150, ly: 180, vx: 170, vw: 30, id: GPS_KEYS.SATCOUNT },
+    { lx: 210, ly: 60, vx: 253, vw: 55, id: T.BATT_CURRENT },
+    // flight mode
+    { lx: 210, ly: 80, vx: 253, vw: 55, id: T.FLIGHT_MODE },
+    // altitude / vario
+    { lx: 210, ly: 100, vx: 253, vw: 40, id: T.ALTITUDE },
+    { lx: 210, ly: 120, vx: 253, vw: 40, id: T.VERTSPD },
+    // RPM / temperature
+    { lx: 210, ly: 140, vx: 253, vw: 40, id: T.RPM_1 },
+    { lx: 210, ly: 160, vx: 253, vw: 40, id: T.TEMP_1 },
   ];
   for (const it of items) {
     ops.push({ op: 'label', x: it.lx, y: it.ly + 2, w: it.vx - it.lx - 2, h: 18, text: `${telemShortName(it.id)}:`, font: 'n', align: 'l' });
     const val = telemValueStr(t, it.id);
-    const color = val ? '#000000' : '#FF0000';
+    const now = Date.now();
+    const last = typeof it.id === 'number' ? t.lastUpdated[it.id] : 0;
+    const stale = typeof it.id === 'number' && (!last || (now - last) > 2000);
+    const color = val && !stale ? '#000000' : '#FF0000';
     ops.push({ op: 'label', x: it.vx, y: it.ly + 2, w: it.vw + 25, h: 18, text: val || '--', font: 'n', color, align: 'l' });
   }
   return { ops, focusRects: [] };

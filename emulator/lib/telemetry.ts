@@ -59,6 +59,7 @@ export const GPS_KEYS = {
 
 export interface TelemetryState {
   values: Record<number, number>;
+  lastUpdated: Record<number, number>;
   gps: {
     lat: number; // seconds*1000 (deg*3600000)
     long: number;
@@ -135,6 +136,10 @@ export function crsfValueStr(id: number, value: number, gpsVal?: string): string
       return getValueStr(value, 0, 'H');
     case T.AIRSPEED:
       return getValueStr(value, 0, 'k');
+    case T.RPM_1:
+      return getValueStr(value, 0, '');
+    case T.TEMP_1:
+      return getValueStr(value, 0, 'C');
     default:
       return '';
   }
@@ -198,6 +203,8 @@ export function telemShortName(id: number | string): string {
     case T.ALTITUDE: return 'Alt';
     case T.RX_RF_POWER: return 'RxRfP';
     case T.TX_RF_POWER: return 'TxRfP';
+    case T.RPM_1: return 'RPM1';
+    case T.TEMP_1: return 'TEMP1';
     default: return '';
   }
 }
@@ -271,6 +278,7 @@ export function applyTelemetryFrame(telem: TelemetryState, frame: number[] | Uin
     case TYPE_LINK: {
       // for i=1..TELEM_CRSF_TX_SNR (10 values starting at byte 3)
       const ids = [T.RX_RSSI1, T.RX_RSSI2, T.RX_QUALITY, T.RX_SNR, T.RX_ANTENNA, T.RF_MODE, T.TX_POWER, T.TX_RSSI, T.TX_QUALITY, T.TX_SNR];
+      const now = Date.now();
       for (let i = 0; i < ids.length; i++) {
         let v = rd(3 + i, 1);
         if (ids[i] === T.TX_POWER) {
@@ -278,18 +286,20 @@ export function applyTelemetryFrame(telem: TelemetryState, frame: number[] | Uin
           else continue;
         }
         telem.values[ids[i]] = v;
+        telem.lastUpdated[ids[i]] = now;
       }
       break;
     }
     case TYPE_BATTERY: {
+      const now = Date.now();
       const v = rd(3, 2);
-      if (v) telem.values[T.BATT_VOLTAGE] = v; // decivolts for the display path
+      if (v) { telem.values[T.BATT_VOLTAGE] = v; telem.lastUpdated[T.BATT_VOLTAGE] = now; } // decivolts for the display path
       const c = rd(5, 2);
-      if (c) telem.values[T.BATT_CURRENT] = c;
+      if (c) { telem.values[T.BATT_CURRENT] = c; telem.lastUpdated[T.BATT_CURRENT] = now; }
       const cap = rd(7, 3);
-      if (cap) telem.values[T.BATT_CAPACITY] = cap;
+      if (cap) { telem.values[T.BATT_CAPACITY] = cap; telem.lastUpdated[T.BATT_CAPACITY] = now; }
       const rem = rd(10, 1);
-      if (rem) telem.values[T.BATT_REMAINING] = rem;
+      if (rem) { telem.values[T.BATT_REMAINING] = rem; telem.lastUpdated[T.BATT_REMAINING] = now; }
       break;
     }
     case TYPE_GPS: {
@@ -308,25 +318,30 @@ export function applyTelemetryFrame(telem: TelemetryState, frame: number[] | Uin
       break;
     }
     case TYPE_ATTITUDE: {
+      const now = Date.now();
       const pitch = rd(3, 2);
-      if (pitch) telem.values[T.ATTITUDE_PITCH] = Math.trunc(pitch / 10);
+      if (pitch) { telem.values[T.ATTITUDE_PITCH] = Math.trunc(pitch / 10); telem.lastUpdated[T.ATTITUDE_PITCH] = now; }
       const roll = rd(5, 2);
-      if (roll) telem.values[T.ATTITUDE_ROLL] = Math.trunc(roll / 10);
+      if (roll) { telem.values[T.ATTITUDE_ROLL] = Math.trunc(roll / 10); telem.lastUpdated[T.ATTITUDE_ROLL] = now; }
       const yaw = rd(7, 2);
-      if (yaw) telem.values[T.ATTITUDE_YAW] = Math.trunc(yaw / 10);
+      if (yaw) { telem.values[T.ATTITUDE_YAW] = Math.trunc(yaw / 10); telem.lastUpdated[T.ATTITUDE_YAW] = now; }
       break;
     }
     case TYPE_FLIGHT_MODE: {
+      const now = Date.now();
       telem.values[T.FLIGHT_MODE] =
         b[3] | (b[4] << 8) | (b[5] << 16) | (b[6] << 24);
+      telem.lastUpdated[T.FLIGHT_MODE] = now;
       break;
     }
     case TYPE_VARIO: {
+      const now = Date.now();
       const v = rd(3, 2);
-      if (v) telem.values[T.VERTSPD] = v;
+      if (v) { telem.values[T.VERTSPD] = v; telem.lastUpdated[T.VERTSPD] = now; }
       break;
     }
     case TYPE_BARO_ALT: {
+      const now = Date.now();
       let v = rd(3, 2);
       if (v) {
         if (v & 0x8000) {
@@ -336,6 +351,7 @@ export function applyTelemetryFrame(telem: TelemetryState, frame: number[] | Uin
           v = (v - 10000) * 10;
         }
         telem.values[T.ALTITUDE] = v;
+        telem.lastUpdated[T.ALTITUDE] = now;
       }
       break;
     }

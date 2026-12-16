@@ -338,6 +338,7 @@ export class Engine {
   // ---- telemetry / link ----
   telemetry: TelemetryState = {
     values: {},
+    lastUpdated: {},
     gps: { lat: 0, long: 0, alt: 0, velocity: 0, heading: 0, satcount: 0, time: 0 },
   };
   armed = false;
@@ -720,6 +721,7 @@ export class Engine {
     // reset telemetry on protocol change (PROTOCOL_Load clears Telemetry)
     this.telemetry = {
       values: {},
+      lastUpdated: {},
       gps: { lat: 0, long: 0, alt: 0, velocity: 0, heading: 0, satcount: 0, time: 0 },
     };
     this.save();
