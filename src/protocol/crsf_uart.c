@@ -270,10 +270,13 @@ static u8 telemetryRxBufferCount;
 static u32 updateInterval = CRSF_FRAME_PERIOD;
 static s32 correction;
 static u32 crsf_last_valid_frame_ms = 0;
+static u8 crsf_link_seen = 0;
 
 static void set_telemetry(crossfire_telem_t offset, s32 value) {
     Telemetry.value[offset] = value;
     TELEMETRY_SetUpdated(offset);
+    crsf_last_valid_frame_ms = CLOCK_getms();
+    crsf_link_seen = 1;
 }
 
 static u8 checkCrossfireTelemetryFrameCRC() {
@@ -372,9 +375,20 @@ static void processCrossfireTelemetryFrame()
         Telemetry.gps.satcount = value;
         TELEMETRY_SetUpdated(TELEM_GPS_SATCOUNT);
       }
+      crsf_last_valid_frame_ms = CLOCK_getms();
+      crsf_link_seen = 1;
       break;
 
     case TYPE_LINK:
+      {
+        s32 rx_qual = 0, tx_qual = 0;
+        if (getCrossfireTelemetryValue(2 + TELEM_CRSF_RX_QUALITY, &rx_qual, 1)
+         && getCrossfireTelemetryValue(2 + TELEM_CRSF_TX_QUALITY, &tx_qual, 1)
+         && rx_qual == 0 && tx_qual == 0) {
+          // Receiver link lost: preserve previous link stats and let them go stale
+          break;
+        }
+      }
       for (i=1; i <= TELEM_CRSF_TX_SNR; i++) {
         if (getCrossfireTelemetryValue(2+i, &value, 1)) {   // payload starts at third byte of rx packet
           if (i == TELEM_CRSF_TX_POWER) {
@@ -567,7 +581,6 @@ static void processCrossfireTelemetryData() {
         
         if (telemetryRxBufferCount >= length+2) {
             if (checkCrossfireTelemetryFrameCRC()) {
-                crsf_last_valid_frame_ms = CLOCK_getms();
                 if (telemetryRxBuffer[2] < TYPE_PING_DEVICES
                  || telemetryRxBuffer[2] == TYPE_RADIO_ID
                  || telemetryRxBuffer[2] == TYPE_COMMAND_ID) {
@@ -606,7 +619,9 @@ static u32 get_update_interval() {
 }
 
 int crsf_signal_lost(void) {
-    return (u32)(CLOCK_getms() - crsf_last_valid_frame_ms) > TELEM_ERROR_TIME;
+    if (!crsf_link_seen)
+        return 1;
+    return (u32)(CLOCK_getms() - crsf_last_valid_frame_ms) >= TELEM_ERROR_TIME;
 }
 #else
 static u32 get_update_interval() {
@@ -732,6 +747,8 @@ static void initialize()
 #if HAS_EXTENDED_TELEMETRY
     CBUF_Init(receive_buf);
     telemetryRxBufferCount = 0;
+    crsf_link_seen = 0;
+    crsf_last_valid_frame_ms = 0;
 #if SUPPORT_CRSF_CONFIG
     telemetry_ready = ping_pending = speed_reply = 0;
     CRSF_reset_queues();

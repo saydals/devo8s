@@ -136,7 +136,13 @@ void PAGE_TelemtestEvent() {
     int flicker = ((++count & 3) == 0);
     struct Telemetry cur_telem = Telemetry;
     const struct telem_layout *ptr = _get_layout();
-    int signal_lost = crsf_signal_lost();
+    if (!ptr)
+        return;
+    int signal_lost = 0;
+#if HAS_EXTENDED_TELEMETRY
+    if (TELEMETRY_Type() == TELEM_CRSF)
+        signal_lost = crsf_signal_lost();
+#endif
     for (int i = 0; ptr->source; ptr++, i++) {
         long cur_val = _TELEMETRY_GetValue(&cur_telem, ptr->source);
         long last_val = _TELEMETRY_GetValue(&tp->telem, ptr->source);

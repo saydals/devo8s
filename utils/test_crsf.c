@@ -235,14 +235,30 @@ const char *PAGE_GetName(int id) { (void)id; return ""; }
 void PAGE_ShowHeader(const char *title) { (void)title; }
 void _GUI_Redraw(guiObject_t *obj) { (void)obj; redraws++; }
 u8 PAGE_TelemStateCheck(char *str, int len) { (void)str; (void)len; return 1; }
-static unsigned rpm_boxes;
+static unsigned rpm_boxes, telem_box_count;
+static int check_telem_boxes;
+static struct { u16 x, y, w, h; } telem_boxes[64];
+void GUI_SetLabelDesc(guiLabel_t *label, struct LabelDesc *desc)
+{
+    if (label && desc) label->desc = *desc;
+}
 guiObject_t *GUI_CreateLabelBox(guiLabel_t *label, u16 x, u16 y, u16 w, u16 h,
     const struct LabelDesc *desc, const char *(*text)(guiObject_t *, const void *),
     void (*press)(guiObject_t *, s8, const void *), const void *data)
 {
-    (void)desc; (void)press;
-    if ((uintptr_t)data == TELEM_CRSF_RPM_1) {
-        assert(x + w <= LCD_WIDTH && y + h <= LCD_HEIGHT);
+    (void)press;
+    if (label && desc) label->desc = *desc;
+    assert(x + w <= LCD_WIDTH && y + h <= LCD_HEIGHT);
+    if (check_telem_boxes) {
+        assert(telem_box_count < sizeof telem_boxes / sizeof telem_boxes[0]);
+        for (unsigned i = 0; i < telem_box_count; ++i) {
+            int sep = (x + w <= telem_boxes[i].x) || (telem_boxes[i].x + telem_boxes[i].w <= x)
+                   || (y + h <= telem_boxes[i].y) || (telem_boxes[i].y + telem_boxes[i].h <= y);
+            assert(sep);
+        }
+        telem_boxes[telem_box_count++] = (typeof(telem_boxes[0])){x, y, w, h};
+    }
+    if (check_telem_boxes && text && (uintptr_t)data == TELEM_CRSF_RPM_1) {
         assert(!strcmp(text((guiObject_t *)label, data), rpm_boxes ? "1800" : "RPM1:"));
         rpm_boxes++;
     }
@@ -281,7 +297,11 @@ static void test_sensor_units(void)
     assert(!strcmp(TELEMETRY_Name(tempstring, TELEM_CRSF_RPM_1), "RPM1"));
     assert(!strcmp(TELEMETRY_GetValueStr(tempstring, TELEM_CRSF_RPM_1), "1800"));
 
+    rpm_boxes = 0;
+    telem_box_count = 0;
+    check_telem_boxes = 1;
     PAGE_TelemtestInit(0);
+    check_telem_boxes = 0;
     assert(rpm_boxes == 2);
 
     // 36 km/h, 350 degrees, 100 m, 9 satellites.
@@ -341,10 +361,92 @@ static void test_write_backpressure(void)
     assert(CRSF_serial_txd(tx) == 8 && tx[6] == 1);
 }
 
+static void test_link_loss(void)
+{
+    memset(&Telemetry, 0, sizeof Telemetry);
+    crsf_link_seen = 0;
+    crsf_last_valid_frame_ms = 0;
+    now = 1000;
+    NORMALBOX_FONT.font = 1;
+    NORMALBOXNEG_FONT.font = 2;
+
+    TELEMETRY_SetType(TELEM_CRSF);
+    assert(crsf_signal_lost());
+
+    // Active link stats: rxRSSI1=55, rxRSSI2=60, rxQual=100, rxSNR=8, ant=0, rfMode=2,
+    // txPower=2(25MW), txRSSI=62, txQual=98, txSNR=7.
+    const u8 link_ok[] = {ADDR_RADIO, 12, TYPE_LINK, 55, 60, 100, 8, 0, 2, 2, 62, 98, 7};
+    memcpy(telemetryRxBuffer, link_ok, sizeof link_ok);
+    processCrossfireTelemetryFrame();
+    const u8 batt[] = {ADDR_RADIO, 10, TYPE_BATTERY, 0, 224, 0, 15, 0, 0, 50, 80};
+    memcpy(telemetryRxBuffer, batt, sizeof batt);
+    processCrossfireTelemetryFrame();
+    assert(!crsf_signal_lost());
+    assert(Telemetry.value[TELEM_CRSF_RX_RSSI1] == 55);
+    assert(Telemetry.value[TELEM_CRSF_RX_QUALITY] == 100);
+    assert(Telemetry.value[TELEM_CRSF_TX_POWER] == 25);
+    assert(Telemetry.value[TELEM_CRSF_TX_QUALITY] == 98);
+
+    PAGE_TelemtestInit(0);
+    PAGE_TelemtestEvent();
+    // Indices 0..7 are RX/TX link stats, index 8 is Batt Voltage -> all normal font.
+    for (int i = 0; i <= 8; ++i)
+        assert(gui_objs.u.telemtest1.value[i].desc.font == NORMALBOX_FONT.font);
+
+    // Receiver off: ELRS TX keeps sending zero-LQ TYPE_LINK frames and TYPE_RADIO_ID frames.
+    const u8 link_lost[] = {ADDR_RADIO, 12, TYPE_LINK, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0};
+    u8 radio_id[] = {ADDR_RADIO, 12, TYPE_RADIO_ID, ADDR_RADIO, 0x10, 0,0,0,0, 0,0,0,0, 0};
+    radio_id[13] = crsf_crc8(&radio_id[2], 11);
+    for (int step = 0; step < 5; ++step) {
+        now += 500;
+        memcpy(telemetryRxBuffer, link_lost, sizeof link_lost);
+        processCrossfireTelemetryFrame();
+        // Also feed a valid-CRC TYPE_RADIO_ID through the UART parser.
+        CBUF_Init(receive_buf);
+        telemetryRxBufferCount = 0;
+        for (unsigned j = 0; j < sizeof radio_id; ++j) CBUF_Push(receive_buf, radio_id[j]);
+        processCrossfireTelemetryData();
+    }
+
+    // Previous RX/TX values must be preserved, link must be marked lost, and all boxes red.
+    assert(Telemetry.value[TELEM_CRSF_RX_RSSI1] == 55);
+    assert(Telemetry.value[TELEM_CRSF_RX_QUALITY] == 100);
+    assert(Telemetry.value[TELEM_CRSF_TX_POWER] == 25);
+    assert(Telemetry.value[TELEM_CRSF_TX_QUALITY] == 98);
+    assert(crsf_signal_lost());
+    assert(!TELEMETRY_IsUpdated(TELEM_CRSF_RX_RSSI1));
+    assert(!TELEMETRY_IsUpdated(TELEM_CRSF_TX_POWER));
+    PAGE_TelemtestEvent();
+    for (int i = 0; i < 15; ++i)
+        assert(gui_objs.u.telemtest1.value[i].desc.font == NORMALBOXNEG_FONT.font);
+
+    // Reconnect: RX/TX boxes return to normal while un-updated FC boxes remain red.
+    now += 100;
+    const u8 link_reconn[] = {ADDR_RADIO, 12, TYPE_LINK, 65, 70, 90, 6, 0, 2, 3, 68, 85, 5};
+    memcpy(telemetryRxBuffer, link_reconn, sizeof link_reconn);
+    processCrossfireTelemetryFrame();
+    assert(!crsf_signal_lost());
+    assert(Telemetry.value[TELEM_CRSF_RX_RSSI1] == 65);
+    PAGE_TelemtestEvent();
+    for (int i = 0; i < 8; ++i)
+        assert(gui_objs.u.telemtest1.value[i].desc.font == NORMALBOX_FONT.font);
+    assert(gui_objs.u.telemtest1.value[8].desc.font == NORMALBOXNEG_FONT.font);
+
+    // Non-CRSF telemetry must not be marked stale by crsf_signal_lost().
+    crsf_link_seen = 0;
+    TELEMETRY_SetType(TELEM_DEVO);
+    Telemetry.value[TELEM_DEVO_VOLT1] = 120;
+    TELEMETRY_SetUpdated(TELEM_DEVO_VOLT1);
+    PAGE_TelemtestInit(0);
+    PAGE_TelemtestEvent();
+    assert(gui_objs.u.telemtest1.value[0].desc.font == NORMALBOX_FONT.font);
+}
+
 int main(void)
 {
     test_calibration();
     test_sensor_units();
+    test_link_loss();
     test_freshness();
     test_write_backpressure();
     test_uart();

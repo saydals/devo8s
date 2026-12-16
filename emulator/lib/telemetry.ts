@@ -277,6 +277,12 @@ export function applyTelemetryFrame(telem: TelemetryState, frame: number[] | Uin
   switch (id) {
     case TYPE_LINK: {
       // for i=1..TELEM_CRSF_TX_SNR (10 values starting at byte 3)
+      const rxQual = rd(3 + 2, 1);
+      const txQual = rd(3 + 8, 1);
+      if (rxQual === 0 && txQual === 0) {
+        // Receiver link lost: preserve previous link stats and let them go stale
+        break;
+      }
       const ids = [T.RX_RSSI1, T.RX_RSSI2, T.RX_QUALITY, T.RX_SNR, T.RX_ANTENNA, T.RF_MODE, T.TX_POWER, T.TX_RSSI, T.TX_QUALITY, T.TX_SNR];
       const now = Date.now();
       for (let i = 0; i < ids.length; i++) {
