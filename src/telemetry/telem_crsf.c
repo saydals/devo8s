@@ -245,6 +245,8 @@ s32 _crsf_get_max_value(u8 telem)
     case TELEM_CRSF_VERTSPD: return 10000; break;
     case TELEM_CRSF_ALTITUDE: return 10000; break;
     case TELEM_CRSF_RPM_2: return 100000; break;   // [NEW] 테일 RPM 알람 상한
+    case TELEM_GPS_SPEED: return 100000; break;    // [NEW] 100 m/s = 100000 mm/s
+    case TELEM_GPS_ALT: return 10000000; break;    // [NEW] 10000 m = 10000000 mm
     default: return 0;
     }
 }
@@ -262,6 +264,8 @@ s32 _crsf_get_min_value(u8 telem)
     case TELEM_CRSF_ATTITUDE_YAW: return -7; break;
     case TELEM_CRSF_VERTSPD: return -10000; break;
 
+    case TELEM_GPS_SPEED: return 0; break;         // [NEW] 속도는 음수 불가
+    case TELEM_GPS_ALT: return -1000000; break;    // [NEW] -1000 m (해수면 이하 가능)
     default: return 0;
     }
 }

@@ -195,12 +195,12 @@ const char * TELEMETRY_GetValueStrByValue(char *str, int idx, s32 value)
             break;
         case TELEM_GPS_SPEED:
             if (Transmitter.telem & TELEMUNIT_FEET) {
-                value = (int64_t)value * 2237 / 1000;
+                value = (int64_t)value * 10000 / 3048;
                 unit = 1;
             } else {
-                value = (int64_t)value * 3600 / 1000;
+                value = value;
             }
-            sprintf(str, "%u.%03u%s", (unsigned)value / 1000, (unsigned)value % 1000, unit ? "mph" : "km/h");
+            sprintf(str, "%u.%03u%s", (unsigned)value / 1000, (unsigned)value % 1000, unit ? "ft/s" : "m/s");
             break;
         case TELEM_GPS_TIME:
         {
@@ -248,7 +248,7 @@ const char * TELEMETRY_GetMonitorStr(char *str, int idx)
         if (Transmitter.telem & TELEMUNIT_FEET)
             _get_value_str(str, (s32)((int64_t)value * 2237 / 100000), 1, 'p');
         else
-            _get_value_str(str, (s32)((int64_t)value * 36 / 1000), 1, 'k');
+            _get_value_str(str, value / 1000, 1, 'm');
         return str;
     case TELEM_GPS_ALT:                         // 내부 단위 mm
         value = TELEMETRY_GetValue(idx);
