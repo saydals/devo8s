@@ -147,3 +147,19 @@ Devo8S의 CRSF 모니터 화면(`src/pages/320x240x16/telemtest_page.c`의 `crsf
 - `src/protocol/crsf_uart.c` — CRSF 수신 처리 및 텔레메트리 매핑(줄 338-536)
 - `src/telemetry.h` — `crossfire_telem_t` 열거형(줄 164-202)
 - `src/telemetry.c` — 음성 알림 매핑(줄 491-503)
+
+---
+
+## 7. 이름 변경 (사용자 요구)
+
+아래 항목은 사용자 요청으로 표시 이름을 통일했습니다. 내부 인덱스(숫자)는 변경되지 않으므로 기존 모델 설정 파일의 호환성은 유지됩니다.
+
+| 항목 | 변경 전 | 변경 후 | 적용 위치 |
+|------|---------|---------|-----------|
+| Flight Mode (무장 대기) | `NORMAL` | `READY` | 모니터, 메인 화면 박스 |
+| Flight Mode (무장) | `NORMAL*` | `ARMING` | 모니터, 메인 화면 박스 |
+| RPM 1 (메인 로터) | `RPM1` / `RPM 1` | `Main` / `Main RPM` | 모니터, 소스 선택 목록, 알람 설정 |
+| RPM 2 (테일 로터) | `RPM2` / `RPM 2` | `Tail` / `Tail RPM` | 모니터, 소스 선택 목록, 알람 설정 |
+
+- `src/telemetry/telem_crsf.c`의 `_crsf_fmode_str()`에서 `NORMAL`→`READY`, `NORMAL*`→`ARMING` 매핑 추가(원본 문자열 `Telemetry.fmode`는 그대로 보존).
+- `_crsf_short_name()` / `_crsf_name()`에서 `RPM1`→`Main`, `RPM2`→`Tail`로 교체. 모든 화면에서 동일한 단어로 표시됩니다.

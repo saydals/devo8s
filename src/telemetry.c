@@ -235,6 +235,39 @@ const char * TELEMETRY_GetValueStr(char *str, int idx)
     return TELEMETRY_GetValueStrByValue(str, idx, value);
 }
 
+// [NEW] Telemetry monitor 전용 문자열.
+//  - CRSF Flight Mode : 전체 문자열(최대 11자)
+//  - GPS 속도 : 0.1 단위 'k'(km/h) 또는 'p'(mph),  GPS 고도 : 0.1 단위 m 또는 ft
+//  - 그 밖의 항목 : 기존 TELEMETRY_GetValueStr 와 동일
+const char * TELEMETRY_GetMonitorStr(char *str, int idx)
+{
+    s32 value;
+    switch (idx) {
+    case TELEM_GPS_SPEED:                       // 내부 단위 mm/s
+        value = TELEMETRY_GetValue(idx);
+        if (Transmitter.telem & TELEMUNIT_FEET)
+            _get_value_str(str, (s32)((int64_t)value * 2237 / 100000), 1, 'p');
+        else
+            _get_value_str(str, (s32)((int64_t)value * 36 / 1000), 1, 'k');
+        return str;
+    case TELEM_GPS_ALT:                         // 내부 단위 mm
+        value = TELEMETRY_GetValue(idx);
+        if (Transmitter.telem & TELEMUNIT_FEET)
+            _get_value_str(str, (s32)((int64_t)value * 328 / 10000), 1, '\'');
+        else
+            _get_value_str(str, value / 100, 1, 'm');
+        return str;
+    default:
+#if HAS_EXTENDED_TELEMETRY
+        if (TELEMETRY_Type() == TELEM_CRSF && idx == TELEM_CRSF_FLIGHT_MODE) {
+            _crsf_fmode_str(str, 0);
+            return str;
+        }
+#endif
+        return TELEMETRY_GetValueStr(str, idx);
+    }
+}
+
 const char * TELEMETRY_Name(char *str, int idx)
 {
     switch (TELEMETRY_Type()) {
@@ -253,8 +286,8 @@ const char * TELEMETRY_ShortName(char *str, int idx)
     switch(idx) {
         case TELEM_GPS_LONG:    strcpy(str, _tr("Longitude")); break;
         case TELEM_GPS_LAT:     strcpy(str, _tr("Latitude")); break;
-        case TELEM_GPS_ALT:     strcpy(str, _tr("Altitude")); break;
-        case TELEM_GPS_SPEED:   strcpy(str, _tr("Speed")); break;
+        case TELEM_GPS_ALT:     strcpy(str, _tr("GAlt")); break;    // [CHG] 모니터 폭에 맞춘 약어
+        case TELEM_GPS_SPEED:   strcpy(str, _tr("GSpd")); break;    // [CHG]
         case TELEM_GPS_TIME:    strcpy(str, _tr("Time")); break;
         case TELEM_GPS_SATCOUNT:strcpy(str, _tr("Sats")); break;
         case TELEM_GPS_HEADING: strcpy(str, _tr("Heading")); break;

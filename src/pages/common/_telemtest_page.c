@@ -32,7 +32,7 @@ static const char *telem_cb(guiObject_t *obj, const void *data)
 {
     (void)obj;
     long val = (long)data;
-    return TELEMETRY_GetValueStr(tempstring, val);
+    return TELEMETRY_GetMonitorStr(tempstring, val);   // [CHG] FMode 전체 / GPS 축약
 }
 
 static const char *label_cb(guiObject_t *obj, const void *data)

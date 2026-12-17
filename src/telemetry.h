@@ -198,8 +198,13 @@ typedef enum {
     TELEM_CRSF_VTX_SRC,
     TELEM_CRSF_VTX_PITCTRL,
     TELEM_CRSF_VTX_PITSW,
+    TELEM_CRSF_RPM_2,           // [NEW] 0x0C 두 번째 값 = 테일 로터 RPM
     TELEM_CRSF_LAST
 } crossfire_telem_t;
+
+/* [NEW] Flight Mode 전체 문자열 보관 (Rotorflight 최대 "GPS-RESCUE*" = 11자) */
+#define CRSF_FMODE_BUF      16   // 15자 + NUL
+#define CRSF_FMODE_BOX_LEN  7    // 메인 화면 박스에 표시할 최대 글자 수
 
 
 #define MAX4(A,B,C,D) (((A)>(B))?((A)>(C))?((A)>(D))?(A):(D):((C)>(D))?(C):(D):((B)>(C))?((B)>(D))?(B):(D):((C)>(D))?(C):(D))
@@ -242,6 +247,7 @@ struct gps {
 #define TELEM_UPDATE_SIZE (((TELEM_VALS + 7) + 31) / 32)
 struct Telemetry {
     struct gps gps;
+    char fmode[CRSF_FMODE_BUF];   // [NEW] CRSF 0x21 전체 문자열
     s32 value[TELEM_VALS];
     u16 capabilities;
     volatile u32 updated[TELEM_UPDATE_SIZE];
@@ -384,6 +390,7 @@ s32 TELEMETRY_GetValue(int idx);
 s32 _TELEMETRY_GetValue(struct Telemetry *t, int idx);
 const char * TELEMETRY_GetValueStr(char *str, int idx);
 const char * TELEMETRY_GetValueStrByValue(char *str, int idx, s32 value);
+const char * TELEMETRY_GetMonitorStr(char *str, int idx);   // [NEW] 모니터 전용(FMode 전체, GPS 축약)
 const char * TELEMETRY_Name(char *str, int idx);
 const char * TELEMETRY_ShortName(char *str, int idx);
 s32 TELEMETRY_GetMaxValue(int idx);

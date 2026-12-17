@@ -59,6 +59,41 @@ const CrossfireSensor crossfireSensors[] = {
 static char *vtx_pitmode[] = { "Off", "On" };
 static char *vtx_pmcontrol[] = { "Off", "On", "SW", "FS" };
 
+// [NEW] Flight Mode 문자열. maxlen==0 이면 전체, 아니면 maxlen 글자로 제한.
+// [MAPPING] NORMAL(무장 대기) → READY, NORMAL*(무장) → ARMING
+static const char *fmode_alias(const char *src)
+{
+    static char mapped[CRSF_FMODE_BUF];
+    if (strcmp(src, "NORMAL") == 0 || strcmp(src, "NORMAL ") == 0) {
+        strcpy(mapped, "READY");
+        return mapped;
+    }
+    if (strcmp(src, "NORMAL*") == 0) {
+        strcpy(mapped, "ARMING");
+        return mapped;
+    }
+    return src;
+}
+
+// 끝의 공백은 버리고, 무장 표시 '*' 는 잘리지 않도록 항상 마지막에 유지한다.
+//   "NORMAL*"->"ARMING"  "HORIZON*"->"HORIZO*"  "GPS-RESCUE "->"GPS-RES"(maxlen 7)
+static void _crsf_fmode_str(char *str, u8 maxlen)
+{
+    const char *src = fmode_alias(Telemetry.fmode);
+    int len = strlen(src);
+    char arm = 0;
+    while (len > 0 && src[len-1] == ' ') len--;
+    if (len > 0 && src[len-1] == '*') { arm = '*'; len--; }
+    while (len > 0 && src[len-1] == ' ') len--;
+    if (maxlen) {
+        int room = maxlen - (arm ? 1 : 0);
+        if (len > room) len = room;
+    }
+    memcpy(str, src, len);
+    if (arm) str[len++] = arm;
+    str[len] = 0;
+}
+
 const char * _crsf_str_by_value(char *str, u8 telem, s32 value)
 {
     switch(telem) {
@@ -67,8 +102,8 @@ const char * _crsf_str_by_value(char *str, u8 telem, s32 value)
     case TELEM_CRSF_RX_SNR:
     case TELEM_CRSF_RX_RSSI1:
     case TELEM_CRSF_RX_RSSI2: _get_value_str(str, value, 0, 'D'); break;        // DB
-    case TELEM_CRSF_FLIGHT_MODE: memcpy(str, &value, 4); str[4]=0; break;       // ascii value
-    case TELEM_CRSF_RF_MODE:
+    case TELEM_CRSF_FLIGHT_MODE: (void)value; _crsf_fmode_str(str, CRSF_FMODE_BOX_LEN); break;  // [CHG] 전체 문자열 중 앞 N자
+    case TELEM_CRSF_RF_MODE: _get_value_str(str, value, 0, '\0'); break;        // [CHG] 모드 번호(%가 아님)
     case TELEM_CRSF_RX_ANTENNA:
     case TELEM_CRSF_RX_RSSI_PERC:
     case TELEM_CRSF_TX_RSSI_PERC:
@@ -95,7 +130,8 @@ const char * _crsf_str_by_value(char *str, u8 telem, s32 value)
     case TELEM_CRSF_TX_FPS: _get_value_str(str, value, 0, 'H'); break;          // hertz
     case TELEM_CRSF_AIRSPEED: _get_value_str(str, value, 0, 'k'); break;        // km/h
     case TELEM_CRSF_RPM_SRC: _get_value_str(str, value, 0, '\0'); break;
-    case TELEM_CRSF_RPM_1: _get_value_str(str, value, 0, '\0'); break;          // rpm
+    case TELEM_CRSF_RPM_1:
+    case TELEM_CRSF_RPM_2: _get_value_str(str, value, 0, '\0'); break;          // rpm
     case TELEM_CRSF_TEMP_SRC: _get_value_str(str, value, 0, '\0'); break;
     case TELEM_CRSF_TEMP_1: _get_value_str(str, value, 0, 'C'); break;          // celsius
 
@@ -142,7 +178,8 @@ const char * _crsf_short_name(char *str, u8 telem)
     case TELEM_CRSF_TX_RSSI_PERC: strcpy(str, _tr("TxR%")); break;
     case TELEM_CRSF_AIRSPEED: strcpy(str, _tr("AirSpd")); break;
     case TELEM_CRSF_RPM_SRC: strcpy(str, _tr("RPMsrc")); break;
-    case TELEM_CRSF_RPM_1: strcpy(str, _tr("RPM1")); break;
+    case TELEM_CRSF_RPM_1: strcpy(str, _tr("Main")); break;
+    case TELEM_CRSF_RPM_2: strcpy(str, _tr("Tail")); break;
     case TELEM_CRSF_TEMP_SRC: strcpy(str, _tr("TmpSrc")); break;
     case TELEM_CRSF_TEMP_1: strcpy(str, _tr("TEMP1")); break;
 
@@ -169,6 +206,8 @@ const char * _crsf_name(char *str, u8 telem)
     case TELEM_CRSF_TX_RSSI_PERC: strcpy(str, _tr("TxRSSI%")); break;
     case TELEM_CRSF_AIRSPEED: strcpy(str, _tr("Air Speed")); break;
     case TELEM_CRSF_TEMP_SRC: strcpy(str, _tr("Temp Src")); break;
+    case TELEM_CRSF_RPM_1: strcpy(str, _tr("Main RPM")); break;
+    case TELEM_CRSF_RPM_2: strcpy(str, _tr("Tail RPM")); break;
     case TELEM_CRSF_VTX_SRC: strcpy(str, _tr("Vtx Source")); break;
     case TELEM_CRSF_VTX_PITCTRL: strcpy(str, _tr("Pit Ctrl")); break;
     case TELEM_CRSF_VTX_PITSW: strcpy(str, _tr("Pit Switch")); break;
@@ -205,6 +244,7 @@ s32 _crsf_get_max_value(u8 telem)
     case TELEM_CRSF_ATTITUDE_YAW: return 7; break;
     case TELEM_CRSF_VERTSPD: return 10000; break;
     case TELEM_CRSF_ALTITUDE: return 10000; break;
+    case TELEM_CRSF_RPM_2: return 100000; break;   // [NEW] 테일 RPM 알람 상한
     default: return 0;
     }
 }

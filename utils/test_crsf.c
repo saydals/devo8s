@@ -259,7 +259,7 @@ guiObject_t *GUI_CreateLabelBox(guiLabel_t *label, u16 x, u16 y, u16 w, u16 h,
         telem_boxes[telem_box_count++] = (typeof(telem_boxes[0])){x, y, w, h};
     }
     if (check_telem_boxes && text && (uintptr_t)data == TELEM_CRSF_RPM_1) {
-        assert(!strcmp(text((guiObject_t *)label, data), rpm_boxes ? "1800" : "RPM1:"));
+        assert(!strcmp(text((guiObject_t *)label, data), rpm_boxes ? "1800" : "Main:"));
         rpm_boxes++;
     }
     return (guiObject_t *)label;
@@ -294,7 +294,7 @@ static void test_sensor_units(void)
     processCrossfireTelemetryFrame();
     assert(TELEMETRY_IsUpdated(TELEM_CRSF_RPM_1));
     assert(TELEMETRY_GetNumTelemSrc() >= TELEM_CRSF_RPM_1);
-    assert(!strcmp(TELEMETRY_Name(tempstring, TELEM_CRSF_RPM_1), "RPM1"));
+    assert(!strcmp(TELEMETRY_Name(tempstring, TELEM_CRSF_RPM_1), "Main RPM"));
     assert(!strcmp(TELEMETRY_GetValueStr(tempstring, TELEM_CRSF_RPM_1), "1800"));
 
     rpm_boxes = 0;

@@ -488,9 +488,24 @@ static void processCrossfireTelemetryFrame()
         set_telemetry(TELEM_CRSF_ATTITUDE_YAW, value/10);
       break;
 
-    case TYPE_FLIGHT_MODE:  // string - save first four bytes for now
-      memcpy(&value, &telemetryRxBuffer[3], 4);
-      set_telemetry(TELEM_CRSF_FLIGHT_MODE, value);
+    case TYPE_FLIGHT_MODE:  // NUL 로 끝나는 문자열. 전체를 Telemetry.fmode 에 저장
+      {
+        char buf[CRSF_FMODE_BUF];
+        u8 n = (telemetryRxBuffer[1] >= 2) ? telemetryRxBuffer[1] - 2 : 0;  // payload = [3 .. len]
+        u8 k = 0;
+        while (k < n && k < CRSF_FMODE_BUF - 1) {
+          u8 c = telemetryRxBuffer[3 + k];
+          if (c < 0x20 || c > 0x7e) break;                // NUL 또는 비정상 문자에서 종료
+          buf[k++] = (char)c;
+        }
+        buf[k] = 0;
+        value = Telemetry.value[TELEM_CRSF_FLIGHT_MODE];  // 변경 카운터 (화면 갱신 감지용)
+        if (strcmp(buf, Telemetry.fmode) != 0) {
+          memcpy(Telemetry.fmode, buf, k + 1);            // 문자열 먼저, 카운터는 나중에
+          value = (value + 1) & 0x3fff;                   // 0x7fff 패턴 회피
+        }
+        set_telemetry(TELEM_CRSF_FLIGHT_MODE, value);
+      }
       break;
 
     case TYPE_RADIO_ID:
@@ -532,11 +547,13 @@ static void processCrossfireTelemetryFrame()
         set_telemetry(TELEM_CRSF_AIRSPEED, value/10);
       break;
 
-    case TYPE_RPM:  // ignore source id and display only first value
+    case TYPE_RPM:  // first value = main rotor, second value = tail rotor
       if (getCrossfireTelemetryValue(3, &value, 1))
         set_telemetry(TELEM_CRSF_RPM_SRC, value);
       if (getCrossfireTelemetryValue(4, &value, 3))
         set_telemetry(TELEM_CRSF_RPM_1, value);
+      if (getCrossfireTelemetryValue(7, &value, 3))      // [NEW] 두 번째 값 = 테일 RPM
+        set_telemetry(TELEM_CRSF_RPM_2, value);
       break;
 
     case TYPE_TEMPERATURE:  // ignore source id and display only first value
@@ -749,6 +766,7 @@ static void initialize()
     telemetryRxBufferCount = 0;
     crsf_link_seen = 0;
     crsf_last_valid_frame_ms = 0;
+    Telemetry.fmode[0] = 0;   // [NEW] 모델 전환/재초기화 시 이전 비행모드 잔상 제거
 #if SUPPORT_CRSF_CONFIG
     telemetry_ready = ping_pending = speed_reply = 0;
     CRSF_reset_queues();
