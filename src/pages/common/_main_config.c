@@ -130,20 +130,30 @@ static const char *add_dlgbut_str_cb(guiObject_t *obj, const void *data)
     return data ? _tr("Add") : _tr("Load");
 }
 
-static int _adjust_src_for_telemetry(int src, int dir)
+static int _is_box_src_hidden(int src)
 {
-    if (src > NUM_RTC + NUM_TIMERS && src <= NUM_RTC + NUM_TIMERS + NUM_TELEM) {
-        if (PROTOCOL_GetTelemetryState() != PROTO_TELEM_ON) {
-            //We chose a telemetry item, but there is no telemetry
-            src = (dir > 0) ? NUM_RTC + NUM_TIMERS + NUM_TELEM + 1 : NUM_RTC + NUM_TIMERS;
-        } else {
-            int max = TELEMETRY_GetNumTelemSrc();
-            if (src > NUM_RTC + NUM_TIMERS + max) {
-                src = (dir > 0) ? NUM_RTC + NUM_TIMERS + NUM_TELEM + 1 : NUM_RTC + NUM_TIMERS + max;
-            }
-        }
+    if (src == 0)
+        return 0;
+#if HAS_RTC
+    if (src <= NUM_RTC)
+        return 0;
+#endif
+    if (src - NUM_RTC <= NUM_TIMERS) {
+        int timer_idx = src - NUM_RTC - 1;
+        return timer_idx >= 2;  // Hide Timer3, Timer4
     }
-    return src;
+    if (src - NUM_RTC - NUM_TIMERS <= NUM_TELEM) {
+        if (PROTOCOL_GetTelemetryState() != PROTO_TELEM_ON)
+            return 1;
+        int telem_idx = src - NUM_RTC - NUM_TIMERS;
+        if (telem_idx > TELEMETRY_GetNumTelemSrc())
+            return 1;
+        return TELEMETRY_IsHidden(telem_idx);
+    }
+    int ch = src - (NUM_RTC + NUM_TIMERS + NUM_TELEM);
+    if (ch > NUM_OUT_CHANNELS)
+        return 1;  // Hide Virt1..Virt10
+    return 0;
 }
 
 static const char *dlgts_cb(guiObject_t *obj, int dir, void *data)
@@ -155,19 +165,43 @@ static const char *dlgts_cb(guiObject_t *obj, int dir, void *data)
         case ELEM_SMALLBOX:
         case ELEM_BIGBOX:
         {
-            u8 changed = 0;
-            pc->elem[idx].src = GUI_TextSelectHelper(pc->elem[idx].src, 0, NUM_RTC + NUM_TELEM + NUM_TIMERS + NUM_CHANNELS, dir, 1, 1, &changed);
-            if(changed && dir) {
-                pc->elem[idx].src = _adjust_src_for_telemetry(pc->elem[idx].src, dir);
+            int max_src = NUM_RTC + NUM_TELEM + NUM_TIMERS + NUM_OUT_CHANNELS;
+            if (dir) {
+                int src = pc->elem[idx].src;
+                u8 changed = 0;
+                while (1) {
+                    src = GUI_TextSelectHelper(src, 0, max_src, dir, 1, 1, &changed);
+                    if (!changed || !_is_box_src_hidden(src)) {
+                        if (changed)
+                            pc->elem[idx].src = src;
+                        break;
+                    }
+                }
             }
             return GetBoxSource(tempstring, pc->elem[idx].src);
         }
         case ELEM_BAR:
-            pc->elem[idx].src = GUI_TextSelectHelper(pc->elem[idx].src, 0, NUM_CHANNELS, dir, 1, 1, NULL);
+            if (dir) {
+                pc->elem[idx].src = GUI_TextSelectHelper(pc->elem[idx].src, 0, NUM_OUT_CHANNELS, dir, 1, 1, NULL);
+            }
             return INPUT_SourceName(tempstring, pc->elem[idx].src ? pc->elem[idx].src + NUM_INPUTS : 0);
         case ELEM_TOGGLE:
         {
-            pc->elem[idx].src = INPUT_SelectAbbrevSource(pc->elem[idx].src, dir);
+            if (dir) {
+                int src = pc->elem[idx].src;
+                while (1) {
+                    int next = INPUT_SelectAbbrevSource(src, dir);
+                    if (next == src)
+                        break;
+                    src = next;
+                    if (src > NUM_INPUTS + NUM_OUT_CHANNELS &&
+                        src <= NUM_INPUTS + NUM_OUT_CHANNELS + NUM_VIRT_CHANNELS) {
+                        continue;
+                    }
+                    pc->elem[idx].src = src;
+                    break;
+                }
+            }
             return INPUT_SourceNameAbbrevSwitch(tempstring, pc->elem[idx].src);
         }
         case ELEM_HTRIM:

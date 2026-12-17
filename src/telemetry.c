@@ -281,6 +281,74 @@ const char * TELEMETRY_Name(char *str, int idx)
     return NULL;
 }
 
+int TELEMETRY_IsHidden(int idx)
+{
+    switch (TELEMETRY_Type()) {
+#if HAS_EXTENDED_TELEMETRY
+    case TELEM_CRSF:
+        switch (idx) {
+        case TELEM_CRSF_RX_RSSI2:
+        case TELEM_CRSF_RF_MODE:
+        case TELEM_CRSF_BATT_CURRENT:
+        case TELEM_CRSF_BATT_CAPACITY:
+        case TELEM_CRSF_ATTITUDE_PITCH:
+        case TELEM_CRSF_ATTITUDE_ROLL:
+        case TELEM_CRSF_ATTITUDE_YAW:
+        case TELEM_CRSF_VTX_FREQ:
+        case TELEM_CRSF_VTX_PITMODE:
+        case TELEM_CRSF_VTX_POWER:
+        case TELEM_CRSF_VTX_SRC:
+        case TELEM_CRSF_VTX_PITCTRL:
+        case TELEM_CRSF_VTX_PITSW:
+        case TELEM_CRSF_BATT_REMAINING:
+        case TELEM_CRSF_RX_RSSI_PERC:
+        case TELEM_CRSF_RX_RF_POWER:
+        case TELEM_CRSF_TX_FPS:
+        case TELEM_CRSF_TX_RF_POWER:
+        case TELEM_CRSF_TX_RSSI_PERC:
+        case TELEM_CRSF_RPM_SRC:
+        case TELEM_CRSF_TEMP_SRC:
+            return 1;
+        default:
+            return 0;
+        }
+#endif  // HAS_EXTENDED_TELEMETRY
+    case TELEM_FRSKY:
+        switch (idx) {
+#if HAS_EXTENDED_TELEMETRY
+        case TELEM_FRSKY_FUEL:
+        case TELEM_FRSKY_CURRENT:
+        case TELEM_FRSKY_DISCHARGE:
+        case TELEM_FRSKY_ACCX:
+        case TELEM_FRSKY_ACCY:
+        case TELEM_FRSKY_ACCZ:
+            return 1;
+#endif  // HAS_EXTENDED_TELEMETRY
+        default:
+            return 0;
+        }
+    case TELEM_DSM:
+        switch (idx) {
+        case TELEM_DSM_AMPS1:
+#if HAS_EXTENDED_TELEMETRY
+        case TELEM_DSM_PBOX_CAPACITY1:
+        case TELEM_DSM_PBOX_CAPACITY2:
+        case TELEM_DSM_RXPCAP_AMPS:
+        case TELEM_DSM_RXPCAP_CAPACITY:
+        case TELEM_DSM_FPCAP_AMPS:
+        case TELEM_DSM_FPCAP_CAPACITY:
+        case TELEM_DSM_ESC_AMPS1:
+        case TELEM_DSM_ESC_AMPS2:
+#endif  // HAS_EXTENDED_TELEMETRY
+            return 1;
+        default:
+            return 0;
+        }
+    default:
+        return 0;
+    }
+}
+
 const char * TELEMETRY_ShortName(char *str, int idx)
 {
     switch(idx) {

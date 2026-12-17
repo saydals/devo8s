@@ -40,14 +40,16 @@ static const char *telem_name_cb(guiObject_t *obj, int dir, void *data)
     struct TelemetryAlarm *alarm = &Model.alarms[val];
     int telem_src = alarm->src;
     int last = TELEMETRY_GetNumTelemSrc();
-    u8 changed;
-    //skip over (don't allow selection of) telemetry src's with max=0 (eg. JETCAT_STATUS, JETCAT_OFFCOND)
-    while (1) {
-        telem_src = GUI_TextSelectHelper(telem_src, 0, last, dir, 1, 1, &changed);
-        if (telem_src == 0 || TELEMETRY_GetMaxValue(telem_src))
-            break;
-        if (telem_src == last)
-            dir = -1;
+    u8 changed = 0;
+    //skip over (don't allow selection of) telemetry src's with max=0 (eg. JETCAT_STATUS, JETCAT_OFFCOND) or hidden items
+    if (dir != 0) {
+        while (1) {
+            telem_src = GUI_TextSelectHelper(telem_src, 0, last, dir, 1, 1, &changed);
+            if (telem_src == 0 || (TELEMETRY_GetMaxValue(telem_src) && !TELEMETRY_IsHidden(telem_src)))
+                break;
+            if (telem_src == last)
+                dir = -1;
+        }
     }
     alarm->src = telem_src;
     if (changed) {

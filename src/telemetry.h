@@ -404,5 +404,6 @@ void TELEMETRY_SetUpdated(int telem);
 int TELEMETRY_Type();
 void TELEMETRY_SetType(int type);
 int TELEMETRY_GetNumTelemSrc();
+int TELEMETRY_IsHidden(int idx);
 void TELEMETRY_ResetValues();
 #endif
