@@ -121,7 +121,16 @@
         })
     #define TOUCH_IRQ_PIN ((struct mcu_pin) {GPIOB, GPIO5})
     #define TOUCH_COORDS_REVERSE      1
-    #define TOUCH_SPI_CFG SPI1_CFG
+    /* ADS7843 max 2MHz, XPT2046 max 2.5MHz. 72MHz/64 = 1.125MHz */
+    #define TOUCH_SPI_RATE SPI_CR1_BR_FPCLK_DIV_64
+    #define TOUCH_SPI_CFG ((struct spi_config) { \
+        .spi = SPI1, \
+        .sck = {GPIOA, GPIO5}, \
+        .miso = {GPIOA, GPIO6}, \
+        .mosi = {GPIOA, GPIO7}, \
+        .rate = TOUCH_SPI_RATE, \
+        DEFAULT_SPI_SETTINGS, \
+       })
 #endif  // TOUCH_SPI
 
 #ifndef PWM_TIMER

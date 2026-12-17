@@ -59,11 +59,28 @@ PA7 : TOUCH_SPI.spi_MOSI
 #define CS_LO() GPIO_pin_clear(TOUCH_SPI.csn)
 #define pen_is_down() (!GPIO_pin_get(TOUCH_IRQ_PIN))
 
+#define TOUCH_BUSY_TIMEOUT 50000
+#define TOUCH_READ_TIMEOUT 0xFFFFFFFFU
+
+static void touch_spi_set_rate(uint8_t rate)
+{
+    if (TOUCH_SPI_CFG.spi != FLASH_SPI_CFG.spi)
+        return;
+    while (SPI_SR(TOUCH_SPI.spi) & SPI_SR_BSY)
+        ;
+    spi_disable(TOUCH_SPI.spi);
+    spi_set_baudrate_prescaler(TOUCH_SPI.spi, rate);
+    spi_enable(TOUCH_SPI.spi);
+}
+
 unsigned read_channel(unsigned address)
 {
     spi_xfer(TOUCH_SPI.spi, address);
-    while(pen_is_down())
-        ;
+    u32 timeout = TOUCH_BUSY_TIMEOUT;
+    while (pen_is_down()) {
+        if (--timeout == 0)
+            return TOUCH_READ_TIMEOUT;
+    }
     return spi_xfer(TOUCH_SPI.spi, 0x00);
 }
 
@@ -75,6 +92,7 @@ void SPITouch_Init()
     rcc_periph_clock_enable(get_rcc_from_pin(TOUCH_IRQ_PIN));
     /* CS */
     GPIO_setup_output(TOUCH_SPI.csn, OTYPE_PUSHPULL);
+    CS_HI();
 
     /* PenIRQ is pull-up input*/
     GPIO_setup_input(TOUCH_IRQ_PIN, ITYPE_PULLUP);
@@ -84,7 +102,6 @@ void SPITouch_Init()
     }
 
     CS_LO();
-    spi_xfer(TOUCH_SPI.spi, RESET);
     CS_HI();
     //SPITouch_Calibrate(197312, 147271, -404, -20); /* Read from my Tx */
 }
@@ -96,26 +113,44 @@ struct touch SPITouch_GetCoords()
     struct touch data[TOUCH_READS];
     
     u32 center_x = 0, center_y = 0;
+    if (TOUCH_SPI_CFG.spi == FLASH_SPI_CFG.spi) {
+        GPIO_pin_set(FLASH_SPI.csn);
+        touch_spi_set_rate(TOUCH_SPI_CFG.rate);
+    }
     CS_LO();
     // read TOUCH_READS times from the touchpad and store the values
     for (int i=0; i<TOUCH_READS; i++) {
+        unsigned raw_x, raw_y, rz1, rz2;
         if (TOUCH_COORDS_REVERSE) {
             /* X and Y are swapped on Devo8 */
             /* and X is reversed */
-            data[i].x = 255 - read_channel(READ_Y);
-            data[i].y = read_channel(READ_X);
+            raw_x = read_channel(READ_Y);
+            raw_y = read_channel(READ_X);
         } else {
-            data[i].x = 255 - read_channel(READ_X);
-            data[i].y = read_channel(READ_Y);
+            raw_x = read_channel(READ_X);
+            raw_y = read_channel(READ_Y);
         }
         // TODO: is it necessary to read all values? Must they also be calculated (or: are they used somewhere? AFAIK only in tx_configure.c for display testing)?
-        data[i].z1 = read_channel(READ_Z1);
-        data[i].z2 = read_channel(READ_Z2);
+        rz1 = read_channel(READ_Z1);
+        rz2 = read_channel(READ_Z2);
+        if (raw_x == TOUCH_READ_TIMEOUT || raw_y == TOUCH_READ_TIMEOUT ||
+            rz1 == TOUCH_READ_TIMEOUT || rz2 == TOUCH_READ_TIMEOUT) {
+            CS_HI();
+            touch_spi_set_rate(FLASH_SPI_CFG.rate);
+            res.x = 0xFFFF;
+            res.y = 0xFFFF;
+            return res;
+        }
+        data[i].x = 255 - raw_x;
+        data[i].y = raw_y;
+        data[i].z1 = rz1;
+        data[i].z2 = rz2;
         // add values to calculate center of measuring points
         center_x += data[i].x;
         center_y += data[i].y;
     }
     CS_HI();
+    touch_spi_set_rate(FLASH_SPI_CFG.rate);
     #if TOUCH_READS > 1
         // divide by number of measurements to correct the range
         center_x /= TOUCH_READS;

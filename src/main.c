@@ -250,11 +250,11 @@ void EventLoop()
         PWR_Shutdown();
     }
 #endif
+    BUTTON_Handler();
+    TOUCH_Handler();
 #if SUPPORT_CRSF_CONFIG
     CRSF_process_pending();
 #endif
-    BUTTON_Handler();
-    TOUCH_Handler();
     INPUT_CheckChanges();
 
     if (priority_ready & (1 << LOW_PRIORITY)) {
@@ -290,19 +290,41 @@ void TOUCH_Handler() {
 
     static u32 pen_down_last=0;
     static u32 pen_down_long_at=0;
+    static u32 last_poll_ms=0;
+    static struct touch pending_t;
+    static u8 pending_valid=0;
 
     struct touch t;
+
+    u32 now = CLOCK_getms();
+    if (now - last_poll_ms < 10)
+        return;
+    last_poll_ms = now;
 
     if(SPITouch_IRQ()) {
         pen_down=1;
         t=SPITouch_GetCoords();
-        if (! pen_down_last)
-            pen_down_long_at=CLOCK_getms()+500;
+        if (t.x == 0xFFFF && t.y == 0xFFFF)
+            return;
     } else {
         pen_down=0;
+        pending_valid=0;
     }
 
     if(pen_down && (!pen_down_last)) {
+        if (!pending_valid) {
+            pending_t = t;
+            pending_valid = 1;
+            return;
+        }
+        int dx = (int)t.x - (int)pending_t.x;
+        int dy = (int)t.y - (int)pending_t.y;
+        if (dx <= -20 || dx >= 20 || dy <= -20 || dy >= 20) {
+            pending_t = t;
+            return;
+        }
+        pending_valid = 0;
+        pen_down_long_at = now + 500;
         AUTODIMMER_Check();
         GUI_CheckTouch(&t, 0);
     }

@@ -64,6 +64,7 @@ void PAGE_ModelMenuInit(int page);
 //Touch
 void PAGE_TouchInit(int page);
 void PAGE_TouchEvent();
+void PAGE_TouchExit();
 void PAGE_CRSFdialog(void *param);
 void PAGE_CRSFdialogClose();
 #endif

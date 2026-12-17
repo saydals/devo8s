@@ -283,6 +283,9 @@ static void draw_target(u16 x, u16 y)
     LCD_DrawFastVLine(x, y - 5, 11, SMALLBOX_FONT.font_color);
 }
 
+static s32 saved_xscale, saved_yscale, saved_xoff, saved_yoff;
+static u8 saved_valid;
+
 void PAGE_TouchInit(int page)
 {
     (void)page;
@@ -291,8 +294,21 @@ void PAGE_TouchInit(int page)
     GUI_CreateLabelBox(&guic->msg, XCOORD - 5, YCOORD + 32 - 5, 11, 11, &SMALLBOX_FONT, NULL, NULL, "");
     GUI_CreateLabelBox(&guic->msg1, (LCD_WIDTH - 100) /2, (LCD_HEIGHT - 20)/2, 100, 20, &NARROW_FONT, show_msg_cb, NULL, NULL);
     memset(&cp->coords, 0, sizeof(cp->coords));
+    saved_xscale = Transmitter.touch.xscale;
+    saved_yscale = Transmitter.touch.yscale;
+    saved_xoff   = Transmitter.touch.xoffset;
+    saved_yoff   = Transmitter.touch.yoffset;
+    saved_valid  = 1;
     SPITouch_Calibrate(0x10000, 0x10000, 0, 0);
     cp->state = 0;
+}
+
+void PAGE_TouchExit(void)
+{
+    if (saved_valid && cp->state < 6) {
+        SPITouch_Calibrate(saved_xscale, saved_yscale, saved_xoff, saved_yoff);
+    }
+    saved_valid = 0;
 }
 
 void PAGE_TouchEvent(void)
@@ -304,7 +320,10 @@ void PAGE_TouchEvent(void)
         cp->state++;
     } else if (cp->state == 1 || cp->state == 4) {
         if (SPITouch_IRQ()) {
-            cp->coords = SPITouch_GetCoords();
+            struct touch t = SPITouch_GetCoords();
+            if (t.x == 0xFFFF && t.y == 0xFFFF)
+                return;
+            cp->coords = t;
             cp->state++;
         }
     } else if (cp->state == 2) {
@@ -316,7 +335,9 @@ void PAGE_TouchEvent(void)
             GUI_Redraw(&guic->msg1);
             cp->state = 3;
         } else {
-            cp->coords = SPITouch_GetCoords();
+            struct touch t = SPITouch_GetCoords();
+            if (t.x != 0xFFFF || t.y != 0xFFFF)
+                cp->coords = t;
         }
     } else if (cp->state == 5) {
         if (! SPITouch_IRQ()) {
@@ -325,8 +346,12 @@ void PAGE_TouchEvent(void)
             printf("T1:(%d, %d)\n", cp->coords1.x, cp->coords1.y);
             printf("T2:(%d, %d)\n", cp->coords.x, cp->coords.y);
             xscale = cp->coords.x - cp->coords1.x;
-            xscale = (LCD_WIDTH - 2 * XCOORD) * 0x10000 / xscale;
             yscale = cp->coords.y - cp->coords1.y;
+            if (xscale == 0 || yscale == 0) {
+                cp->state = 4;
+                return;
+            }
+            xscale = (LCD_WIDTH - 2 * XCOORD) * 0x10000 / xscale;
             yscale = (LCD_HEIGHT - 32 - 2 * YCOORD) * 0x10000 / yscale;
             xoff = XCOORD - cp->coords1.x * xscale / 0x10000;
             yoff = YCOORD + 32 - cp->coords1.y * yscale / 0x10000;
@@ -338,12 +363,16 @@ void PAGE_TouchEvent(void)
             memset(&cp->coords, 0, sizeof(cp->coords));
             cp->state = 6;
         } else {
-            cp->coords = SPITouch_GetCoords();
+            struct touch t = SPITouch_GetCoords();
+            if (t.x != 0xFFFF || t.y != 0xFFFF)
+                cp->coords = t;
         }
     } else if(cp->state == 6) {
         struct touch t;
         if (SPITouch_IRQ()) {
             t = SPITouch_GetCoords();
+            if (t.x == 0xFFFF && t.y == 0xFFFF)
+                return;
             if (memcmp(&t, &cp->coords, sizeof(t)) != 0) {
                 cp->coords = t;
                 GUI_Redraw(&guic->msg);

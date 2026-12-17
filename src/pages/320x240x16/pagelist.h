@@ -24,7 +24,7 @@ PAGEDEF(PAGEID_SETTIMER, PAGE_SetTimerInit,    NULL,                  PAGE_SetTi
 PAGEDEF(PAGEID_RTC,      PAGE_RTCInit,         PAGE_RTCEvent,         NULL,               0,           _tr_noop("Real Time Clock"))
 #endif
 #if HAS_TOUCH
-PAGEDEF(PAGEID_TOUCH,    PAGE_TouchInit,       PAGE_TouchEvent,       NULL,               0,           _tr_noop("Touch Test"))
+PAGEDEF(PAGEID_TOUCH,    PAGE_TouchInit,       PAGE_TouchEvent,       PAGE_TouchExit,     0,           _tr_noop("Touch Test"))
 #endif
 //Main menu
 //---------
