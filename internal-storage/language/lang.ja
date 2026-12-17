@@ -1,0 +1,699 @@
+﻿日本語
+: is %d%%, safe value = %d%%\n
+ %d%%, セーフティ値 = %d%%\n
+:# Channels
+使用Ch数
+:%d bytes left
+%d Bytes 残り
+:1 sec
+1 秒
+:10 sec
+10 秒
+:30 sec
+30 秒
+:5 sec
+5 秒
+:60 sec
+60 秒
+:6Ch Airplane
+6Ch 固定翼
+:6Ch Helicopter
+6Ch ヘリ
+:ABSVAL
+絶対値
+:AIL Inv
+AIL サーボ
+:AIL Mix
+AIL Mixing
+:Add
+追加
+:Address
+アドレス
+:Advanced
+詳細
+:Airplane
+固定翼機
+:Alarm
+アラーム
+:Alarm interval
+アラーム間隔
+:Alert interval
+警告間隔
+:All
+ALL
+:AllCell
+セル合計
+:Alt
+高度
+:Alt.
+高度
+:Alt.max
+高度Max
+:Altitude
+高度
+:Amp
+アンプ
+:Amps
+アンプ
+:Analog Aux
+アナログAUX
+:Antenna
+アンテナ
+:Audio settings
+音源設定
+:Audio volume
+スピーカ音量
+:Auto
+自動
+:Backlight
+バックライト
+:Bargraph
+Barグラフ
+:Battery alarm
+Battery警告
+:Big-box
+大BOX
+:Bind
+バインド
+:Binding
+バインド中
+:Binding is in progress...\nMake sure model is on!\n\nPressing OK will NOT cancel binding procedure\nbut will allow full control of Tx.
+バインド中です...\n機体が電源ONか確認ください.\n\nOKを押してもキャンセルされません.\n送信機は全操作可能となります.
+:Bitrate
+ビットレート
+:Blue-A
+青-A
+:Button monitor
+ボタン モニタ
+:Buzz volume
+ブザー音量
+:COL Inv
+COL サーボ
+:COL Mix
+COL Mixing
+:CRC invalid
+CRC無効
+:CRTP Mode
+CRTPモード
+:CRTPLOG
+CRTPログ
+:Calibration done.\n \nPress ENT.
+キャリブレーション完了\n\nENTを押して下さい
+:Celsius
+摂氏
+:Center all \nsticks and knobs\nthen press ENT
+2本のスティックと\nダイヤルを中央にし\nENTを押して下さい
+:Ch%d
+Ch %d
+:Chan 1
+Ch 1
+:Chan 2
+Ch 2
+:Chan 3
+Ch 3
+:Chan 4
+Ch 4
+:Chan 5
+Ch 5
+:Chan 6
+Ch 6
+:Chan 7
+Ch 7
+:Chan 8
+Ch 8
+:Chan mode
+Chanモード
+:Change
+変更
+:Channel monitor
+チャンネル モニタ
+:Complex
+複合
+:Copy To
+コピー
+:Copy To...
+セーブ...
+:Country
+エリア
+:Critical battery level detected.\nSettings have been saved.\nAny future configuration settings\nwill NOT be saved.\n\nChange batteries now!
+バッテリー切れを検出.\n現在の設定が保存されます.\n今後は保存されません.\n\nすぐバッテリー交換を!
+:Curve
+カーブ:形状
+:D/R & Exp
+レート
+:Datalog
+ログ設定
+:Deadband
+DeadBand
+:Default
+初期値
+:Delete
+削除
+:Deviation FW version:
+Deviation FW Version:
+:Dimmer target
+Scr調光レベル
+:Dimmer time
+Screenセーバ
+:Disabled
+無効
+:Do you really want\nto reset the\n permanent timer %d?
+本当にタイマーを\nリセットしますか?\n Permanent Timer %d
+:Down
+下
+:ELE Inv
+ELE サーボ
+:ELE Mix
+ELE Mixing
+:Edit
+編集
+:Enable
+ログ有効
+:Enabled
+有効
+:Expo&DR
+レート
+:Extend
+拡張
+:External voice\ncurrently not\navailable
+　\n　　外部音声は\n現在利用できません
+:Fahren
+華氏
+:Fail-safe
+Fail-Safe
+:Failsafe
+FailSafe
+:File
+ファイル
+:Fixed
+固定値
+:Foot
+フィート
+:Freq Tune
+周波数調整
+:Freq-Coarse
+周波数粗調
+:Freq-Fine
+周波数微調
+:Fuel
+燃料
+:GPS Alt.
+GPS高度
+:GPS Coords
+GPS座標
+:GPS Speed
+GPS速度
+:GPS Time
+GPS時間
+:Generic settings
+全般設定
+:Green
+緑
+:Gyro sense
+Gyroセンサ
+:H
+高
+:H-trim
+H-Trim
+:Heli
+ヘリ
+:Heli/Standard GUI
+ヘリ/標準GUI
+:Helicopter
+ヘリコプター
+:High-Rate
+高レート
+:Hold position
+Hold Position
+:Hour
+時
+:Icon
+アイコン
+:Input
+入力
+:Input monitor
+入力 モニタ
+:Insert
+挿入
+:Intvl Scan
+スキャン間隔
+:Inverted
+反転
+:L
+低
+:LCD settings
+LCD設定
+:LEFT_H
+左_H
+:LEFT_V
+左_V
+:LQI output
+LQI出力
+:Language
+言語
+:Latitude
+緯度
+:Left
+左
+:Length
+距離
+:Linked
+リンク
+:Load
+ロード
+:Load Layout
+レイアウト ロード
+:Load Model
+機体モデル ロード
+:Load Model Template
+Templateモデル ロード
+:Load...
+ロード...
+:Longitude
+経度
+:Loss
+損失
+:Low Battery
+バッテリー低下
+:Low-Rate
+低レート
+:M
+中
+:Main menu
+メインメニュー
+:Main page
+メインページ
+:Main page config
+メインページ設定
+:Manual
+手動
+:Max Limit
+最大 Limit
+:Measuring packet intervals...
+パケット間隔を測定...
+:Menu
+メニュー
+:Meter
+メートル
+:Mid-Rate
+中レート
+:Min Limit
+最小 Limit
+:Min/Max
+最小/最大
+:MinCell
+セル容量
+:Minute
+分
+:Missing Modules:\n
+モジュールの不具合:\n
+:Mixer
+ミキサー
+:Mixer GUI
+ミキサーGUI
+:Mixers
+ミキサー
+:Model
+モデル
+:Model menu
+モデルメニュー
+:Model name
+モデル名
+:Model needs to be reset\nin order to switch to the standard mixer
+標準ミキサーに変更するには\n機体モデルをリセットする\n必要があります.
+:Model setup
+モデル設定
+:Model type
+モデルタイプ
+:Module Error
+モジュールエラー
+:Momentary
+押ボタン
+:Move Down
+下 移動
+:Move Up
+上 移動
+:Move sticks and knobs\nto max & min positions\nthen press ENT
+スティック,ダイヤルを\n最大 / 最小位置に動かし\nENTを押して下さい
+:Multirotor
+マルチ
+:Mux
+Mux:合波
+:Neg
+ネガ
+:No Trim
+Trimなし
+:No range test possible.
+通信レンジ テストに失敗
+:None
+なし
+:Normal
+ノーマル
+:Num Channels
+Channel番号
+:Off
+OFF
+:Offset
+オフセット
+:Ok
+OK
+:On
+ON
+:On/Off
+ON/OFF
+:Outputs
+出力
+:PIT Mix
+PIT Mixing
+:PPM%d
+PPM %d
+:PPMIn Cfg (Extend)
+PPMIn設定 (拡張)
+:Page
+ページ
+:Page Config
+ページ設定
+:Period (ms)
+周期 (ms)
+:Pitch
+ピッチ
+:Pitch curves
+ピッチカーブ
+:Polarity
+極性
+:Pos
+ポジ
+:Pos/Neg
+ポジ/ネガ
+:Power
+電源
+:Power On alarm
+電源ON警告
+:Power reduced to
+電力減少
+:Power-down alert
+電源OFF警告
+:Prealert interval
+PreAlert間隔
+:Prealert time
+PreAlert時間
+:Press 'Ent' to turn USB Filesystem
+ENTを押してUSB接続を\n有効にします
+:Protocol
+プロトコル
+:RIGHT_H
+右_H
+:RIGHT_V
+右_V
+:Range Test
+通信レンジ テスト
+:Re-Init
+初期化
+:Re-bind
+バインド
+:Recording packets...
+パケットを記録...
+:Remove
+削除
+:Reset
+リセット
+:Reset Permanent Timer?
+Permanentタイマーを\nリセットしますか?
+:Reset sw
+リセットSW
+:Retries
+リトライ
+:Reverse
+リバース
+:Reversed
+リバース
+:Revert
+初期値
+:Right
+右
+:Roll
+ロール
+:Rx PWM out
+Rx PWM出力
+:RxV
+Rx電圧
+:S.PORT Out
+S.PORT 出力
+:Safe Val
+セーフティ値
+:Safety
+セーフティSW
+:Sample Rate
+サンプルレート
+:SatCount
+衛星数
+:Save
+保存
+:Save Model as...
+モデルをセーブ...
+:Scale%s
+スケール%s
+:Scanner
+スキャン設定
+:Scanning channels and length...
+CHと波長をスキャン...
+:Scrambled
+スクランブル
+:Second
+秒
+:Select
+ログ項目
+:Select Icon
+アイコン選択
+:Select Language
+言語選択
+:Servo
+サーボ
+:Servo Hz
+サーボ Hz
+:Set permanent timer
+Permanent Timer設定
+:Set protocol to XN297Dump
+プロトコルをXN297Dumpに設定
+:Set to
+セット
+:Simple
+単一
+:Simple 4 Channel
+基本 4 Channel
+:Small-box
+小BOX
+:Smooth
+滑らか
+:Speed
+速度
+:Src
+ソース:入力
+:Standard
+標準
+:Standard Mixer
+標準ミキサー
+:Start
+スタート
+:Start test
+テスト開始
+:Std
+標準
+:Stick mode
+モード
+:Sticks
+スティック
+:Stop test
+テスト停止
+:Subtrim
+サブトリム
+:Switch
+スイッチ
+:Switch assignment
+スイッチ割当
+:Switch1
+スイッチ1
+:Switch2
+スイッチ2
+:Symmetric
+対称
+:TRIMLH+
+Trm左H+
+:TRIMLH-
+Trm左H-
+:TRIMLV+
+Trm左V+
+:TRIMLV-
+Trm左V-
+:TRIMRH+
+Trm右H+
+:TRIMRH-
+Trm右H-
+:TRIMRV+
+Trm右V+
+:TRIMRV-
+Trm右V-
+:TRIM_L+
+Trm_左+
+:TRIM_L-
+Trm_左-
+:TRIM_R+
+Trm_右+
+:TRIM_R-
+Trm_右-
+:TelemT
+Telem時間
+:Telemetry
+テレメトリー
+:Telemetry config
+テレメトリー設定
+:Telemetry monitor
+テレメトリー モニタ
+:Telemetry settings
+テレメトリー設定
+:Temp
+温度
+:Temperature
+温度
+:Throttle curves
+Throttleカーブ
+:Throttle hold
+Throttle Hold
+:Time
+時間
+:Timer
+タイマー
+:Timer %d
+タイマー%d
+:Timer settings
+タイマー設定
+:Timer%d
+タイマー%d
+:Timers
+タイマー
+:Timeup interval
+TimeUp間隔
+:Toggle
+トグル
+:Touch Test
+Touchテスト
+:Touch screen
+Touch Screen
+:Touch to Lock
+Touchロック
+:Touch to Unlock
+Touchロック解除
+:Trainer Cfg (Channel)
+Trainer設定 (Channel)
+:Trainer Cfg (Stick)
+Trainer設定 (Stick)
+:Trainer Sw
+Trainer SW
+:Transmitter config
+送信機設定
+:Transmitter menu
+送信機メニュー
+:Travel adjust
+トラベルAdjust
+:Trim Step
+Trim間隔
+:Trims
+トリム
+:Turn Off
+電源OFF
+:Turn On
+電源ON
+:Tx power
+送信出力
+:TxPower
+送信出力
+:Type
+タイプ
+:USB
+USB接続
+:USB Filesystem is currently 
+USB接続時フォルダ場所
+:USE A.ACK
+A.ACK使用
+:Unknown
+不明
+:Up
+上
+:V-trim
+V-Trim
+:Valid CRC found!
+有効なCRCを確認!
+:Value
+値
+:Vibration settings
+バイブレート設定
+:Vibration:
+バイブレート:
+:Virt
+仮想
+:Voice config
+音声設定
+:Volt
+電圧
+:Welcome
+ようこそ
+:Yaw
+ヨー
+:Zero/Max
+ゼロ/最大
+:\n\nBinding will end in %d seconds...
+\n\nバインドは約 %d 秒で完了...
+:actual value
+実績値
+:add
+足し算
+:beep
+Beep
+:cntdn-prop
+CntDN-Prop
+:countdown
+CountDown
+:delay
+遅延
+:is not supported
+非サポート
+:is turned off
+電源OFF
+:max
+最大
+:min
+最小
+:mult
+掛け算
+:permanent
+Permanent
+:regular
+通常
+:replace
+置換
+:resulting value
+リザルト値
+:rx Quality
+RX 品質
+:rx SNR
+Rx SNR
+:rxQual
+Rx品質
+:stop-prop
+Stop-Prop
+:stopwatch
+StopWatch
+:tx Quality
+TX 品質
+:tx SNR
+Tx SNR
+:txQual
+Tx品質
+:txRSSI
+TxRSSI
+:vTX MHz
+VTX MHz
+:value to add or set
+値の追加 or 設定
+:voice
+音声

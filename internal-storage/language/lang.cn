@@ -1,0 +1,793 @@
+﻿简体中文
+: is %d%%, safe value = %d%%\n
+当前值为%d%%, 安全开机设定为%d%%\n
+:# Channels
+通道数
+:%d bytes left
+%d字节剩余
+:1 sec
+1秒
+:1-to-1
+45度曲线
+:10 sec
+10秒
+:11 Point
+11点曲线
+:13 Point
+13点曲线
+:3 Point
+3点曲线
+:3 Pos
+3段
+:30 sec
+30秒
+:4Ch w/ Dual-Rates
+4通直升机
+:5 Point
+5点曲线
+:5 sec
+5秒
+:60 sec
+60秒
+:6Ch Airplane
+6通固定翼
+:6Ch Helicopter
+6通直升机
+:7 Point
+7点曲线
+:9 Point
+9点曲线
+:ABSVAL
+绝对值
+:AD2GAIN
+AD2增益
+:AIL
+副翼
+:AIL Inv
+副翼方向
+:AIL Mix
+副翼混控
+:ANT
+天线
+:AUX2
+辅助2
+:Add
+添加
+:Advanced
+高级模式
+:AirSpd
+空速
+:Airplane
+固定翼
+:Alarm
+报警
+:Alarm interval
+报警间隔
+:Alert interval
+报警间隔
+:All
+全部
+:AllCell
+总电芯
+:Alt
+高度
+:Alt.
+高度
+:Alt.max
+最高
+:Altitude
+高度
+:Amp
+电流
+:Amps
+电流
+:Antenna
+天线
+:Audio settings
+声音设定
+:Audio volume
+声音音量
+:Auto
+自动
+:Backlight
+背光
+:Bat
+电池
+:Battery
+电量
+:Battery alarm
+电量报警
+:Big-box
+大框
+:Bind
+对频
+:Binding
+对频
+:Binding is in progress...\nMake sure model is on!\n\nPressing OK will NOT cancel binding procedure\nbut will allow full control of Tx.
+对频中...\n请确保飞机通电!\n\n点击OK不会中止对频\n但是可以退出本页面
+:Button monitor
+按键监控
+:Buzz volume
+蜂鸣音量
+:COL
+螺距
+:COL Inv
+螺距方向
+:COL Limit
+螺距
+:COL Mix
+螺距混控
+:Calibrate
+校准
+:Calibration done.\n \nPress ENT.
+校准结束\n\n按ENT键
+:Cancel
+取消
+:Cap
+容量
+:Capacity
+容量
+:Celsius
+摄氏
+:Center PW
+中点脉宽
+:Center all \nsticks and knobs\nthen press ENT
+将所有\n摇杆和旋钮置中\n然后按ENT
+:Ch
+通道
+:Chan mode
+通道模式
+:Change
+改变
+:Channel
+通道
+:Channel monitor
+通道监控
+:Complex
+多段式
+:Control
+控制
+:Copy To
+复制到
+:Copy To...
+复制...
+:Country
+地区
+:Critical battery level detected.\nSettings have been saved.\nAny future configuration settings\nwill NOT be saved.\n\nChange batteries now!
+检测到电压过低.\n当前设置已经存盘.\n以后的设置将无法存盘.\n\n请立即更换电池!
+:Curr
+电流
+:Curve
+曲线
+:Cyclic1
+CCPM1
+:Cyclic2
+CCPM2
+:Cyclic3
+CCPM3
+:D/R & Exp
+舵量/曲线
+:D/R&Exp -AIL
+副翼舵量/曲线
+:D/R&Exp -ELE
+升降舵量/曲线
+:D/R&Exp -RUD
+方向舵量/曲线
+:DIS
+放电
+:Datalog
+数据日志
+:Deadband
+死区
+:Default
+缺省
+:Delete
+删除
+:Delta PW
+脉宽变化
+:Deviation FW version:
+Deviation固件版本:
+:Dimmer target
+背光减弱至
+:Dimmer time
+背光减弱时间
+:Disabled
+关闭
+:Do you really want\nto reset the\n permanent timer %d?
+是否确定\n重置持续\n计时器%d?
+:Down
+下
+:ELE
+升降
+:ELE Inv
+升降方向
+:ELE Mix
+升降混控
+:EXPO %d
+指数曲线%d
+:Edit
+编辑
+:Enable
+开启
+:Enabled
+开启
+:Enter
+进入
+:Exit
+退出
+:Expo&DR
+三段式
+:Extend
+扩展
+:External voice\ncurrently not\navailable
+外部语音模块\n不可用
+:F.Log filter
+F.Log过滤
+:FMode
+模式
+:Fahren
+华氏
+:Fail-safe
+失控保护
+:Failsafe
+失控保护
+:File
+模型文件
+:Fixed
+固定
+:Fixed ID
+固定ID码
+:Flight Mode
+飞行模式
+:Fly mode
+飞行模式
+:Foot
+英尺
+:Format
+格式
+:Frame Size
+总脉宽
+:Freq Tune
+频率调整
+:Freq-Coarse
+频率粗调
+:Freq-Fine
+频率微调
+:Fuel
+燃料
+:GPS Alt.
+GPS高度
+:GPS Coords
+GPS坐标
+:GPS Speed
+GPS速度
+:GPS Time
+GPS时间
+:Generic settings
+基本设置
+:Gyro sense
+锁尾感度
+:H
+高
+:H-trim
+横条
+:Heading
+航向
+:Heli
+直升机
+:Heli/Standard GUI
+标准直升机
+:Helicopter
+直升机
+:High-Rate
+普通飞行
+:HighSpeed
+高帧率
+:Hold position
+油门锁定值
+:Hour
+时
+:Icon
+图标
+:Idle Up 1
+高速模式1
+:Idle Up 2
+高速模式2
+:Input
+输入
+:Input monitor
+摇杆输入监控
+:Insert
+插入
+:Inverted
+反向
+:L
+低
+:LCD settings
+LCD设置
+:LEFT_H
+左水平
+:LEFT_V
+左垂直
+:LIN
+线性
+:LQI output
+LQI输出
+:Language
+语言
+:Latitude
+纬度
+:Left
+左
+:Length
+距离
+:Linked
+关联
+:Load
+读取
+:Load Layout
+读取布局
+:Load Model
+读取模型
+:Load Model Template
+读取模板
+:Load...
+读取...
+:Longitude
+经度
+:Loss
+丢帧
+:Low Battery
+低电量
+:Low-Rate
+低比例
+:M
+中
+:Main menu
+主菜单
+:Main page
+主页面
+:Main page config
+定制主页面
+:Manual
+说明书
+:Max Limit
+最大舵量
+:Menu
+菜单
+:Meter
+米
+:Mid-Rate
+中等比例
+:Min Limit
+最小舵量
+:Min/Max
+最低/最高
+:MinCell
+最低电芯
+:Minute
+分钟
+:Missing Modules:\n
+缺失模块:\n
+:Mixer
+混控
+:Mixer GUI
+设置界面
+:Mixers
+混控
+:Mode
+模式
+:Mode %d
+模式%d
+:Model
+模型
+:Model menu
+模型设置
+:Model name
+模型命名
+:Model needs to be reset\nin order to switch to the standard mixer
+本设置与标准模式不兼容,需要进行重置,\n是否确定?
+:Model setup
+模型设置
+:Model type
+模型类型
+:Module Error
+模块错误:
+:Move Down
+下移
+:Move Up
+上移
+:Move sticks and knobs\nto max & min positions\nthen press ENT
+拨动摇杆和旋钮,\n先至最小再至最大位置,\n然后按ENT
+:Multirotor
+多轴
+:Mux
+作用
+:Neg
+负
+:New
+新增
+:No
+否
+:No Trim
+无微调
+:No range test possible.
+不可进行距离测试
+:None
+无
+:Normal
+正常
+:Notch PW
+通道间隔
+:Num Channels
+通道数
+:Off
+关闭
+:Offset
+偏移
+:Ok
+确定
+:On
+开启
+:On/Off
+开/关
+:OrangeRx
+橙子接收机
+:Outputs
+输出
+:PIT
+螺距
+:PIT Mix
+螺距混控
+:PPM In
+PPM输入
+:PPMIn Cfg (Extend)
+PPM输入设置(扩展)
+:Page
+模式1-N
+:Page Config
+页面设置
+:Period (ms)
+周期(ms)
+:Pitch
+俯仰
+:Pitch curves
+螺距曲线
+:Point
+点
+:Polarity
+极性
+:Pos
+正
+:Pos 0
+位置0
+:Pos 1
+位置1
+:Pos 2
+位置2
+:Pos/Neg
+正/负
+:Position %d
+档位%1
+:Power
+功率
+:Power On alarm
+开机告警
+:Power reduced to
+功率降低到
+:Power-down alert
+关机报警
+:Prealert interval
+预警间隔
+:Prealert time
+预警时间
+:Press 'Ent' to turn USB Filesystem
+按ENT改变USB盘状态
+:Protocol
+通信协议
+:RF Mode
+RF模式
+:RFMode
+RF模式
+:RIGHT_H
+右水平
+:RIGHT_V
+右垂直
+:RPM
+转数
+:RSSIChan
+RSSI通道
+:RUD
+方向
+:Range Test
+距离测试
+:Re-Init
+初始化
+:Remove
+删除
+:Reset
+重置
+:Reset Permanent Timer?
+是否确定重置\n持续计时器?
+:Reset sw
+重置开关
+:Reverse
+反向
+:Reversed
+反向
+:Revert
+回滚
+:Right
+右
+:Roll
+横滚
+:RxV
+电压
+:S.PORT Out
+S.PORT输出
+:Safe Val
+熄火值
+:Safety
+熄火开关
+:Sample Rate
+采样率
+:SatCount
+星数
+:Save
+保存
+:Save Model as...
+保存模型到...
+:Scale%s
+比例%s
+:Scanner
+信号扫描器
+:Second
+秒
+:Select
+选择
+:Select Icon
+选择图标
+:Select Language
+选择语言
+:Servo
+舵机
+:Servo Hz
+舵机频率
+:Set
+设置
+:Set permanent timer
+设置持续计时器
+:Set to
+设为
+:Simple
+一段式
+:Simple 4 Channel
+4通道
+:Small-box
+小框
+:Speed
+速度
+:Src
+输入
+:Standard
+标准模式
+:Standard Mixer
+标准模式
+:Start
+开始时间
+:Start test
+开始测试
+:Stick
+摇杆
+:Stick mode
+摇杆模式
+:Sticks
+摇杆
+:Stop test
+停止测试
+:Subtrim
+微调
+:Swash
+斜盘设置
+:SwashType
+斜盘模式
+:Switch
+开关
+:Switch assignment
+开关分配
+:Switch1
+开关1
+:Switch2
+开关2
+:Symmetric
+对称
+:THR
+油门
+:TRIMLH+
+左水平+
+:TRIMLH-
+左水平-
+:TRIMLV+
+左垂直+
+:TRIMLV-
+左垂直-
+:TRIMRH+
+右水平+
+:TRIMRH-
+右水平-
+:TRIMRV+
+右垂直+
+:TRIMRV-
+右垂直-
+:TRIM_L+
+左上+
+:TRIM_L-
+左上-
+:TRIM_R+
+右上+
+:TRIM_R-
+右上-
+:Telem %d
+回传%d
+:TelemRPM
+转数
+:TelemRSSI
+回传RSSI
+:TelemT
+温度
+:TelemV
+电压
+:Telemetry
+双向回传
+:Telemetry config
+双向回传设置
+:Telemetry monitor
+双向回传监控
+:Telemetry settings
+双向回传设置
+:Temp
+温度
+:Temperature
+温度
+:Template
+模板
+:Template..
+模板..
+:Thr hold
+油门锁定
+:Throttle curves
+油门曲线
+:Throttle hold
+油门锁定
+:Time
+时间
+:Timer
+定时器
+:Timer %d
+定时器%d
+:Timer settings
+定时器设置
+:Timer%d
+定时器%d
+:Timers
+定时器
+:Timeup interval
+超时报警间隔
+:Touch Calibrate
+触摸屏校准
+:Touch Test
+触摸屏测试
+:Touch screen
+触摸屏
+:Touch target %d
+触摸目标%d
+:Touch to Lock
+触碰上锁
+:Touch to Unlock
+触碰解锁
+:Trainer Cfg (Channel)
+教练设置(通道)
+:Trainer Cfg (Stick)
+教练设置(摇杆)
+:Trainer Sw
+教练开关
+:Transmitter config
+遥控设置
+:Transmitter menu
+遥控设置
+:Travel adjust
+舵机行程
+:Trim
+微调
+:Trim +
+微调+
+:Trim -
+微调-
+:Trim Step
+微调幅度
+:Trims
+微调数
+:Turn Off
+关闭
+:Turn On
+开启
+:Tx power
+发射功率
+:TxPower
+发射功率
+:Type
+类型
+:USB Filesystem is currently 
+USB文件模式
+:Up
+上
+:V-trim
+竖条
+:Value
+值
+:Vibration settings
+振动设置
+:Vibration:
+振动:
+:Virt
+虚拟
+:Voice config
+语音设置
+:Volt
+电压
+:Welcome
+欢迎
+:Yaw
+偏航
+:Yes
+是
+:Zero/Max
+零/最大
+:\n\nBinding will end in %d seconds...
+\n\n对频在%d秒后结束
+:actual value
+当前数值
+:add
+附加
+:beep
+蜂鸣器
+:cntdn-prop
+比例倒计时
+:countdown
+倒计时
+:delay
+延迟
+:from
+从
+:is not supported
+不支持
+:is turned off
+未开启
+:max
+最大
+:min
+最小
+:mult
+相乘
+:permanent
+持续计时
+:replace
+替换
+:resulting value
+结果数值
+:rx Quality
+RX质量
+:rxQual
+RX质量
+:stop-prop
+比例秒表
+:stopwatch
+秒表
+:tx Quality
+TX质量
+:txQual
+TX质量
+:value to add or set
+要增加或设置的数值
+:voice
+语音
