@@ -4,7 +4,7 @@ local watch
 local M={}
 local convert=loadScript("/SCRIPTS/DEVO/convert.lua")()
 local ui,files,ini,map,plan,notice
-local stage,sel,page="files",1,1
+local stage,sel,page,editing,confirmSel="files",1,1,false,1
 local folder="/DEVO_IMPORT/"
 local function scan()
   files={}
@@ -16,7 +16,7 @@ local function scan()
   sel=1
 end
 function M.init(shared)
-  ui=shared
+  ui,stage,sel,page,editing,watch,confirmSel=shared,"files",1,1,false,nil,1
   scan()
 end
 local function readFile()
@@ -33,8 +33,7 @@ local function readFile()
   io.close(f)
   local ok,result=pcall(convert.parse,table.concat(blocks))
   if not ok then notice="Invalid INI / check file" return end
-  ini,map,stage,sel,notice=result,convert.mapping(),"mapping",1,nil
-  watch=capture.watch(capture.positions(18))
+  ini,map,stage,sel,editing,watch,notice=result,convert.mapping(),"mapping",1,false,nil,nil
 end
 
 local function pick(act,t)
@@ -47,7 +46,7 @@ local function pick(act,t)
   end
   if act=="UP" or act=="L" then sel=(sel-2)%n+1
   elseif act=="DN" or act=="R" then sel=sel%n+1
-  elseif act=="ENT" then return readFile()
+  elseif act=="ENT" then readFile() return
   elseif act=="TAP" then sel=ui.pagerTouch(t,sel,n,6) or sel end
   local first=math.floor((sel-1)/6)*6+1
   for i=first,math.min(n,first+5) do
@@ -60,44 +59,58 @@ local function pick(act,t)
 end
 
 local function mapping(act,t)
-  if act=="EXT" then stage,sel="files",1 return end
+  local arrow=false
   if act=="TAP" then
     local row,a=ui.rowTap(t,44,34,31,6)
     if row then
-      sel=row
-      if a=="L" or a=="R" then act=a end
+      if row~=sel then editing,watch=false,nil end
+      sel,act=row,a
+      arrow=act=="L" or act=="R"
+    elseif ui.hitTest(t,260,257,210,35) then
+      editing,watch=false,nil
+      sel,act=7,"ENT"
     end
-    if ui.hitTest(t,260,257,210,35) then act="ENT" end
   end
-  if act=="UP" then sel=(sel-2)%6+1
-  elseif act=="DN" then sel=sel%6+1
-  elseif act=="L" or act=="R" then
-    local name=convert.names[sel]
-    map.choice[name]=(map.choice[name]-1+(act=="L" and -1 or 1))%6+1
+  if act=="EXT" then
+    if editing then editing,watch=false,nil
+    else stage,sel,editing,watch="files",1,false,nil return end
   elseif act=="ENT" then
-    local ok,value=pcall(convert.plan,ini,map)
-    if not ok then notice="Cannot convert file" stage,sel="files",1 return end
-    stage,plan,page="review",value,1
-    return
-  end
-  if act or not watch then watch=capture.watch(capture.positions(18)) end
-  if watch then
+    if sel==7 then
+      editing,watch=false,nil
+      local ok,value=pcall(convert.plan,ini,map)
+      if not ok then notice="Cannot convert file" stage,sel="files",1 return end
+      stage,plan,page="review",value,1
+      return
+    else
+      editing=not editing
+      watch=editing and capture.watch(capture.positions(18)) or nil
+    end
+  elseif (act=="L" or act=="R") and (editing or arrow) then
+    if sel<=6 then
+      local name=convert.names[sel]
+      map.choice[name]=(map.choice[name]-1+(act=="L" and -1 or 1))%6+1
+      if editing then watch=capture.watch(capture.positions(18)) end
+    end
+  elseif act=="UP" or act=="DN" or act=="L" or act=="R" then
+    editing,watch=false,nil
+    sel=(sel-1+((act=="UP" or act=="L") and -1 or 1))%7+1
+  elseif watch then
     local id=watch()
     if id then map.choice[convert.names[sel]]=math.floor((id-1)/3)+1 end
   end
   for i,name in ipairs(convert.names) do
     local g=map.groups[map.choice[name]]
     local label=g and (g[1].label.." / "..g[#g].label) or "Unavailable"
-    ui.drawRow(44+34*(i-1),31,name,label,i==sel,false,true)
+    ui.drawRow(44+34*(i-1),31,name,label,i==sel,i==sel and editing,true)
   end
   lcd.drawText(12,266,string.sub(ini.name or "Model",1,20),WHITE)
-  ui.drawButton(260,257,210,35,"Review")
-  ui.drawFooter("FMODE / MIX use 3 positions. Others use the ends.")
+  ui.drawButton(260,257,210,35,"Review",sel==7)
+  ui.drawFooter(editing and "Move switch or turn wheel    ENT: Done" or "Wheel: Move    ENT: Edit / Review    PAGE: Back")
 end
 
 local function review(act,t)
   local pages=math.max(1,math.ceil(#plan.notes/4))
-  if act=="EXT" then stage,watch="mapping",nil return end
+  if act=="EXT" then stage,editing,watch="mapping",false,nil return end
   if act=="TAP" then
     if ui.hitTest(t,10,256,100,36) then act="L"
     elseif ui.hitTest(t,115,256,100,36) then act="R"
@@ -107,7 +120,7 @@ local function review(act,t)
   elseif act=="R" or act=="DN" then page=math.min(pages,page+1)
   elseif act=="ENT" then
     if page<pages then page=page+1
-    elseif #plan.channels+#plan.timers>0 then stage="confirm" end
+    elseif #plan.channels+#plan.timers>0 then stage,confirmSel="confirm",1 end
   end
   lcd.drawText(12,46,"To "..(model.getInfo().name or "").." / "..plan.identity,BOLD+WHITE)
   lcd.drawText(12,76,string.format("%d channels   %d mixes   %d curves   %d timers",
@@ -124,30 +137,35 @@ local function review(act,t)
 end
 
 function M.run(act,t)
+  local prev=stage
   ui.clear()
   ui.drawHeader("Import INI",stage=="mapping" and "Switches" or "")
-  if stage=="files" then return pick(act,t)
+  if stage=="files" then
+    local res=pick(act,t)
+    if res then return res end
   elseif stage=="mapping" then mapping(act,t)
   elseif stage=="review" then review(act,t)
   elseif stage=="confirm" then
+    if act=="L" or act=="R" or act=="UP" or act=="DN" then confirmSel=3-confirmSel end
     lcd.drawText(240,74,"Replace settings in "..(model.getInfo().name or "").."?",CENTER+BOLD+WHITE)
     lcd.drawText(240,116,"Use a backup model with drive power disconnected.",CENTER+SMLSIZE+ui.C_YELLOW)
     lcd.drawText(240,150,"RF, binding and failsafe are not imported.",CENTER+SMLSIZE+WHITE)
-    ui.drawButton(24,206,200,48,"Cancel")
-    ui.drawButton(256,206,200,48,"Save to model")
-    if act=="EXT" or (act=="TAP" and ui.hitTest(t,24,206,200,48)) then stage="review"
-    elseif act=="ENT_LONG" or (act=="TAP" and ui.hitTest(t,256,206,200,48)) then
+    ui.drawButton(24,206,200,48,"Cancel",confirmSel==1)
+    ui.drawButton(256,206,200,48,"Save to model",confirmSel==2)
+    if act=="EXT" or (act=="ENT" and confirmSel==1) or (act=="TAP" and ui.hitTest(t,24,206,200,48)) then stage="review"
+    elseif act=="ENT_LONG" or (act=="ENT" and confirmSel==2) or (act=="TAP" and ui.hitTest(t,256,206,200,48)) then
       local ok
       ok,notice=convert.apply(plan)
       stage=ok and "done" or "failed"
       ini,plan,map=nil,nil,nil
     end
-    ui.drawFooter("Hold Confirm to save")
+    ui.drawFooter("Wheel: Select    ENT: Confirm    PAGE: Back")
   else
     lcd.drawText(240,112,notice,CENTER+BOLD+(stage=="done" and ui.C_GREEN or ui.C_RED))
     lcd.drawText(240,155,"Check all channels and switches before use.",CENTER+WHITE)
     ui.drawButton(140,216,200,40,"Back")
     if act=="EXT" or act=="TAP" or act=="ENT" then return "home" end
   end
+  if stage~=prev then return M.run(nil,nil) end
 end
 return M

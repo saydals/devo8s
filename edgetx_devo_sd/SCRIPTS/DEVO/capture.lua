@@ -22,15 +22,7 @@ function M.step(list,id,d)
   for i,v in ipairs(list) do
     if v.id==id then return list[(i-1+d)%#list+1].id end
   end
-  return 0
-end
-
--- The mixer wheel traverses each pair in order: AIL, !AIL, ELE, !ELE.
--- The physical capture list itself contains only positive IDs.
-function M.signedStep(list,id,d)
-  if id~=0 and ((d>0 and id>0) or (d<0 and id<0)) then return -id end
-  local nextId=M.step(list,math.abs(id),d)
-  return d<0 and -nextId or nextId
+  return list[1] and list[1].id or 0
 end
 
 function M.switchName(id)
@@ -100,7 +92,7 @@ local function active(id)
   return v==true or v==1
 end
 
-function M.watch(list,analog,selected)
+function M.watch(list,analog)
   if analog then return watchSources(list) end
   local initial={}
   for _,v in ipairs(list) do
@@ -121,14 +113,6 @@ function M.watch(list,analog,selected)
     if middle then
       if best or not initial[middle] then middle=nil
       elseif getTime()-since>=12 then best,middle=middle,nil end
-    end
-    if best and selected then
-      -- Returning to the assigned position toggles its condition. Moving
-      -- another switch starts a fresh assignment for that switch.
-      if math.abs(selected)==best then selected=-selected return selected end
-      if selected==0 or math.floor((math.abs(selected)-1)/3)~=math.floor((best-1)/3) then
-        selected=best
-      end
     end
     return best
   end

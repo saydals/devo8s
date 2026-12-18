@@ -43,4 +43,5 @@ src/target/common/filesystems/devofs/tests/MYMETA.yml
 src/target/common/filesystems/devofs/tests/blib
 src/target/common/filesystems/devofs/tests/pm_to_blib
 src/target/common/filesystems/devofs/tests/Makefile.old
+edgetx/
 

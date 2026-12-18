@@ -50,7 +50,7 @@ local function adjustField(chIdx, f, delta, chosen)
       local max=getFieldInfo("max")
       if not max or #positions<2 then warning="No safety switch available" return end
       local current=hold and hold.switch or 0
-      local sw=chosen or capture.signedStep(positions,current,delta)
+      local sw=chosen or capture.step(positions,math.abs(current),delta)
       local line=hold and store.copy(hold) or {name="Hold",source=max.id,weight=safeValue,
         offset=0,curveType=0,curveValue=0,multiplex=2}
       line.switch=sw
@@ -106,8 +106,7 @@ end
 local function edit(on)
   editing,watch,draft=on,nil,nil
   if on and FIELDS[fieldSel].key=="safety" then
-    local hold=model.getMix(chSel-1,store.baseCount(chSel-1))
-    watch=capture.watch(positions,false,hold and hold.switch or 0)
+    watch=capture.watch(positions,false)
   end
 end
 

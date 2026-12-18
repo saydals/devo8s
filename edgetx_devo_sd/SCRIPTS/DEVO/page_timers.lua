@@ -11,7 +11,7 @@ local function selectTimer(i)
   resetId,slot,resetError=reset.find(index)
 end
 function M.init(shared)
-  ui,positions,row=shared,capture.positions(),1
+  ui,positions,row,editing,watch,draft,notice=shared,capture.positions(),1,false,nil,nil,nil
   selectTimer(0)
 end
 local function clock(sec)
@@ -23,11 +23,12 @@ local function name(id)
   return getSwitchName(id) or tostring(id)
 end
 local function switchRow() return row==4 or row==5 end
-local function focus(i)
-  row,watch,draft,notice,editing=i,nil,nil,nil,false
+local function edit(on)
+  editing,watch,draft,notice=on,nil,nil,nil
+  if not on then return end
   if switchRow() then
-    if row==5 and resetError then notice=resetError
-    elseif row==4 and model.getTimer(index).switch==nil then notice="Timer switch unavailable"
+    if row==5 and resetError then notice,editing=resetError,false
+    elseif row==4 and model.getTimer(index).switch==nil then notice,editing="Timer switch unavailable",false
     else watch=capture.watch(positions) end
   end
 end
@@ -51,7 +52,7 @@ local function save(sw)
       notice="Run switch unavailable"
     else notice=nil end
   end
-  if not notice then draft,editing=nil,false end
+  if not notice then draft,editing,watch=nil,false,nil end
 end
 
 local function adjust(d)
@@ -61,7 +62,9 @@ local function adjust(d)
   elseif row==3 then
     local start=ui.clamp(t.start+15*d,0,35999)
     model.setTimer(index,{start=start,value=start})
-  elseif switchRow() and (watch or draft or editing) then
+  elseif switchRow() then
+    if row==5 and resetError then notice=resetError return end
+    if row==4 and t.switch==nil then notice="Timer switch unavailable" return end
     draft=capture.step(positions,draft or (row==4 and t.switch or resetId),d)
     editing,watch,notice=true,capture.watch(positions),nil
   end
@@ -76,34 +79,36 @@ local function draw()
   for i,label in ipairs(labels) do
     ui.drawRow(46+(i-1)*40,36,label,vals[i],row==i,row==i and editing,i~=6)
   end
-  ui.drawFooter(notice or (draft and "Confirm: Save     PAGE: Cancel" or
-    watch and "Move switch or use wheel, then confirm" or "MDL/RTN: Move    Wheel: Change    PAGE: Back"))
+  local hint=editing and "Wheel: Change    ENT: Done" or "Wheel: Move    ENT: Edit    PAGE: Back"
+  if watch then hint="Move switch or turn wheel    ENT: Done" end
+  if draft then hint="ENT: Save    PAGE: Cancel" end
+  ui.drawFooter(notice or hint)
 end
 function M.run(act,t)
+  local arrow=false
   if act=="TAP" then
     local i,a=ui.rowTap(t,46,40,36,6)
-    if i then
-      if i~=row or (switchRow() and not draft and not watch) then focus(i) end
-      act=a
-    end
+    if not i then return draw() end
+    if i~=row then edit(false) end
+    row,act=i,a
+    arrow=act=="L" or act=="R"
   end
-  if act=="UP" or act=="DN" then focus((row-1+(act=="UP" and -1 or 1))%6+1)
-  elseif act=="EXT" then
-    if editing then focus(row) else return "home" end
-  elseif act=="L" or act=="R" then
-    if switchRow() and not draft and not watch then focus(row) end
-    adjust(act=="L" and -1 or 1)
+  if act=="EXT" then
+    if editing then edit(false) else return "home" end
   elseif act=="ENT" then
-    if row==1 then selectTimer(index+1)
-    elseif row==6 then
+    if row==6 then
       if model.resetTimer then model.resetTimer(index)
       else model.setTimer(index,{value=model.getTimer(index).start}) end
     elseif draft then save(draft)
-    elseif switchRow() then focus(row)
-    else editing=not editing end
+    else edit(not editing) end
+  elseif (act=="L" or act=="R") and (editing or arrow) then
+    adjust(act=="L" and -1 or 1)
+  elseif act=="UP" or act=="DN" or act=="L" or act=="R" then
+    edit(false)
+    row=(row-1+((act=="UP" or act=="L") and -1 or 1))%6+1
   elseif watch then
     local id=watch()
-    if id then draft,editing,notice=id,true,nil end
+    if id then draft,notice=id,nil end
   end
   draw()
 end

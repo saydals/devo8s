@@ -9,11 +9,11 @@ local modes={"None","Simple","Expo&DR","Complex"}
 local mux={[0]="add","multiply","replace"}
 local mode,lines,dr,complex,first,focus,page,fields,warning
 local dirty,confirm=false,false
-local curvePage,curveIndex
+local curvePage,curveIndex,curveLine,curveKind
 local pending={}
 -- A point count belongs to a shared slot. Browsing slots must not queue
 -- writes to the slots we pass through. Keep graph edits separate from previews.
-local previews,lastSlot,lastExpo={},{},{}
+local previews,lastSlot,lastExpo,lastSource={},{},{},{}
 local function baseCurve(index)
   return pending[index] or model.getCurve(index)
 end
@@ -47,17 +47,44 @@ local function selectPoints(m,id,n)
   m.curveType,m.curveValue=3,id
   previews[idx]=n~=#c.y and {owner=m,curve=curveMath.resize(c,n)} or nil
 end
+local function maxSource()
+  local info=getFieldInfo("max")
+  return info and info.id or nil
+end
+local function isFixed(m)
+  local maxId=maxSource()
+  return maxId and math.abs(m.source or 0)==maxId and (m.curveType or 0)==0 and (m.curveValue or 0)==0
+end
+local function isLinear(m)
+  return (m.curveType or 0)==0 and (m.curveValue or 0)==0 and not isFixed(m)
+end
+local function defaultSource()
+  local def=(ch<=3 and sources[ch+1]) or sources[1]
+  return def and def.id or nil
+end
 local function changeCurve(m,d)
   local id=slot(m)
   local current=id and getCurve(id-1)
-  local choice=current and #current.y or (m.curveType==1 and 1 or 0)
-  -- 0 = linear, 1 = expo, 2..17 = the actual number of points.
-  choice=(choice+d)%(curveMath.maxPoints+1)
-  if choice<curveMath.minPoints then
+  local choice=current and (#current.y+1) or (m.curveType==1 and 2 or (isFixed(m) and 1 or 0))
+  -- 0 = 1-to-1, 1 = Fixed, 2 = Expo, 3..18 = 2PT..17PT.
+  choice=(choice+d)%(curveMath.maxPoints+2)
+  if choice==1 then
+    local maxId=maxSource()
+    if not maxId then warning="MAX source unavailable" return end
     release(m)
-    m.curveType,m.curveValue=choice,choice==1 and (lastExpo[m] or 0) or 0
+    if m.source and m.source~=maxId then lastSource[m]=m.source end
+    m.source,m.offset,m.curveType,m.curveValue=maxId,0,0,0
   else
-    selectPoints(m,id and m.curveValue or lastSlot[m] or 1,choice)
+    if isFixed(m) then m.source=lastSource[m] or defaultSource() end
+    if choice==0 then
+      release(m)
+      m.curveType,m.curveValue=0,0
+    elseif choice==2 then
+      release(m)
+      m.curveType,m.curveValue=1,lastExpo[m] or 0
+    else
+      selectPoints(m,id and m.curveValue or lastSlot[m] or 1,choice-1)
+    end
   end
 end
 local function changeSlot(m,d)
@@ -69,13 +96,30 @@ local function changeSlot(m,d)
   selectPoints(m,m.curveValue<0 and -target or target,n)
 end
 local function editCurve(m)
-  curveIndex=math.abs(m.curveValue)-1
-  local c=getCurve(curveIndex)
-  if not c then return end
-  local draft=store.copy(c)
-  draft.y=store.copy(c.y)
+  if slot(m) then
+    curveIndex,curveLine,curveKind=math.abs(m.curveValue)-1,nil,nil
+    local c=getCurve(curveIndex)
+    if not c then return end
+    local draft=store.copy(c)
+    draft.y=store.copy(c.y)
+    curvePage=loadScript("/SCRIPTS/DEVO/page_curves.lua")()
+    curvePage.init(ui,curveIndex,draft,curveMath)
+    curvePage.run()
+    return
+  end
+  local p
+  if isFixed(m) then
+    p={kind="fixed",title="Fixed",label="Fixed",value=m.weight or 0,min=-125,max=125,default=0,offset=0}
+  elseif isLinear(m) then
+    p={kind="linear",title="1-to-1",label="Scale",value=m.weight or 100,min=-125,max=125,default=100,offset=m.offset or 0}
+  elseif m.curveType==1 then
+    p={kind="expo",title="Expo",label="Expo",value=m.curveValue or 0,min=-100,max=100,default=0,weight=m.weight or 100,offset=m.offset or 0}
+  else
+    return
+  end
+  curveIndex,curveLine,curveKind=nil,m,p.kind
   curvePage=loadScript("/SCRIPTS/DEVO/page_curves.lua")()
-  curvePage.init(ui,curveIndex,draft,curveMath)
+  curvePage.init(ui,p,nil,curveMath)
   curvePage.run()
 end
 
@@ -89,6 +133,7 @@ end
 
 function M.init(shared,backend,index,n,kind,src,sw,label)
   ui,store,ch,count,original,sources,positions,sourceLabel=shared,backend,index,n,kind,src,sw,label
+  previews,lastSlot,lastExpo,lastSource={},{},{},{}
   complex={}
   for i=1,n do complex[i]=store.copy(model.getMix(ch,i-1)) end
   local default=sources[ch+1] or sources[1]
@@ -114,6 +159,7 @@ local function curveName(m)
     return c and ui.pointCount(c) or "Curve"
   end
   if m.curveType==1 then return "Expo" end
+  if isFixed(m) then return "Fixed" end
   if v==0 then return "1-to-1" end
   return m.curveType==0 and "Diff" or "Function"
 end
@@ -123,7 +169,7 @@ local function adjust(field,d,id)
   warning,confirm=nil,false
   if k=="mode" then
     for i,v in ipairs(modes) do
-      if v==mode then changeMode(modes[(i-1+d)%4+1]) return end
+      if v==mode then changeMode(modes[(i-1+d)%#modes+1]) return end
     end
   elseif k=="page" then page=(page-1+d)%#lines+1 return
   elseif k=="count" then
@@ -138,14 +184,16 @@ local function adjust(field,d,id)
     end
   elseif k=="source" then
     if id then
-      m.source=math.abs(m.source or 0)==id and -m.source or id
+      m.source=id
     else
-      m.source=capture.signedStep(sources,m.source or 0,d)
+      m.source=capture.step(sources,math.abs(m.source or 0),d)
     end
-    if mode=="Expo&DR" then for i=2,3 do dr[i].source=m.source end end
+    if mode=="Expo&DR" then
+      for i=2,3 do if not isFixed(dr[i]) then dr[i].source=m.source end end
+    end
   elseif k=="switch" then
     if #positions<2 then warning="No switch available" return end
-    m.switch=id or capture.signedStep(positions,m.switch or 0,d)
+    m.switch=id or capture.step(positions,math.abs(m.switch or 0),d)
   elseif k=="multiplex" then m.multiplex=((m.multiplex or 0)+d)%3
   elseif k=="curve" then changeCurve(m,d)
   elseif k=="slot" then changeSlot(m,d)
@@ -233,8 +281,10 @@ local function graph(x,y,w,h,m)
   local function scaled(v)
     return ui.clamp((v*m.weight+(m.offset or 0))/100,-1,1)
   end
-  local reverse=m.source<0
+  local fixedCurve=isFixed(m)
+  local reverse=(m.source or 0)<0
   local function value(u)
+    if fixedCurve then return scaled(1) end
     if reverse then u=-u end
     local v=u
     if prepared then
@@ -275,10 +325,10 @@ local function graph(x,y,w,h,m)
       plot(u,value(u))
     end
   end
-  local raw=getValue(math.abs(m.source))
+  local raw=fixedCurve and 0 or getValue(math.abs(m.source))
   local input=ui.clamp((type(raw)=="number" and raw or 0)/1024,-1,1)
   lcd.drawFilledCircle(x+math.floor((input+1)*w/2),py(value(input)),3,ui.C_ACCENT)
-  if c then
+  if c or isFixed(m) or isLinear(m) or m.curveType==1 then
     fields[#fields+1]={x=x,y=y,w=w+1,h=h+1,key="graph",line=m}
     if focus==#fields then lcd.drawRectangle(x,y,w+1,h+1,ui.C_RED,2) end
   end
@@ -299,7 +349,9 @@ end
 
 local function curve(y,m)
   row(y,"Curve","curve",curveName(m),m)
-  if m.curveType==1 then row(y+36,"Expo","curveValue",m.curveValue.."%",m)
+  if isFixed(m) then row(y+36,"Fixed","weight",(m.weight or 0).."%",m)
+  elseif isLinear(m) then row(y+36,"1-to-1","weight",(m.weight or 0).."%",m)
+  elseif m.curveType==1 then row(y+36,"Expo","curveValue",m.curveValue.."%",m)
   elseif slot(m) then row(y+36,"Slot","slot",slot(m),m) end
 end
 
@@ -313,8 +365,10 @@ local function draw()
   if mode=="Simple" then
     row(64,"Src","source",sourceLabel(m.source),m)
     curve(112,m)
-    row(193,"Scale","weight",m.weight,m)
-    row(241,"Offset","offset",m.offset or 0,m)
+    if not isFixed(m) then
+      if not isLinear(m) then row(193,"Scale","weight",m.weight,m) end
+      row(241,"Offset","offset",m.offset or 0,m)
+    end
     if m.source then graph(268,70,192,200,m) end
   elseif mode=="Complex" then
     row(48,"Mixers","count",#lines)
@@ -325,8 +379,10 @@ local function draw()
     spin(315,84,158,"multiplex",mux[m.multiplex or 0],m)
     row(120,"Src","source",sourceLabel(m.source),m)
     curve(156,m)
-    row(228,"Scale","weight",m.weight,m)
-    row(264,"Offset","offset",m.offset or 0,m)
+    if not isFixed(m) then
+      if not isLinear(m) then row(228,"Scale","weight",m.weight,m) end
+      row(264,"Offset","offset",m.offset or 0,m)
+    end
     if m.source then graph(278,123,182,166,m) end
   elseif mode=="Expo&DR" then
     for i,line in ipairs(dr) do
@@ -337,7 +393,8 @@ local function draw()
       if i==1 or (line.switch or 0)~=0 then
         spin(x,87,152,"weight","Scale "..line.weight,line)
         spin(x,114,152,"curve",curveName(line),line)
-        if line.curveType==1 then spin(x,141,152,"curveValue",line.curveValue.."%",line)
+        if isFixed(line) or isLinear(line) then spin(x,141,152,"weight",(line.weight or 0).."%",line)
+        elseif line.curveType==1 then spin(x,141,152,"curveValue",line.curveValue.."%",line)
         elseif slot(line) then spin(x,141,152,"slot","Slot "..slot(line),line) end
         if line.source then graph(x,167,151,151,line) end
       end
@@ -355,7 +412,7 @@ local function edit(on)
   if not on then return end
   local f=fields[focus]
   if f.key=="source" then watch=capture.watch(sources,true)
-  elseif f.key=="switch" then watch=capture.watch(positions,false,f.line.switch or 0) end
+  elseif f.key=="switch" then watch=capture.watch(positions,false) end
 end
 
 function M.run(act,t,event)
@@ -363,10 +420,15 @@ function M.run(act,t,event)
     local result,c=curvePage.run(act,t,event)
     if result then
       if result=="save" then
-        pending[curveIndex],previews[curveIndex],dirty=c,nil,true
+        if curveLine then
+          if curveKind=="expo" then curveLine.curveValue=c else curveLine.weight=c end
+          dirty=true
+        else
+          pending[curveIndex],previews[curveIndex],dirty=c,nil,true
+        end
         warning,confirm=nil,false
       end
-      curvePage=nil
+      curvePage,curveLine,curveKind=nil,nil,nil
       draw()
     end
     return

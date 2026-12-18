@@ -5,7 +5,7 @@
 local M = {}
 local UI = nil
 
-local boxSel,bank = 1,1
+local focus,bank,editing = 4,1,false
 local statusMsg = ""
 
 local PRESETS = {
@@ -103,29 +103,33 @@ function M.init(uiRef)
   UI = uiRef
   config = loadScript("/SCRIPTS/DEVO/telem.lua")()
   cfg = M.read(config)
-  boxSel,bank,statusMsg = 1,1,""
+  focus,bank,editing,statusMsg = 4,1,false,""
 end
 
-local function adjust(delta)
+local function adjust(idx, delta)
   statusMsg = ""
-  if bank == 1 then cycleBox(boxSel,delta)
+  if bank == 1 then cycleBox(idx,delta)
   elseif bank==3 then
-    local key=quickKeys[boxSel]
+    local key=quickKeys[idx]
     for i,id in ipairs(pages) do
       if cfg.quick[key]==id then cfg.quick[key]=pages[(i-1+delta)%#pages+1] break end
     end
-  else cfg.bars[boxSel] = ((cfg.bars[boxSel] or boxSel)-1+delta)%16+1 end
+  else cfg.bars[idx] = ((cfg.bars[idx] or idx)-1+delta)%16+1 end
 end
 
 local function drawPage()
+  local n = bank == 1 and 6 or 4
   UI.clear()
   UI.drawHeader("Main Page Config")
   for i,name in ipairs({"Boxes","Bargraphs","Quick Page"}) do
-    UI.drawButton(10+(i-1)*154,46,152,32,name,i==bank)
+    local x = 10+(i-1)*154
+    UI.drawButton(x,46,152,32,name,focus==i,false)
+    if i==bank then lcd.drawFilledRectangle(x+4,73,144,3,UI.C_ACCENT) end
   end
   local linked = config.getLinkStatus()
-  for i=1,(bank == 1 and 6 or 4) do
+  for i=1,n do
     local y = 83+(i-1)*29
+    local sel = (focus == i + 3)
     local label,value,alert
     if bank == 1 then label,value,alert = config.readBox(cfg.boxes[i],linked)
     elseif bank==3 then
@@ -137,36 +141,58 @@ local function drawPage()
     end
     lcd.drawFilledRectangle(10,y,126,26,alert and UI.C_RED or UI.C_EDIT)
     lcd.drawText(73,y+13,value,CENTER+VCENTER+BOLD+(alert and WHITE or BLACK))
-    if i == boxSel then lcd.drawRectangle(9,y-1,128,28,UI.C_YELLOW,2) end
+    if sel then lcd.drawRectangle(9,y-1,128,28,UI.C_YELLOW,2) end
     lcd.drawText(160,y+13,({"Box ","Bar ","Page "})[bank]..i,VCENTER+WHITE)
     UI.drawButton(267,y,34,26,"<")
-    UI.drawButton(301,y,134,26,label,i == boxSel)
+    UI.drawButton(301,y,134,26,label,sel,sel and editing)
     UI.drawButton(435,y,34,26,">")
   end
-  UI.drawButton(267,260,202,32,"Save",boxSel == 7)
+  UI.drawButton(267,260,202,32,"Save",focus == 4 + n)
   lcd.drawText(10,276,statusMsg,VCENTER+SMLSIZE+UI.C_GREEN)
-  UI.drawFooter("MDL/RTN Select     Wheel Change     PAGE Back")
+  UI.drawFooter(editing and "Wheel: Change    ENT: Done" or "Wheel: Move    ENT: Edit / Select    PAGE: Back")
 end
 
 function M.run(act,t)
   local n = bank == 1 and 6 or 4
-  if act == "EXT" then return "home"
-  elseif act == "UP" then boxSel = boxSel == 7 and n or (boxSel == 1 and 7 or boxSel-1)
-  elseif act == "DN" then boxSel = boxSel == n and 7 or (boxSel == 7 and 1 or boxSel+1)
-  elseif act == "ENT" and boxSel == 7 then saveCurrentCfg()
-  elseif act == "ENT_LONG" then bank,boxSel = bank%3+1,1
-  elseif (act == "L" or act == "R" or act == "ENT") and boxSel ~= 7 then
-    adjust(act == "L" and -1 or 1)
-  elseif act == "TAP" and t then
-    if UI.hitTest(t,10,46,460,32) then bank,boxSel = math.floor((t.x-10)/154)+1,1
-    elseif UI.hitTest(t,267,260,202,32) then boxSel = 7 saveCurrentCfg()
+  local total = 4 + n
+  local arrow = false
+  if act == "TAP" and t then
+    if UI.hitTest(t,10,46,460,32) then
+      bank = math.floor((t.x-10)/154)+1
+      focus,editing = bank,false
+      return drawPage()
+    elseif UI.hitTest(t,267,260,202,32) then
+      focus,editing = total,false
+      saveCurrentCfg()
+      return drawPage()
     else
       local row,action = UI.rowTap(t,83,29,26,n)
-      if row then
-        boxSel = row
-        if action ~= "ENT" then adjust(action == "L" and -1 or 1) end
-      end
+      if not row then return drawPage() end
+      if focus ~= row + 3 then editing = false end
+      focus,act = row + 3, action
+      arrow = act == "L" or act == "R"
     end
+  end
+  if act == "EXT" then
+    if editing then editing = false else return "home" end
+  elseif act == "ENT_LONG" then
+    bank,focus,editing = bank%3+1,4,false
+  elseif act == "ENT" then
+    if focus <= 3 then
+      bank,editing = focus,false
+    elseif focus == total then
+      editing = false
+      saveCurrentCfg()
+    else
+      editing = not editing
+    end
+  elseif (act == "L" or act == "R") and (editing or arrow) then
+    if focus >= 4 and focus <= 3 + n then
+      adjust(focus - 3, act == "L" and -1 or 1)
+    end
+  elseif act == "UP" or act == "DN" or act == "L" or act == "R" then
+    editing = false
+    focus = (focus - 1 + ((act == "UP" or act == "L") and -1 or 1)) % total + 1
   end
   drawPage()
 end

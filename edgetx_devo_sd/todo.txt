@@ -1,0 +1,25 @@
+목표 및 핵심 컨셉
+
+- **배경**: EdgeTX는 기능이 강력하지만 일반적인 비행/헬기 세팅에 비해 메뉴 구조(Inputs / Mixes / Outputs / Curves / Logical Switches / Special Functions)가 지나치게 복잡함.
+- **핵심 아이디어**:
+  - **하부 엔진(OS · RF · 실시간 믹싱 · CRSF/ELRS · 4in1)**: 검증된 **EdgeTX 네이티브 C++ 엔진**을 그대로 유지.
+  - **상부 UI · 설정 계층**: 사용자가 매일 보는 메인 화면과 채널/믹서/서보 설정만 **DeviationTX(Devo 8S) 방식의 단순한 Lua 서브시스템**으로 구현.
+- **안전 원칙**: 비행 중 실시간 서보 믹싱 자체는 Lua(`SCRIPTS/MIXES`)로 돌리지 않고, **설정 시에만 Devo UI(Lua)가 입력을 받아 EdgeTX 네이티브 모델(`Outputs`, `Mixes`, `Curves`, `Timers`)에 즉시 저장**하는 래퍼(Facade) 방식을 채택.
+
+T15Pro EdgeTX 시스템에 Devo8 시스템을 Lua로 작업중.
+
+이미 상당히 구현되어 있고 버그성 코드를 수정중이다.
+
+사용자가 코드 수정 요구시 edgetx 디렉토리에서 코드와 대조해 수정한 코드가 EdgeTx로 변환되어 저장되는지 확인해야함.
+
+사용자가 Devo를 언급하면 emulator 디렉토리에서 Devo가 어떤식으로 작동하는지 조사한 후 구현한다.
+현재는 많이 수정되어 있기때문에 언급하지 않을때는 사용자 요구대로만 진행한다.
+
+사용자 요구를 확실히 이해 할 수 없으면 꼭 다시 자세히 물어서 이해한 후에 구현하라.
+
+Devo와 EdgeTX는 완벽호환되지 않아서 많은 부분은 절충안으로 구현되어 있다.
+
+에뮬레이터 위치 \\wsl.localhost\Ubuntu\home\betaflight\devo8s\emulator
+EdgeTX 위치 \\wsl.localhost\Ubuntu\home\betaflight\devo8s\edgetx
+
+작업디렉토리의 다른 파일은 거의 볼일이 없다. 이미 펌웨어 내용은 스틱과 트림을 제외하고는 에뮬레이터로 구현되어 있다.
