@@ -193,3 +193,61 @@ EdgeTX의 `Inputs` + `Mixes` 이원화 구조를 숨기고, **Devo 방식의 채
   - RF 프로토콜 선택 및 수신기 바인딩 (4in1 / ELRS)
   - 텔레메트리 센서 최초 탐색(Discover) 및 Failsafe 설정
   - 물리 `MDL` 버튼 가로채기 (순정 EdgeTX에서는 `SYS → Tools` 또는 메인 위젯 터치로 DevoSetup 진입)
+
+---
+
+## 10. 구현 시 예상 페이지 계층도 (펼침 폴더 구조)
+
+본 계획대로 구현했을 때 Jumper T15 Pro (`480 × 320`)에서 사용자가 실제로 보게 되는 전체 화면 계층도입니다.  
+(기존 Devo 8S 원본 계층도는 [devo8_page_hierarchy.md](file:///root/devo8s/devo8_page_hierarchy.md) 참고)
+
+```text
+📂 Jumper T15 Pro (EdgeTX 부팅)
+├── 📄 EdgeTX Splash                             ─ 부팅 로고 (완료 후 메인 화면으로 이동)
+│
+├── 📂 DevoMain 메인 비행 화면 (전체화면 Lua 위젯)  [WIDGETS/DevoMain/main.lua]
+│   ├── 📄 상단 헤더 (모델명 · 프로토콜 배지 · TX 배터리 전압 · 🔧 안내 아이콘)
+│   ├── 📄 좌측 박스 영역 (Ch1~Ch4 출력%, TxRSSI%/RxRSSI%, Tail RPM 등 · 링크 로스 시 빨간 경고)
+│   ├── 📄 중앙 영역 (비행모드 F0/F1/F2, 홀드/암 M0/HLD, 타이머, 수직/수평 트림 바)
+│   ├── 📄 우측 영역 (모델 아이콘 카드 + 4채널 출력 바그래프)
+│   └── ⚡ 위젯 내 빠른 동작 (터치/버튼)
+│       ├── 텔레메트리 박스 터치 ──────────────────▶ 텔레메트리 상세 뷰 / 오버레이
+│       └── SYS 버튼 → Tools → DevoSetup ─────────▶ DevoSetup 설정 툴 진입
+│
+├── 📂 DevoSetup 설정 툴 (Lua 서브시스템)          [SCRIPTS/TOOLS/DevoSetup/main.lua]
+│   │
+│   ├── 📂 1. Channel Limits (채널 출력 관리)     [page_limits.lua]
+│   │   └── 📄 Ch1 ~ Ch16 상세 (Reverse · Subtrim · Min/Max Travel · Center · 이름)
+│   │       └─ 즉시 반영: model.setOutput()
+│   │
+│   ├── 📂 2. Mixer (Devo 방식 서보 믹서)         [page_mixer.lua]
+│   │   ├── 📄 Simple 모드 (Source · Weight · Offset · Curve)
+│   │   ├── 📄 Expo & D/R 모드 (3단 스위치별 High / Mid / Low 레이트 & Expo)
+│   │   ├── 📄 Complex 모드 (다중 페이지 · Replace / Add / Multiply · 스위치 · Slow/Delay)
+│   │   ├── 📄 Throttle Hold / Safety (안전 스위치 고정 출력)
+│   │   └── 📄 Edit Curve (5~13포인트 커브 그래프 편집) [page_curves.lua]
+│   │       └─ 즉시 반영: model.insertMix() / model.setCurve()
+│   │
+│   ├── 📄 3. Timers (타이머 1 · 2 설정)          [page_timers.lua]
+│   │   └─ 즉시 반영: model.setTimer()
+│   │
+│   ├── 📂 4. Main Page Config (메인 화면 배치)   [page_layout.lua]
+│   │   ├── 💬 박스 번호 목록 다이얼로그 (번호 ↔ 뒤쪽 박스 하이라이트 실시간 연동)
+│   │   ├── 📄 박스별 표시 소스 선택 (Ch1~16, CRSF/Rotorflight 텔레메트리, Timer 등)
+│   │   └── 📄 아이콘 / 배치 저장 (/DEVO_CFG/<model>.lua)
+│   │
+│   ├── 📄 5. Channel & Telemetry Monitor         ─ 채널 바그래프 · CRSF 링크/센서 실시간 확인
+│   │
+│   └── 📄 6. Devo INI Import (Phase 4)           [import_ini.lua]
+│       └─ /DEVO_IMPORT/model*.ini 파싱 → EdgeTX Outputs / Mixes / Curves 일괄 적용
+│
+└── 📂 EdgeTX 네이티브 기본 메뉴 (최초 1회 / 시스템 전용)
+    ├── 📄 MDL → 모델 선택 / 생성 / 복사 / 삭제
+    ├── 📄 MDL → RF 프로토콜 설정 & 수신기 바인딩 (내장 ELRS / 외장 4in1) · Failsafe
+    ├── 📄 MDL → Telemetry → Discover new sensors (최초 1회 센서 탐색)
+    └── 📄 SYS → 조종기 기본 설정 (스틱 캘리브레이션, 밝기, 소리, USB 스토리지, SD카드)
+```
+
+### Devo 8S 원본 계층도와의 주요 차이점
+- **단순화**: Devo의 `Advanced` / `Standard` 이중 메뉴 분기를 없애고, `DevoSetup` 하나의 메뉴 안에 `Limits · Mixer · Curves · Timers · Layout`만 집중 배치.
+- **역할 분리**: 매일 쓰는 비행 화면·채널·믹싱·커브·타이머·레이아웃은 전부 **Devo Lua 서브시스템**에서 처리하고, 기체 최초 등록 시 1회성 작업(모델 생성, 바인딩, 센서 탐색, USB/스틱 보정)만 **EdgeTX 네이티브 메뉴**에 위임.
