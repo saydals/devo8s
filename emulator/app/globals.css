@@ -1,0 +1,230 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: #14171c;
+  color: #e8ecf1;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.emu-page {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+}
+
+.emu-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 46px;
+  padding: 0 16px;
+  background: #1c2128;
+  border-bottom: 1px solid #2d333b;
+  flex-shrink: 0;
+}
+
+.emu-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.emu-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #f0f6fc;
+}
+
+.emu-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #8b949e;
+}
+
+.emu-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6e7681;
+}
+
+.emu-dot.connected {
+  background: #3fb950;
+  box-shadow: 0 0 6px rgba(63, 185, 80, 0.7);
+}
+
+.emu-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.emu-btn {
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #21262d;
+  color: #c9d1d9;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.emu-btn:hover {
+  background: #30363d;
+  border-color: #8b949e;
+}
+
+.emu-btn.active {
+  background: #1f6feb;
+  border-color: #388bfd;
+  color: #ffffff;
+}
+
+.emu-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.tx-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  background: #ffffff;
+}
+
+.tx-viewport.mode-full {
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1728 / 2304;
+}
+
+.tx-viewport.mode-zoom {
+  width: min(960px, 96vw);
+  max-height: 100%;
+  aspect-ratio: 890 / 430;
+}
+
+.tx-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* In zoom mode, scale and pan the full 1728x2304 image so x=420..1310, y=1545..1975 fills the viewport */
+.tx-viewport.mode-zoom .tx-canvas-wrapper {
+  width: calc(1728 / 890 * 100%);
+  height: calc(2304 / 430 * 100%);
+  transform: translate(calc(-420 / 1728 * 100%), calc(-1545 / 2304 * 100%));
+}
+
+.tx-bg-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.tx-lcd-slot {
+  position: absolute;
+  left: 37.963%;
+  top: 69.271%;
+  width: 24.016%;
+  height: 13.238%;
+  background: #000000;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.85);
+}
+
+.tx-lcd-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.tx-hw-button {
+  position: absolute;
+  border: 2px solid transparent;
+  background: transparent;
+  border-radius: 9999px;
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+  touch-action: none;
+  transition: background 0.06s ease, box-shadow 0.06s ease, border-color 0.08s ease;
+}
+
+.tx-hw-button:hover {
+  border-color: rgba(88, 166, 255, 0.75);
+  background: rgba(88, 166, 255, 0.14);
+  box-shadow: 0 0 12px rgba(88, 166, 255, 0.45);
+}
+
+.tx-hw-button.pressed {
+  border-color: rgba(63, 185, 80, 0.95);
+  background: rgba(63, 185, 80, 0.28);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 14px rgba(63, 185, 80, 0.65);
+}
+
+.tx-hw-button.tilt-left {
+  transform: rotate(22deg);
+}
+
+.tx-hw-button.tilt-right {
+  transform: rotate(-22deg);
+}
+
+.emu-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  height: 28px;
+  padding: 0 16px;
+  background: #161b22;
+  border-top: 1px solid #2d333b;
+  font-size: 11px;
+  color: #8b949e;
+  flex-shrink: 0;
+}
+
+.emu-kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #21262d;
+  border: 1px solid #30363d;
+  color: #c9d1d9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+}

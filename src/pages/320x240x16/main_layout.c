@@ -278,6 +278,58 @@ static void toggle_press_cb(guiObject_t *obj, const void *data)
     TGLICO_Select(obj, data);
 }
 
+static void set_dlglbl_desc(int relrow, int is_selected)
+{
+    struct LabelDesc lbl_desc = LABEL_FONT;
+    if (is_selected) {
+        lbl_desc.font_color = 0xffff;
+        lbl_desc.fill_color = RGB888_to_RGB565(0xd0, 0x20, 0x20);
+        lbl_desc.outline_color = 0;
+        lbl_desc.style = LABEL_FILL;
+        lbl_desc.align = ALIGN_CENTER;
+    }
+    gui->dlglbl[relrow].desc = lbl_desc;
+}
+
+static void sync_dialog_selection(int idx)
+{
+    if (idx < 0 || idx == lp->selected_for_move)
+        return;
+    if (lp->selected_for_move >= 0 && OBJ_IS_USED(&gui->elem[lp->selected_for_move])) {
+        gui->elem[lp->selected_for_move].desc.font_color ^= 0xffff;
+        gui->elem[lp->selected_for_move].desc.fill_color ^= 0xffff;
+    }
+    lp->selected_for_move = idx;
+    if (OBJ_IS_USED(&gui->elem[idx])) {
+        gui->elem[idx].desc.font_color ^= 0xffff;
+        gui->elem[idx].desc.fill_color ^= 0xffff;
+        notify_cb((guiObject_t *)&gui->elem[idx]);
+    }
+    int type = ELEM_TYPE(pc->elem[idx]);
+    for (int r = 0; r < LAYDLG_NUM_ITEMS; r++) {
+        if (OBJ_IS_USED(&gui->dlglbl[r])) {
+            int absrow = (long)gui->dlglbl[r].cb_data;
+            int row_elemidx = elem_rel_to_abs(type, absrow);
+            set_dlglbl_desc(r, row_elemidx == idx);
+        }
+    }
+    FullRedraw = REDRAW_EVERYTHING;
+}
+
+static const char *layout_dlgts_cb(guiObject_t *obj, int dir, void *data)
+{
+    int idx = (long)data;
+    const char *ret = dlgts_cb(obj, dir, data);
+    if (dir != 0) {
+        if (idx != lp->selected_for_move) {
+            sync_dialog_selection(idx);
+        } else {
+            FullRedraw = REDRAW_EVERYTHING;
+        }
+    }
+    return ret;
+}
+
 static int row_cb(int absrow, int relrow, int y, void *data)
 {
     int type = (long)data;
@@ -289,8 +341,9 @@ static int row_cb(int absrow, int relrow, int y, void *data)
     if (type == ELEM_MODELICO) {
         GUI_CreateLabelBox(&gui->dlglbl[relrow], X, y, 115, LAYDLG_TEXT_HEIGHT, &LABEL_FONT, GUI_Localize, NULL, _tr_noop("Model"));
     } else {
-        GUI_CreateLabelBox(&gui->dlglbl[relrow], X, y, 10, 16, &LABEL_FONT, label_cb, NULL, (void *)(long)(absrow));
-        GUI_CreateTextSelect(&gui->dlgts[relrow], X + 15, y, TEXTSELECT_96, NULL, dlgts_cb, (void *)elemidx);
+        GUI_CreateLabelBox(&gui->dlglbl[relrow], X - 2, y, 15, 16, &LABEL_FONT, label_cb, NULL, (void *)(long)(absrow));
+        set_dlglbl_desc(relrow, elemidx == lp->selected_for_move);
+        GUI_CreateTextSelect(&gui->dlgts[relrow], X + 15, y, TEXTSELECT_96, NULL, layout_dlgts_cb, (void *)elemidx);
         if (type == ELEM_TOGGLE) {
             GUI_CreateButton(&gui->dlgbut2[relrow], del_x, y, BUTTON_64x16, dlgbut_str_cb, toggle_press_cb, (void *)elemidx);
             //del_x = X + 15 + 168;
