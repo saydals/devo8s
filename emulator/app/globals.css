@@ -123,22 +123,16 @@ body {
 }
 
 .tx-viewport.mode-zoom {
-  width: min(960px, 96vw);
+  width: min(1040px, 96vw);
   max-height: 100%;
-  aspect-ratio: 890 / 430;
+  aspect-ratio: 1344 / 673;
+  background: transparent;
 }
 
 .tx-canvas-wrapper {
   position: relative;
   width: 100%;
   height: 100%;
-}
-
-/* In zoom mode, scale and pan the full 1728x2304 image so x=420..1310, y=1545..1975 fills the viewport */
-.tx-viewport.mode-zoom .tx-canvas-wrapper {
-  width: calc(1728 / 890 * 100%);
-  height: calc(2304 / 430 * 100%);
-  transform: translate(calc(-420 / 1728 * 100%), calc(-1545 / 2304 * 100%));
 }
 
 .tx-bg-img {
@@ -152,10 +146,6 @@ body {
 
 .tx-lcd-slot {
   position: absolute;
-  left: 37.963%;
-  top: 69.271%;
-  width: 24.016%;
-  height: 13.238%;
   background: #000000;
   overflow: hidden;
   border-radius: 2px;

@@ -4,8 +4,12 @@ import path from "path";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export async function GET() {
-  const filePath = path.join(process.cwd(), "devoschematic.png");
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const view = searchParams.get("view");
+  const filename =
+    view === "zoom" ? "devoschematic_panel.png" : "devoschematic.png";
+  const filePath = path.join(process.cwd(), filename);
   const data = fs.readFileSync(filePath);
   return new Response(data, {
     headers: {
