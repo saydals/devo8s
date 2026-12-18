@@ -1,0 +1,175 @@
+-- The Devo LCD is 320x240. Map edges separately and keep bitmap aspect ratios.
+local M = {}
+local bg, header = lcd.RGB(40,80,108), lcd.RGB(112,112,112)
+local paper, ink = lcd.RGB(248,252,248), lcd.RGB(0,0,0)
+local alarm, positive = lcd.RGB(240,0,0), lcd.RGB(0,64,255)
+local floor = math.floor
+local icons = {}
+local barColors = {}
+for i=1,5 do
+  barColors[i]=lcd.RGB(255,floor((i-1)*255/4+0.5),0)
+end
+
+local function bitmap(name)
+  if icons[name] == nil then
+    icons[name] = Bitmap.open("/SCRIPTS/DEVO/icons/" .. name .. ".png")
+  end
+  return icons[name]
+end
+
+local function modelIcon(state, name)
+  if not name or name == "" then return bitmap("noicon") end
+  if state.imageName ~= name then
+    state.imageName = name
+    state.image = Bitmap.open("/IMAGES/" .. name)
+  end
+  if state.image then
+    local w,h=Bitmap.getSize(state.image)
+    if w>0 and h>0 then return state.image end
+  end
+  return bitmap("noicon")
+end
+
+local function canvas(zone)
+  local function X(x) return zone.x + floor(x * zone.w / 320 + 0.5) end
+  local function Y(y) return zone.y + floor(y * zone.h / 240 + 0.5) end
+  local function rect(x,y,w,h,color,outline)
+    local l,t = X(x),Y(y)
+    local width,height = math.max(1,X(x+w)-l),math.max(1,Y(y+h)-t)
+    if outline then lcd.drawRectangle(l,t,width,height,color,1)
+    else lcd.drawFilledRectangle(l,t,width,height,color) end
+  end
+  local function label(x,y,w,h,s,font,color)
+    local width,height = X(x+w)-X(x),Y(y+h)-Y(y)
+    local tw,th = lcd.sizeText(s,font)
+    if tw > width or th > height then
+      font = SMLSIZE
+      if y==0 then
+        tw,th = lcd.sizeText(s,BOLD)
+        if tw<=width and th<=height then font=BOLD end
+      end
+      if lcd.sizeText(s,font) > width then
+        s = "--" -- Never clip a numeric field into a different reading.
+      end
+    end
+    lcd.drawText(X(x+w/2),Y(y+h/2),s,CENTER+VCENTER+font+color)
+  end
+  local function icon(x,y,w,h,b,padding)
+    local bw,bh = Bitmap.getSize(b)
+    if bw<=0 or bh<=0 then return end
+    local pad=padding or 0
+    local left,top=X(x)+pad,Y(y)+pad
+    local width,height=X(x+w)-pad-left,Y(y+h)-pad-top
+    -- EdgeTX accepts integer percent only. Fit both dimensions, including
+    -- when the source is smaller than the available display area.
+    local scale=math.min(floor(width*100/bw),floor(height*100/bh))
+    if scale>0 then
+      local dx=floor((width-floor(bw*scale/100))/2)
+      local dy=floor((height-floor(bh*scale/100))/2)
+      lcd.drawBitmap(b,left+dx,top+dy,scale)
+    end
+  end
+  return rect,label,icon
+end
+
+local function trim(rect,x,y,length,vertical,source)
+  local function mark(pos,size,inset,color,outline)
+    if vertical then rect(x+inset,y+pos,10-2*inset,size,color,outline)
+    else rect(x+pos,y+inset,size,10-2*inset,color,outline) end
+  end
+  mark(0,length,0,WHITE,true)
+  for i=1,7 do mark(floor(i*length/8),1,3,WHITE) end
+  local value = getValue(source) or 0
+  local ratio = math.max(-1,math.min(1,value/1024))
+  local mid = (length-6)/2
+  mark(mid + (vertical and -1 or 1)*ratio*(mid-1),6,2,
+       value == 0 and ink or (value < 0 and alarm or positive))
+end
+
+-- Shared edges in the original Devo coordinate system.
+local headerBottom,modeRight,channelTop=32,200,135
+function M.tap(state,touch)
+  local x,y=touch.x*320/state.zone.w,touch.y*240/state.zone.h
+  if y<headerBottom and x<48 then return "main" end
+  if y<headerBottom and x>=95 and x<226 then return "model" end
+  if x>=modeRight and y>=headerBottom and y<channelTop then return "setup" end
+  if x>=modeRight and y>=channelTop and y<218 then return "monitor" end
+  if x>=145 and x<183 and y>=130 and y<216 then return "timers" end
+  if x>=9 and x<122 and y>=41 and y<217 then
+    local i=y>=193 and 6 or math.min(5,1+math.floor((y-41)/27))
+    local box=state.cfg.boxes[i]
+    if box.kind=="timer" then return "timers" end
+    if box.kind=="ch" then return "monitor" end
+    return "telemetry"
+  end
+end
+
+function M.draw(state,t)
+  local z,cfg = state.zone,state.cfg
+  local info = model.getInfo() or {}
+  local name = info.name ~= "" and info.name or "Model"
+  lcd.drawFilledRectangle(z.x,z.y,z.w,z.h,bg)
+  local rect,label,icon = canvas(z)
+  local linked,lq = t.getLinkStatus()
+  rect(0,0,320,headerBottom,header)
+  icon(0,0,32,31,bitmap("options"))
+  local quality=linked and math.max(0,math.min(100,lq)) or 0
+  local bars=floor(quality/20)
+  for i=1,5 do
+    local h=2+4*i
+    rect(45+(i-1)*8,27-h,6,h,i>bars and WHITE or barColors[i],i>bars)
+  end
+  label(96,0,128,32,name,MIDSIZE,WHITE)
+  local battery=t.battery
+  if battery.low then rect(240,0,80,32,alarm) end
+  label(240,0,79,32,battery.value and string.format("%.2fV",battery.value/100) or "--",MIDSIZE,WHITE)
+
+  for i=1,6 do
+    local y = i == 6 and 193 or 41+(i-1)*27
+    local h = i == 5 and 39 or 24
+    local _,value,alert = t.readBox(cfg.boxes[i],linked)
+    rect(9,y,113,h,alert and alarm or paper)
+    rect(9,y,113,h,ink,true)
+    label(10,y,111,h,value,i == 5 and DBLSIZE or MIDSIZE,alert and WHITE or ink)
+  end
+
+  icon(127,38,32,31,bitmap(t.getFlightModeLabel(cfg.fmodeSwitch)))
+  icon(modeRight-32,38,32,31,bitmap("M"..string.sub(t.getFlightModeLabel(cfg.mixSwitch or "sb"),2)))
+  local hold = t.isHoldActive()
+  local running=false
+  label(145,108,36,18,hold and "HLD" or "MIX",SMLSIZE,WHITE)
+  for i=0,2 do
+    local timer = model.getTimer(i)
+    if t.timerRunning(i,timer) then running=true end
+    if timer and i<2 then
+      local y = 132+i*40
+      local time = t.formatTimer(timer.value)
+      if lcd.sizeText(time,SMLSIZE) <= math.floor(z.w*38/320) then
+        label(144,y,38,16,"T"..(i+1),SMLSIZE,WHITE)
+        label(144,y+16,38,20,time,SMLSIZE,WHITE)
+      else
+        local minutes,seconds = string.match(time,"^(.-):(%d+)$")
+        label(144,y,38,18,minutes.."m",SMLSIZE,WHITE)
+        label(144,y+18,38,18,seconds.."s",SMLSIZE,WHITE)
+      end
+    end
+  end
+  icon(147,76,32,31,bitmap(running and "hold" or "normal"))
+  trim(rect,133,75,140,true,"trim-thr")
+  trim(rect,183,75,140,true,"trim-ele")
+  trim(rect,6,220,125,false,"trim-rud")
+  trim(rect,191,220,125,false,"trim-ail")
+  -- Right of M, below the header and above the channel labels.
+  icon(modeRight,headerBottom,320-modeRight,channelTop-headerBottom,
+       modelIcon(state,info.bitmap),6)
+  for i=1,4 do
+    local ch = cfg.bars and cfg.bars[i] or i
+    local x = 205+30*(i-1)
+    local value = math.max(-100,math.min(100,t.readChannelPct(ch)))
+    local fill = floor((value+100)*57/200+0.5)
+    rect(x,150,10,59,WHITE,true)
+    if fill > 0 then rect(x+1,208-fill,8,fill,ink) end
+    label(x-9,channelTop,28,15,tostring(ch),SMLSIZE,WHITE)
+  end
+end
+return M
