@@ -17,9 +17,26 @@
 | 항목           | Jumper T15 Pro 사양                                         | Devo 8S 대비 활용 포인트                                                      |
 |:-------------- |:----------------------------------------------------------- |:----------------------------------------------------------------------------- |
 | **디스플레이** | 3.5인치 IPS 컬러 터치스크린 (**480 × 320**)                 | Devo 8S(`320×240`) 대비 약 1.5배 해상도 — 기존 UI를 선명하게 확대·재배치 가능 |
-| **입력 장치**  | 터치스크린, 로터리 휠(Enter), Return/Page/MDL/SYS/TELE 버튼 | Devo의 터치 + 6버튼 흐름을 터치 + 휠/Return으로 자연스럽게 매핑               |
+| **입력 장치**  | 터치스크린, 로터리 휠(Confirm), `MDL`/`RTN`/`PAGE`/`SYS`/`TELE` 버튼 | Devo 8S의 터치 + 6버튼(`L/R/UP/DN/ENT/EXT`)을 T15 Pro 휠/물리 버튼에 1:1 매핑 (아래 2.1 참고) |
 | **RF / 모듈**  | 내장 ELRS(CRSF) + 외장 JR 베이(4in1 등)                     | 기존 Devo 8S에서 쓰던 CRSF(Rotorflight), DSMX, FrSky, FlySky 등 전부 호환     |
 | **스토리지**   | SD카드 / 내장 스토리지                                      | Lua 스크립트, 아이콘(BMP/PNG), Devo `model*.ini` 프리셋 자유롭게 저장         |
+
+### 2.1 버튼 할당 방법 (Devo 8S → Jumper T15 Pro)
+
+터치스크린 조작과 병행하여, 기존 Devo 8S의 6버튼 조작감을 T15 Pro 물리 입력에 아래와 같이 매핑합니다.
+
+| Devo 8S 버튼 | Jumper T15 Pro 입력 | 주요 동작 (`DevoSetup` 기준) |
+|:--- |:--- |:--- |
+| **`R` / `L`** | **Scroll Wheel** (로터리 휠 회전) | 좌우 이동, 스핀박스 값 증감, 커브 포인트 이동 |
+| **`ENT` (Enter)** | **Confirm** (로터리 휠 클릭) | 항목 선택, 편집 모드 진입 및 확정 |
+| **`UP` / `DN`** | **`MDL` (UP) / `RTN` (DN)** | 메뉴·리스트 상하 이동 (`MDL`=위, `RTN`=아래) |
+| **`EXT` (Exit)** | **`PAGE`** | 상위 메뉴로 뒤로 가기, 편집 취소, 페이지 닫기 |
+| *(미할당)* | **`TELE`** *(추천 활용)* | **Channel & Telemetry Monitor 즉시 토글** — 믹서/리미트 설정 중 서보 출력 바그래프 및 CRSF 텔레메트리 빠른 확인 |
+| *(미할당)* | **`SYS`** *(추천 활용)* | **빠른 홈 / 유틸리티** — `DevoSetup` 내부에서 메인 메뉴 복귀 또는 키 매핑 도움말·빠른 저장 오버레이 표시 (메인 화면에서는 EdgeTX 기본 `SYS → Tools` 진입 유지) |
+
+> **구현 메모 (EdgeTX Lua 이벤트 처리)**:
+> - `ui.lua`에 입력 추상화 계층을 두어 T15 Pro의 물리 이벤트(`EVT_ROT_*`, `EVT_ENTER_*`, `EVT_MODEL_*`, `EVT_EXIT_*`, `EVT_PAGE_*`, `EVT_SYS_*`, `EVT_TELEM_*`)를 논리 이벤트(`L/R/UP/DN/ENT/EXT/SYS/TELE`)로 변환해 전 페이지가 공통으로 사용합니다.
+> - Lua 툴 실행 중 `RTN` 짧은 누름을 `DN`으로 소비(스크립트에서 `0` 반환)하고, `MDL`/`SYS`/`TELE`가 EdgeTX 전역 단축키로 가로채기되지 않고 Lua `run(event)`로 전달되는지 Phase 1 시뮬레이터 및 T15 Pro 실기기에서 우선 검증합니다.
 
 ---
 
@@ -97,7 +114,7 @@ EdgeTX의 `Inputs` + `Mixes` 이원화 구조를 숨기고, **Devo 방식의 채
 
 /SCRIPTS/TOOLS/DevoSetup/
 ├── main.lua              # DevoSetup 진입점 및 메뉴 라우터
-├── ui.lua                # 터치 + 휠 공용 UI 컴포넌트 (버튼, 스핀박스, 리스트, 커브뷰)
+├── ui.lua                # 터치 + T15 Pro 버튼 매핑(휠/MDL/RTN/PAGE/SYS/TELE) 공용 UI 컴포넌트
 ├── page_mixer.lua        # 채널별 Simple / Expo&DR / Complex 믹서 편집
 ├── page_limits.lua       # 채널별 Reverse / Subtrim / Travel / Safety 편집
 ├── page_curves.lua       # 5~13포인트 커브 그래프 편집
@@ -114,7 +131,7 @@ EdgeTX의 `Inputs` + `Mixes` 이원화 구조를 숨기고, **Devo 방식의 채
 
 - EdgeTX PC 시뮬레이터(`T15` / `480×320` 타겟) 개발 환경 구축.
 - `DevoMain` 전체화면 위젯 프로토타입 (상단 바 + 좌측 채널/텔레메트리 박스 6개 + 우측 바그래프 4개).
-- `DevoSetup` 공통 터치/휠 UI 프레임워크 작성.
+- `DevoSetup` 공통 터치/버튼 UI 프레임워크 작성 (Devo `R/L/ENT/UP/DN/EXT` ↔ T15 Pro `Wheel/Confirm/MDL/RTN/PAGE` 및 `SYS`/`TELE` 이벤트 매핑 검증 포함).
 - **채널 출력 설정 페이지(`page_limits.lua`)**: Ch1~Ch16 목록에서 Reverse, Subtrim, Min/Max를 Devo 스타일로 즉시 편집 및 반영 검증.
 
 ### Phase 2: Devo 방식 서보 믹서 & 커브 (2~3주)
@@ -143,6 +160,7 @@ EdgeTX의 `Inputs` + `Mixes` 이원화 구조를 숨기고, **Devo 방식의 채
 | **EdgeTX Lua 메모리 제한**        | 모든 페이지를 한 번에 로드하지 않고, 페이지 전환 시 `loadScript()`로 필요한 모듈만 동적 로드 후 `collectgarbage()` 수행                              |
 | **EdgeTX 네이티브 편집과의 충돌** | DevoSetup으로 관리하는 모델은 가급적 DevoSetup으로만 편집하도록 하고, 외부에서 수동 수정된 Mix가 있어도 읽을 때 안전하게 표시(또는 덮어쓰기 전 확인) |
 | **EdgeTX 버전별 Lua API 차이**    | T15 Pro에 설치된 EdgeTX 버전(2.10 / 2.11+) 기준으로 API 호환성 체크 (특히 컬러 터치 이벤트 `EVT_TOUCH_*` 및 `lcd.draw*` 함수)                        |
+| **물리 버튼 이벤트 가로채기**     | `RTN` 짧은 누름은 Lua에서 소비하여 `DN`으로 사용하되, `MDL`/`SYS`/`TELE`가 EdgeTX 전역 메뉴로 빠져나가는지 Phase 1에서 검증. 가로채기 발생 시 터치 보조 버튼 제공 또는 Phase 4 최소 C++ 패치로 대응 |
 | **비행 중 스크립트 중단 위험**    | 실시간 조종·믹싱은 100% EdgeTX 네이티브가 수행하므로, 최악의 경우 Lua 위젯이 꺼져도 비행 조종에는 전혀 영향이 없도록 분리                            |
 
 ---
