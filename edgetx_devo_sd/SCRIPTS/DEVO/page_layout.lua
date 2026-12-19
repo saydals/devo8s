@@ -8,26 +8,45 @@ local UI = nil
 local focus,bank,editing = 4,1,false
 local statusMsg = ""
 
--- Box sources match the Devo firmware layout picker (_main_config.c):
--- None, Timer 1-2 (Timer 3-4 are hidden there), the protocol telemetry
--- sources (Volt/Temp/RPM), then CH1-16 (virtual channels are hidden).
--- Devo8 has no RTC, so there is no time/date source. EdgeTX CRSF ids:
--- Volt1=RxBt, Temp1-4=Tmp1-4, RPM1=Hspd (Main RPM), RPM2=TSpd (Tail RPM).
+-- Box sources match the Devo emulator firmware picker for CRSF
+-- (src/pages/common/_main_config.c, src/telemetry/telem_crsf.c):
+-- None, Timer 1-2, the visible CRSF telemetry sources (hidden ones such
+-- as RSSI2, battery current/capacity and the VTX fields are skipped),
+-- then CH1-16. Labels are the emulator picker names; ids are EdgeTX ids.
 local PRESETS = {
-  { kind = "none",  id = 0,      label = "None"     },
-  { kind = "timer", id = 1,      label = "Timer 1"  },
-  { kind = "timer", id = 2,      label = "Timer 2"  },
-  { kind = "telem", id = "RxBt", label = "RxBt V"   },
-  { kind = "telem", id = "Tmp1", label = "Temp 1"   },
-  { kind = "telem", id = "Tmp2", label = "Temp 2"   },
-  { kind = "telem", id = "Tmp3", label = "Temp 3"   },
-  { kind = "telem", id = "Tmp4", label = "Temp 4"   },
-  { kind = "telem", id = "Hspd", label = "Main RPM" },
-  { kind = "telem", id = "TSpd", label = "Tail RPM" },
+  { kind = "none",  id = 0,       label = "None"        },
+  { kind = "timer", id = 1,       label = "Timer 1"     },
+  { kind = "timer", id = 2,       label = "Timer 2"     },
+  { kind = "telem", id = "1RSS",  label = "rxRSSI1"     },
+  { kind = "telem", id = "RQly",  label = "rx Quality"  },
+  { kind = "telem", id = "RSNR",  label = "rx SNR"      },
+  { kind = "telem", id = "ANT",   label = "Antenna"     },
+  { kind = "telem", id = "TPWR",  label = "Power"       },
+  { kind = "telem", id = "TRSS",  label = "txRSSI"      },
+  { kind = "telem", id = "TQly",  label = "tx Quality"  },
+  { kind = "telem", id = "TSNR",  label = "tx SNR"      },
+  { kind = "telem", id = "RxBt",  label = "Volt"        },
+  { kind = "telem", id = "FM",    label = "Flight Mode" },
+  { kind = "telem", id = "VSpd",  label = "Vario"       },
+  { kind = "telem", id = "Alt",   label = "Altitude"    },
+  { kind = "telem", id = "ASpd",  label = "Air Speed"   },
+  { kind = "telem", id = "Hspd",  label = "Main RPM"    },
+  { kind = "telem", id = "Tmp1",  label = "TEMP1"       },
+  { kind = "telem", id = "TSpd",  label = "Tail RPM"    },
 }
 for ch=1,16 do
   PRESETS[#PRESETS+1] = {kind="ch",id=ch,label="CH"..ch}
 end
+
+-- v3 saves stored indices into the previous list below. Decode by
+-- (kind,id) like the v2 list; dropped items fall back to the defaults.
+local V3_PRESETS = {
+  {kind="none",id=0},{kind="timer",id=1},{kind="timer",id=2},
+  {kind="telem",id="RxBt"},{kind="telem",id="Tmp1"},{kind="telem",id="Tmp2"},
+  {kind="telem",id="Tmp3"},{kind="telem",id="Tmp4"},
+  {kind="telem",id="Hspd"},{kind="telem",id="TSpd"},
+}
+for ch=1,16 do V3_PRESETS[#V3_PRESETS+1]={kind="ch",id=ch} end
 
 -- v2 saves stored preset indices into this older, wider list. Decode them by
 -- (kind,id) so saved boxes keep their meaning; dropped items fall back to
@@ -75,13 +94,14 @@ function M.read(telemetry)
   if not values[15] and values[7]==2 and values[8]==1 and values[9]==3 and values[10]==4 then
     values[7],values[8]=1,2
   end
-  local defaults={11,12,13,14,2,4} -- CH1, CH2, CH3, CH4, Timer 1, RxBt
+  local defaults={20,21,22,23,2,12} -- CH1, CH2, CH3, CH4, Timer 1, Volt
   for i=1,6 do
     local box
-    if values[15]==3 then
+    if values[15]==4 then
       box=PRESETS[values[i]]
     else
-      local old=values[i] and OLD_PRESETS[values[i]]
+      local oldList=values[15]==3 and V3_PRESETS or OLD_PRESETS
+      local old=values[i] and oldList[values[i]]
       if old then
         for _,p in ipairs(PRESETS) do
           if p.kind==old.kind and p.id==old.id then box=p break end
@@ -109,7 +129,7 @@ local function saveCurrentCfg()
   for i,key in ipairs(quickKeys) do
     for j,id in ipairs(pages) do if id==cfg.quick[key] then values[i+10]=j end end
   end
-  values[15]=3
+  values[15]=4
   io.write(f,table.concat(values,","))
   io.close(f)
   statusMsg="Saved"
