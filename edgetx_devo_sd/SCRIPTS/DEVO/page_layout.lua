@@ -93,8 +93,8 @@ end
 local cfg = nil
 local quickKeys={"UP","DN","L","R"}
 local quickLabels={"MDL","RTN","Wheel L","Wheel R"}
-local pages={"telemetry","main","setup","monitor","mixer","timers","inputs","trims"}
-local labels={"Telemetry","Main menu","Model","Channels","Mixer","Timers","Inputs","Trims"}
+local pages={"telemetry","main","setup","monitor","mixer","timers","inputs","trims","flight","layout","none"}
+local labels={"Telemetry","Main menu","Model","Channels","Mixer","Timers","Inputs","Trims","Main Page","Main Page config","None"}
 
 local config
 
