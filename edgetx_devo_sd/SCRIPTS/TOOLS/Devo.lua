@@ -93,7 +93,7 @@ local function menu(frame,act,t)
   end
 end
 
-local quick={ENT="main",ENT_LONG="main",SYS="main",TELE="monitor"}
+local quick={ENT="main",ENT_LONG="main",EXT="main",SYS="main",TELE="monitor"}
 local function dispatch(frame,act,t,event)
   if frame.id=="flight" then
     local target=screen.cfg.quick[act] or quick[act]
@@ -126,7 +126,9 @@ local function run(event,t)
   if identity and model.getInfo().filename~=identity then init() end
   local act=ui.mapEvent(event)
   if act=="ENT_LONG" and killEvents then killEvents(event) end
-  if #stack==1 and (act=="EXT" or act=="EXT_LONG") then return 1 end
+  -- Short PAGE on the flight screen opens the Main menu (see quick table);
+  -- only a long PAGE press exits the app.
+  if #stack==1 and act=="EXT_LONG" then return 1 end
   data.battery.update()
   local frame=stack[#stack]
   dispatch(frame,act,t,event)
