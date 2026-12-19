@@ -38,15 +38,14 @@ function M.init(shared)
 end
 
 local function sourceLabel(id,short)
-  local prefix=id<0 and "!" or ""
   id=math.abs(id)
   for _,src in ipairs(sources) do
     if src.id==id then
-      if short and src.inputName and src.inputName~="" then return prefix..src.inputName end
-      return prefix..src.name
+      if short and src.inputName and src.inputName~="" then return src.inputName end
+      return src.name
     end
   end
-  return prefix..((getSourceName and getSourceName(id)) or "Source")
+  return (getSourceName and getSourceName(id)) or "Source"
 end
 
 local function template(ch,n)

@@ -1,17 +1,8 @@
 -- SCRIPTS/DEVO/page_monitor.lua
--- Channel Output Bargraph (Ch1-16) & CRSF / Rotorflight Telemetry Monitor
--- Accessible from Home Menu or instantly toggled from any page via the TELE button
+-- Channel Output Bargraph (Ch1-16) only, 4 x 4 on one page.
 
 local M = {}
 local UI = nil
-
-local bank = 0 -- 0 = CH1..CH8, 1 = CH9..CH16
-
-local panel
-function M.init(uiRef,id,data)
-  UI,bank=uiRef,0
-  panel=loadScript("/SCRIPTS/DEVO/sensors.lua")().new(UI,data,true)
-end
 
 local function drawChannelBar(x, y, w, h, ch)
   local val = getOutputValue and getOutputValue(ch - 1) or getValue("ch" .. ch)
@@ -20,32 +11,44 @@ local function drawChannelBar(x, y, w, h, ch)
 
   local out = model.getOutput(ch - 1)
   local lbl = (out and out.name and out.name ~= "") and ("C" .. ch .. " " .. out.name) or ("CH" .. ch)
+  if out and out.revert == 1 then lbl = lbl .. " REV" end
 
-  lcd.drawText(x, y + 3, string.sub(lbl,1,8), SMLSIZE + UI.C_TEXT)
+  lcd.drawText(x + 2, y + 2, string.sub(lbl, 1, 12), SMLSIZE + UI.C_TEXT)
 
-  local bx, bw, bh = x + 70, w - 118, h - 6
-  lcd.drawFilledRectangle(bx, y + 3, bw, bh, UI.C_PANEL)
-  lcd.drawRectangle(bx, y + 3, bw, bh, UI.C_BORDER, 1)
+  local bx, bw, bh = x + 6, w - 12, h - 26
+  lcd.drawFilledRectangle(bx, y + 18, bw, bh, UI.C_PANEL)
+  lcd.drawRectangle(bx, y + 18, bw, bh, UI.C_BORDER, 1)
 
   local mid = bx + math.floor(bw / 2)
-  lcd.drawLine(mid, y + 4, mid, y + bh + 1, SOLID, UI.C_MUTED)
+  lcd.drawLine(mid, y + 19, mid, y + bh + 17, SOLID, UI.C_MUTED)
 
   local fw = math.floor((math.abs(clamped) / 100) * (bw / 2 - 2))
   if fw > 0 then
     local fx = (clamped >= 0) and mid or (mid - fw)
     local fc = (clamped >= 0) and UI.C_ACCENT or UI.C_YELLOW
-    lcd.drawFilledRectangle(fx, y + 5, fw, bh - 4, fc)
+    lcd.drawFilledRectangle(fx, y + 19, fw, bh - 2, fc)
   end
 
-  lcd.drawText(x + w, y + 3, string.format("%+d%%", pct), RIGHT + SMLSIZE + WHITE)
+  lcd.drawText(x + w - 2, y + 2, string.format("%+d%%", pct), RIGHT + SMLSIZE + WHITE)
 end
 
-function M.run(act,t)
-  if act=="EXT" then return "home" end
-  if act=="ENT" or (act=="TAP" and UI.hitTest(t,0,44,240,248)) then bank=1-bank end
+function M.init(uiRef, id, data)
+  UI = uiRef
+end
+
+function M.run(act, t)
+  if act == "EXT" then return "home" end
   UI.clear()
-  UI.drawHeader("Channel & Telemetry",bank==0 and "CH1 - CH8" or "CH9 - CH16")
-  for i=0,7 do drawChannelBar(5,44+i*31,228,29,bank*8+i+1) end
-  panel(act,t)
+  UI.drawHeader("Channel Monitor")
+  local cols, rows = 4, 4
+  local cw = math.floor((480 - 10) / cols)
+  local chh = math.floor((292 - 46) / rows)
+  for i = 0, 15 do
+    local col = i % cols
+    local row = math.floor(i / cols)
+    local x = 5 + col * cw
+    local y = 46 + row * chh
+    drawChannelBar(x, y, cw - 5, chh - 4, i + 1)
+  end
 end
 return M

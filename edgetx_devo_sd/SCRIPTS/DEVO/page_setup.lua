@@ -71,7 +71,7 @@ function M.run(act,t)
   if act=="UP" or act=="L" then sel=(sel-2)%#rows+1
   elseif act=="DN" or act=="R" then sel=sel%#rows+1 end
   ui.clear()
-  ui.drawHeader("Model setup")
+  ui.drawHeader("Model")
   for i,row in ipairs(rows) do
     local y=52+(i-1)*53
     ui.drawRow(y,42,row[1],row[2] or "",sel==i)

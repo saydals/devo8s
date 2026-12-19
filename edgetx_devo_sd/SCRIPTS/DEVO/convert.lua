@@ -82,14 +82,14 @@ function M.mapping()
 end
 local function position(map,name)
   if not name or name=="None" or name=="0" then return 0 end
-  local key,num=string.match(string.upper(name),"^!?([A-Z ]+)(%d)$")
+  local key,num=string.match(string.upper(name),"^([A-Z ]+)(%d)$")
   local group=map.groups[map.choice[key]]
   assert(group and #group>=2,"Switch "..name)
   if key=="FMODE" or key=="MIX" then assert(#group==3,"Need 3 positions "..name) end
   local n=tonumber(num)+1
   if key~="FMODE" and key~="MIX" and n==2 then n=#group end
   assert(group[n],"Switch "..name)
-  return (string.sub(name,1,1)=="!" and -1 or 1)*group[n].id
+  return group[n].id
 end
 local function source(name)
   local info=getFieldInfo(string.lower(name))
@@ -137,7 +137,7 @@ local function convertMix(m,lines,map,plan)
   local line={weight=integer(m.scalar,100,-125,125),offset=integer(m.offset,0,-125,125),
       switch=sw,multiplex=mux,curveType=0,curveValue=0,carryTrim=m.usetrim=="0"}
   if kind=="fixed" then line.source=source("max")
-  elseif string.match(src,"^!?[A-Z ]+%d$") and not string.match(src,"^!?CH%d$") then
+  elseif string.match(src,"^[A-Z ]+%d$") and not string.match(src,"^CH%d$") then
     -- A Devo switch used as a source yields -100/+100, not a three-level axis.
     local id=position(map,src)
     local low,high=-100,100
@@ -162,14 +162,12 @@ local function convertMix(m,lines,map,plan)
     else
       -- A positive condition on the same physical switch fixes its source.
       assert(sw>0 and math.floor((sw-1)/3)==math.floor((math.abs(id)-1)/3),"Switch combination")
-      local active=(math.abs(id)==sw)==(id>0)
+      local active=(math.abs(id)==sw)
       line.weight=scalar(active and high or low)
     end
   else
-    local inverted=string.sub(src,1,1)=="!"
-    if inverted then src=string.sub(src,2) end
     assert(src=="AIL" or src=="ELE" or src=="THR" or src=="RUD","Source "..src)
-    line.source=(inverted and -1 or 1)*source(src)
+    line.source=source(src)
     if kind=="expo" then
       local p=points(m.points or "0,0")
       assert(#p==2 and p[1]==p[2],"Asymmetric expo")

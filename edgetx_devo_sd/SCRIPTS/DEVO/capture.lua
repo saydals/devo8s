@@ -25,13 +25,11 @@ function M.step(list,id,d)
   return list[1] and list[1].id or 0
 end
 
--- Wheel sequence with the negated variant after each entry: X, !X, next, !next.
 -- Native ids outside the list are preserved instead of resetting to the first entry.
-function M.signedStep(list,id,d,unsignedId)
+function M.signedStep(list,id,d)
   local seq={}
   for _,v in ipairs(list) do
     seq[#seq+1]=v.id
-    if v.id~=0 and v.id~=unsignedId then seq[#seq+1]=-v.id end
   end
   for i,s in ipairs(seq) do
     if s==id then return seq[(i-1+d)%#seq+1] end
@@ -43,7 +41,7 @@ end
 function M.switchName(id)
   if not id or id==0 then return "None" end
   local name=getSwitchName and getSwitchName(math.abs(id))
-  return (id<0 and "!" or "")..(name or tostring(math.abs(id)))
+  return name or tostring(math.abs(id))
 end
 
 -- Detect one gesture per excursion of a centering stick. For throttle

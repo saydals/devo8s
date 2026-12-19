@@ -61,11 +61,10 @@ end
 local function switchActive(id)
   if not id or id==0 then return false end
   local on=capture.active and capture.active(math.abs(id)) or false
-  if id<0 then return not on end
   return on
 end
-local function signedStep(list,id,d,unsignedId)
-  return capture.signedStep(list,id,d,unsignedId)
+local function signedStep(list,id,d)
+  return capture.signedStep(list,id,d)
 end
 local function defaultSource()
   local def=(ch<=3 and sources[ch+1]) or sources[1]
@@ -193,11 +192,10 @@ local function adjust(field,d,id)
     end
   elseif k=="source" then
     if id then
-      -- Re-moving the same input toggles its sign; a different input is positive.
-      if id~=maxSource() and math.abs(m.source or 0)==id then m.source=-m.source else m.source=id end
+      m.source=id
     else
       local preserved
-      m.source,preserved=signedStep(sources,m.source or 0,d,maxSource())
+      m.source,preserved=signedStep(sources,m.source or 0,d)
       if preserved then warning="Source kept (not in list)" return end
     end
     if mode=="Expo&DR" then
@@ -211,7 +209,7 @@ local function adjust(field,d,id)
     end
     local newId
     if id then
-      if id~=0 and math.abs(m.switch or 0)==id then newId=-m.switch else newId=id end
+      newId=id
     else
       local preserved
       newId,preserved=signedStep(positions,m.switch or 0,d)
@@ -329,10 +327,8 @@ local function graph(x,y,w,h,m)
     return ui.clamp((v*m.weight+(m.offset or 0))/100,-1,1)
   end
   local fixedCurve=isFixed(m)
-  local reverse=(m.source or 0)<0
   local function value(u)
     if fixedCurve then return scaled(1) end
-    if reverse then u=-u end
     local v=u
     if prepared then
       v=curveMath.value(prepared,cv<0 and -100*u or 100*u)/100
@@ -364,7 +360,7 @@ local function graph(x,y,w,h,m)
   end
   if prepared then
     curveMath.trace(prepared,w,function(u,v)
-      plot(((cv<0)~=reverse and -u or u)/100,scaled(v/100))
+      plot(((cv<0) and -u or u)/100,scaled(v/100))
     end,math.abs(m.weight)+math.abs(m.offset or 0)>100)
   else
     for i=0,24 do

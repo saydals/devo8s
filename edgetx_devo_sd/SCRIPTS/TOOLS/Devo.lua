@@ -4,8 +4,8 @@ local base="/SCRIPTS/DEVO/"
 local ui,lcdPage,data,screen,stack,problem,identity
 local menus={
   main={"Main menu",{"Model menu","model"},{"Transmitter menu","tx"}},
-  model={"Model menu",{"Model setup","setup"},{"Mixer","mixer"},{"Timers","timers"},
-         {"Trims","trims"},{"Main page config","layout"}},
+  model={"Model menu",{"Model","setup"},{"Mixer","mixer"},{"Timers","timers"},
+         {"Trims","trims"},{"Main Page","layout"}},
   tx={"Transmitter menu",{"Channel monitor","monitor"},{"Telemetry monitor","telemetry"},
       {"Input monitor","inputs"},{"Battery","battery"}},
 }
@@ -50,6 +50,41 @@ local function menu(frame,act,t)
   local items=menus[frame.id]
   local n=#items-1
   if act=="EXT" then pop() return end
+  if frame.id=="main" then
+    local cols={menus.model,menus.tx}
+    local rows={#cols[1]-1,#cols[2]-1}
+    frame.col=frame.col or 1
+    frame.row=frame.row or 1
+    if act=="UP" or act=="L" then
+      if act=="UP" then frame.row=(frame.row-2)%rows[frame.col]+1
+      else frame.col=frame.col%2+1 frame.row=math.min(frame.row,rows[frame.col]) end
+    elseif act=="DN" or act=="R" then
+      if act=="DN" then frame.row=frame.row%rows[frame.col]+1
+      else frame.col=(frame.col-1)%2+1 frame.row=math.min(frame.row,rows[frame.col]) end
+    elseif act=="ENT" then
+      open(cols[frame.col][frame.row+1][2]) return
+    end
+    ui.clear()
+    ui.drawHeader(items[1])
+    for c=1,2 do
+      local x=(c==1) and 6 or 246
+      local w=(c==1) and 234 or 228
+      lcd.drawText(x+8,44,(c==1) and "Model menu" or "Transmitter menu",SMLSIZE+ui.C_MUTED)
+      for i=1,rows[c] do
+        local y=48+(i-1)*42
+        local label=cols[c][i+1][1]
+        if act=="TAP" and ui.hitTest(t,x,y,w,38) then
+          frame.col,frame.row=c,i
+          open(cols[c][i+1][2])
+          return
+        end
+        if frame.col==c and frame.row==i then lcd.drawRectangle(x,y,w,38,ui.C_RED,2) end
+        lcd.drawText(x+8,y+19,i..".",VCENTER+WHITE)
+        lcd.drawText(x+40,y+19,label,VCENTER+SMLSIZE+WHITE)
+      end
+    end
+    return
+  end
   if act=="UP" or act=="L" then frame.sel=(frame.sel-2)%n+1
   elseif act=="DN" or act=="R" then frame.sel=frame.sel%n+1
   elseif act=="ENT" then open(items[frame.sel+1][2]) return end

@@ -110,7 +110,7 @@ function M.run(act,t)
     row=(row-1+((act=="UP" or act=="L") and -1 or 1))%6+1
   elseif watch then
     local id=watch()
-    if id then draft,notice=(draft and math.abs(draft)==id) and -draft or id,nil end
+    if id then draft,notice=id,nil end
   end
   draw()
 end

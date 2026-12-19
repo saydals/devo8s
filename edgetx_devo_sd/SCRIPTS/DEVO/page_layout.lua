@@ -29,7 +29,7 @@ local cfg = nil
 local quickKeys={"UP","DN","L","R"}
 local quickLabels={"MDL","RTN","Wheel L","Wheel R"}
 local pages={"telemetry","model","setup","monitor","mixer","timers","inputs","trims","tx"}
-local labels={"Telemetry","Model menu","Model setup","Channels","Mixer","Timers","Inputs","Trims","Tx menu"}
+local labels={"Telemetry","Model menu","Model","Channels","Mixer","Timers","Inputs","Trims","Tx menu"}
 
 local config
 for ch=7,16 do
@@ -120,7 +120,7 @@ end
 local function drawPage()
   local n = bank == 1 and 6 or 4
   UI.clear()
-  UI.drawHeader("Main Page Config")
+  UI.drawHeader("Main Page")
   for i,name in ipairs({"Boxes","Bargraphs","Quick Page"}) do
     local x = 10+(i-1)*154
     UI.drawButton(x,46,152,32,name,focus==i,false)

@@ -140,7 +140,7 @@ function M.run(act,t)
     fieldSel=(fieldSel-1+((act=="UP" or act=="L") and -1 or 1))%#FIELDS+1
   elseif watch then
     local id=watch()
-    if id then draft,warning=(draft and math.abs(draft)==id) and -draft or id,nil end
+    if id then draft,warning=id,nil end
   end
   drawEdit()
 end
