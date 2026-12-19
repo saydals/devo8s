@@ -1,113 +1,226 @@
+-- SCRIPTS/DEVO/page_timers.lua
+-- Devo firmware timer page, adapted to the EdgeTX timer model.
+-- Devo types map to EdgeTX (mode, start): start>0 counts down.
+--   Stopwatch   ON + switch, start=0        Countdown   ON + switch, start=len
+--   Stop-prop   THR% + switch, start=0      Cntdn-prop  THR% + switch, start=len
+--   Permanent   ON, no switch, persistent
+-- EdgeTX has no timer reset-switch field, so Reset sw uses the existing
+-- custom-function slot mechanism (timer_reset.lua).
 local M={}
 local capture=loadScript("/SCRIPTS/DEVO/capture.lua")()
 local reset=loadScript("/SCRIPTS/DEVO/timer_reset.lua")()
-local ui,positions,index,row,watch,draft,notice,resetId,resetError,editing
-local labels={"Timer","Mode","Start Time","Run Switch","Reset Switch","Reset Timer Now"}
-local modes={[0]="OFF","Always","Start","Throttle","Throttle %","Throttle start"}
 
-local function selectTimer(i)
-  index=i%3
-  local slot
-  resetId,slot,resetError=reset.find(index)
-end
-function M.init(shared)
-  ui,positions,row,editing,watch,draft,notice=shared,capture.positions(),1,false,nil,nil,nil
-  selectTimer(0)
-end
+local ui,positions,watch,draft,notice,editing
+local focusTimer,focusField=1,1
+local TYPES={"Stopwatch","Countdown","Stop-prop","Cntdn-prop","Permanent"}
+local FIELDS={"Type","Switch","Reset sw","Start","Reset"}
+local lens={}       -- remembered countdown length per timer (seconds)
+local resetIds={}   -- reset switch id per timer (nil while checking)
+local resetErrs={}
+local hot={}        -- tap targets rebuilt on every draw
+
 local function clock(sec)
   local s=math.abs(sec or 0)
   return string.format("%s%02d:%02d",sec and sec<0 and "-" or "",math.floor(s/60),s%60)
 end
-local function name(id)
-  return capture.switchName(id)
-end
-local function switchRow() return row==4 or row==5 end
-local function edit(on)
-  editing,watch,draft,notice=on,nil,nil,nil
-  if not on then return end
-  if switchRow() then
-    if row==5 and resetError then notice,editing=resetError,false
-    elseif row==4 and model.getTimer(index).switch==nil then notice,editing="Timer switch unavailable",false
-    else watch=capture.watch(positions) end
-  end
+
+local function devoType(t)
+  if t.mode==1 and (t.switch or 0)==0 and t.persistent and t.persistent~=0 then return 5 end
+  if t.mode==4 then return (t.start or 0)>0 and 4 or 3 end
+  return (t.start or 0)>0 and 2 or 1
 end
 
-local function save(sw)
-  local t=model.getTimer(index)
-  if sw~=0 and ((row==4 and sw==resetId) or (row==5 and sw==t.switch)) then
-    notice="Choose separate run and reset positions"
+local function refreshReset(idx) -- zero-based timer index
+  local id,_,err=reset.find(idx)
+  resetIds[idx+1]=id
+  resetErrs[idx+1]=err
+end
+
+local function applyType(idx,typ) -- idx is zero-based
+  local t=model.getTimer(idx)
+  if not t then notice="Timer unavailable" return end
+  local isCount=(typ==2 or typ==4)
+  local start=isCount and math.max(15,lens[idx+1] or 600) or 0
+  local mode=(typ==3 or typ==4) and 4 or 1
+  local sw=typ==5 and 0 or (t.switch or 0)
+  local persistent=typ==5 and 1 or 0
+  model.setTimer(idx,{mode=mode,start=start,value=start,switch=sw,persistent=persistent})
+  if model.resetTimer then model.resetTimer(idx) end
+  local chk=model.getTimer(idx)
+  if chk.mode~=mode or chk.start~=start or chk.switch~=sw then
+    model.setTimer(idx,{mode=t.mode,start=t.start,switch=t.switch,persistent=t.persistent})
+    if model.resetTimer then model.resetTimer(idx) end
+    notice="Timer write failed"
     return
   end
-  if row==5 then
-    notice=reset.write(index,sw)
-    selectTimer(index)
-  else
-    -- ON + switch pauses when the switch leaves the selected position.
-    local mode=sw~=0 and 1 or 0
-    model.setTimer(index,{switch=sw,mode=mode})
-    local check=model.getTimer(index)
-    if check.switch~=sw or check.mode~=mode then
-      model.setTimer(index,{switch=t.switch,mode=t.mode})
-      notice="Run switch unavailable"
-    else notice=nil end
+  notice=nil
+end
+
+local function enabled(i,f) -- i is 1-based
+  local typ=devoType(model.getTimer(i-1))
+  if f==4 then return typ==2 or typ==4 end -- Start only for countdown types
+  if f==2 then return typ~=5 end           -- Permanent has no switch
+  return true
+end
+
+local function move(d)
+  local i,f=focusTimer,focusField
+  repeat
+    f=f+d
+    if f<1 then f=5 i=i-1 elseif f>5 then f=1 i=i+1 end
+    if i<1 then i=3 elseif i>3 then i=1 end
+  until enabled(i,f)
+  focusTimer,focusField=i,f
+end
+
+local function cancelEdit()
+  editing,watch,draft=false,nil,nil
+end
+
+local function saveSwitch(i,isReset,sw)
+  if sw~=0 then
+    if isReset and (model.getTimer(i).switch or 0)==sw then
+      notice="Choose separate run and reset positions" return
+    end
+    if not isReset and resetIds[i+1]==sw then
+      notice="Choose separate run and reset positions" return
+    end
   end
-  if not notice then draft,editing,watch=nil,false,nil end
+  if isReset then
+    notice=reset.write(i,sw)
+    refreshReset(i)
+  else
+    local t=model.getTimer(i)
+    model.setTimer(i,{switch=sw})
+    local chk=model.getTimer(i)
+    if chk.switch~=sw then
+      model.setTimer(i,{switch=t.switch})
+      notice="Run switch unavailable" return
+    end
+    notice=nil
+  end
+  if not notice then cancelEdit() end
 end
 
 local function adjust(d)
-  local t=model.getTimer(index)
-  if row==1 then selectTimer(index+d)
-  elseif row==2 then model.setTimer(index,{mode=(t.mode+d)%6})
-  elseif row==3 then
-    local start=ui.clamp(t.start+15*d,0,35999)
-    model.setTimer(index,{start=start,value=start})
-  elseif switchRow() then
-    if row==5 and resetError then notice=resetError return end
-    if row==4 and t.switch==nil then notice="Timer switch unavailable" return end
-    local base=draft or (row==4 and t.switch or resetId)
+  local i,f=focusTimer,focusField
+  local t=model.getTimer(i-1)
+  if f==1 then
+    local typ=devoType(t)
+    applyType(i-1,(typ-1+d)%5+1)
+  elseif f==4 then
+    local start=ui.clamp((lens[i] or t.start or 600)+15*d,15,35999)
+    lens[i]=start
+    model.setTimer(i-1,{start=start,value=start})
+    notice=nil
+  elseif f==2 or f==3 then
+    if f==2 and devoType(t)==5 then notice="Permanent timer has no switch" return end
+    if f==3 and resetErrs[i] then notice=resetErrs[i] return end
+    local base=draft or (f==2 and (t.switch or 0) or (resetIds[i] or 0))
     local preserved
     draft,preserved=capture.signedStep(positions,base,d)
     if preserved then draft,notice=nil,"Switch kept (not in list)" return end
     editing,watch,notice=true,capture.watch(positions),nil
   end
 end
-local function draw()
-  local t=model.getTimer(index)
-  ui.clear()
-  ui.drawHeader("Timers","Timer "..(index+1).." ("..clock(t.value)..")")
-  local vals={"Timer "..(index+1),t.mode==1 and (t.switch or 0)~=0 and "Switch" or modes[t.mode],
-    clock(t.start),name(t.switch),resetId and name(resetId) or "Check","Reset"}
-  if draft then vals[row]=name(draft) end
-  for i,label in ipairs(labels) do
-    ui.drawRow(46+(i-1)*40,36,label,vals[i],row==i,row==i and editing,i~=6)
+
+local function enterEdit()
+  local i,f=focusTimer,focusField
+  if f==2 then
+    if devoType(model.getTimer(i-1))==5 then notice="Permanent timer has no switch" return end
+    editing,watch,draft=true,capture.watch(positions),nil
+  elseif f==3 then
+    if resetErrs[i] then notice=resetErrs[i] return end
+    editing,watch,draft=true,capture.watch(positions),nil
+  elseif f==1 or f==4 then
+    editing=true
   end
-  local hint=editing and "Wheel: Change    ENT: Done" or "Wheel: Move    ENT: Edit    PAGE: Back"
-  if watch then hint="Move switch or turn wheel    ENT: Done" end
-  if draft then hint="ENT: Save    PAGE: Cancel" end
+end
+
+local function doReset(i)
+  if model.resetTimer then model.resetTimer(i)
+  else model.setTimer(i,{value=model.getTimer(i).start}) end
+end
+
+local function draw()
+  ui.clear()
+  ui.drawHeader("Timers")
+  hot={}
+  for i=1,3 do
+    local idx=i-1
+    local t=model.getTimer(idx)
+    local typ=devoType(t)
+    local x=6+(idx%2)*238
+    local y=46+math.floor(idx/2)*128
+    local w=228
+    lcd.drawText(x+8,y+13,"Timer "..i,VCENTER+BOLD+WHITE)
+    local valColor=t.mode==0 and ui.C_MUTED or ((t.value or 0)<0 and ui.C_RED or WHITE)
+    lcd.drawText(x+w-8,y+12,clock(t.value),RIGHT+VCENTER+DBLSIZE+valColor)
+    lcd.drawLine(x,y+26,x+w,y+26,SOLID,ui.C_BORDER)
+    for f=1,5 do
+      local fy=y+29+(f-1)*18
+      local on=(focusTimer==i and focusField==f)
+      local can=enabled(i,f)
+      local value
+      if f==1 then value=TYPES[typ]
+      elseif f==2 then value=typ==5 and "Always" or capture.switchName((on and draft) or t.switch or 0)
+      elseif f==3 then value=resetErrs[i] and "Check" or capture.switchName((on and draft) or resetIds[i] or 0)
+      elseif f==4 then value=can and clock(lens[i] or t.start) or "--"
+      else value="Reset" end
+      lcd.drawText(x+8,fy+9,FIELDS[f],VCENTER+SMLSIZE+(can and WHITE or ui.C_MUTED))
+      local bx,bw=x+w-116,108
+      ui.drawButton(bx,fy,bw,18,value,on and can,on and editing and can)
+      if can then hot[#hot+1]={x=bx,y=fy,w=bw,h=18,timer=i,field=f} end
+    end
+  end
+  local hint
+  if draft then hint="ENT: Save    PAGE: Cancel"
+  elseif editing and watch then hint="Move switch or wheel    ENT: Save"
+  elseif editing then hint="Wheel: Change    ENT: Done"
+  elseif focusField==5 then hint="ENT: Reset timer    PAGE: Back"
+  else hint="Move    ENT: Edit    PAGE: Back" end
   ui.drawFooter(notice or hint)
 end
+
+function M.init(shared)
+  ui,positions=shared,capture.positions()
+  focusTimer,focusField=1,1
+  cancelEdit()
+  notice=nil
+  lens,resetIds,resetErrs={},{},{}
+  for i=0,2 do
+    local t=model.getTimer(i)
+    lens[i+1]=(t and t.start and t.start>0) and t.start or 600
+    refreshReset(i)
+  end
+end
+
 function M.run(act,t)
-  local arrow=false
-  if act=="TAP" then
-    local i,a=ui.rowTap(t,46,40,36,6)
-    if not i then return draw() end
-    if i~=row then edit(false) end
-    row,act=i,a
-    arrow=act=="L" or act=="R"
+  if act=="TAP" and t then
+    for _,h in ipairs(hot) do
+      if ui.hitTest(t,h.x,h.y,h.w,h.h) then
+        if h.timer~=focusTimer or h.field~=focusField then cancelEdit() end
+        focusTimer,focusField=h.timer,h.field
+        act="ENT"
+        break
+      end
+    end
   end
   if act=="EXT" then
-    if editing then edit(false) else return "home" end
+    if editing or draft then cancelEdit() else return "home" end
   elseif act=="ENT" then
-    if row==6 then
-      if model.resetTimer then model.resetTimer(index)
-      else model.setTimer(index,{value=model.getTimer(index).start}) end
-    elseif draft then save(draft)
-    else edit(not editing) end
-  elseif (act=="L" or act=="R") and (editing or arrow) then
+    if focusField==5 then doReset(focusTimer-1)
+    elseif draft then saveSwitch(focusTimer-1,focusField==3,draft)
+    elseif editing then cancelEdit()
+    else enterEdit() end
+  elseif editing and (act=="L" or act=="R") then
     adjust(act=="L" and -1 or 1)
-  elseif act=="UP" or act=="DN" or act=="L" or act=="R" then
-    edit(false)
-    row=(row-1+((act=="UP" or act=="L") and -1 or 1))%6+1
+  elseif act=="UP" or act=="L" then
+    cancelEdit()
+    move(-1)
+  elseif act=="DN" or act=="R" then
+    cancelEdit()
+    move(1)
   elseif watch then
     local id=watch()
     if id then draft,notice=id,nil end
