@@ -159,12 +159,12 @@ local function shortLabel(s)
   if not s or s == "" then return "" end
   if s == "Main RPM" then return "mRPM" end
   if s == "Tail RPM" then return "tRPM" end
-  local tn = s:match("^Timer (%d+)")
+  local tn = string.match(s, "^Timer (%d+)")
   if tn then return "Tmr" .. tn end
-  local ch = s:match("^CH%d+")
+  local ch = string.match(s, "^CH%d+")
   if ch then return ch end
-  local w = s:gsub("%s", "")
-  if #w > 4 then w = w:sub(1, 4) end
+  local w = string.gsub(s, "%s", "")
+  if #w > 4 then w = string.sub(w, 1, 4) end
   return w
 end
 
