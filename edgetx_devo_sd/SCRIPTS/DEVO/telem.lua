@@ -50,6 +50,49 @@ function M.formatTimer(sec)
   return string.format("%s%02d:%02d", neg and "-" or "", m, s)
 end
 
+-- EdgeTX names both CRSF RPM sensors "RPM" (legacy rpm1/rpm2, instances
+-- 0 and 1), so name lookup cannot tell Main RPM from Tail RPM. Resolve
+-- them through the model sensor slots instead.
+function M.rpmValue(which)
+  if model.getSensor then
+    local slots={}
+    for i=0,98 do
+      local s=model.getSensor(i)
+      if not s then break end
+      if s.id and s.id%256==12 then
+        slots[#slots+1]={slot=i,inst=s.instance or 0,name=s.name}
+      end
+    end
+    local pick
+    for _,r in ipairs(slots) do
+      if r.inst==which then pick=r break end
+    end
+    if not pick then pick=slots[which+1] end
+    if pick then
+      local f=getFieldInfo("telem"..(pick.slot+1))
+      return getValue(f and f.id or pick.name)
+    end
+  end
+  return getValue(which==0 and "Hspd" or "TSpd")
+end
+
+function M.satsValue()
+  local v=getValue("Sats")
+  if v~=nil then return v end
+  v=getValue("GSta")
+  if v~=nil then return v end
+  if model.getSensor then
+    for i=0,98 do
+      local s=model.getSensor(i)
+      if not s then break end
+      if s.name=="Sats" or s.name=="GSta" then
+        local f=getFieldInfo("telem"..(i+1))
+        return getValue(f and f.id or s.name)
+      end
+    end
+  end
+end
+
 -- Returns (label, valueText, isAlert)
 function M.readBox(box, linked)
   if not box then return "---", "---", false end
@@ -66,7 +109,11 @@ function M.readBox(box, linked)
     return box.label or ("TMR" .. tostring(box.id)), M.formatTimer(val), (val < 0)
   elseif box.kind == "telem" then
     local sensor = box.id or "RQly"
-    local val = getValue(sensor)
+    local val
+    if sensor == "Hspd" then val = M.rpmValue(0)
+    elseif sensor == "TSpd" then val = M.rpmValue(1)
+    elseif sensor == "Sats" then val = M.satsValue()
+    else val = getValue(sensor) end
     if not linked then
       return box.label or sensor, "NO LINK", true
     end
