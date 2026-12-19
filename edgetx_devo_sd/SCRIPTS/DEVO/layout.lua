@@ -153,12 +153,12 @@ function M.tap(state,touch)
   end
 end
 
--- Short box title for the value display: RPM pair gets mRPM/tRPM,
+-- Short box title for the value display: both RPM items show as "RPM",
 -- channels keep just "CHn", everything else is cut to 4 characters.
 local function shortLabel(s)
   if not s or s == "" then return "" end
-  if s == "Main RPM" then return "mRPM" end
-  if s == "Tail RPM" then return "tRPM" end
+  if s == "Main RPM" then return "RPM" end
+  if s == "Tail RPM" then return "RPM" end
   local tn = string.match(s, "^Timer (%d+)")
   if tn then return "Tmr" .. tn end
   local ch = string.match(s, "^CH%d+")
