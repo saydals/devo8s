@@ -12,6 +12,7 @@ local reset=loadScript("/SCRIPTS/DEVO/timer_reset.lua")()
 
 local ui,positions,watch,draft,notice,editing
 local focusTimer,focusField=1,1
+local scroll=0 -- vertical pixel offset, follows the focused field
 local TYPES={"Stopwatch","Countdown","Stop-prop","Cntdn-prop","Permanent"}
 local FIELDS={"Type","Switch","Reset sw","Start","Reset"}
 local lens={}       -- remembered countdown length per timer (seconds)
@@ -146,19 +147,23 @@ local function draw()
   ui.clear()
   ui.drawHeader("Timers")
   hot={}
+  -- Timers stacked vertically (Timer 1, 2, 3); scroll follows focus.
+  local fy0=46+(focusTimer-1)*216+40+(focusField-1)*34
+  if fy0-scroll<48 then scroll=fy0-48 end
+  if fy0-scroll+30>292 then scroll=fy0+30-292 end
+  scroll=ui.clamp(scroll or 0,0,392)
   for i=1,3 do
     local idx=i-1
     local t=model.getTimer(idx)
     local typ=devoType(t)
-    local x=6+(idx%2)*238
-    local y=46+math.floor(idx/2)*128
-    local w=228
-    lcd.drawText(x+8,y+13,"Timer "..i,VCENTER+BOLD+WHITE)
+    local by=46-scroll+idx*216
+    local x,w=10,460
+    lcd.drawText(x+8,by+18,"Timer "..i,VCENTER+BOLD+WHITE)
     local valColor=t.mode==0 and ui.C_MUTED or ((t.value or 0)<0 and ui.C_RED or WHITE)
-    lcd.drawText(x+w-8,y+12,clock(t.value),RIGHT+VCENTER+DBLSIZE+valColor)
-    lcd.drawLine(x,y+26,x+w,y+26,SOLID,ui.C_BORDER)
+    lcd.drawText(x+w-8,by+17,clock(t.value),RIGHT+VCENTER+DBLSIZE+valColor)
+    lcd.drawLine(x,by+36,x+w,by+36,SOLID,ui.C_BORDER)
     for f=1,5 do
-      local fy=y+29+(f-1)*18
+      local fy=by+40+(f-1)*34
       local on=(focusTimer==i and focusField==f)
       local can=enabled(i,f)
       local value
@@ -167,10 +172,10 @@ local function draw()
       elseif f==3 then value=resetErrs[i] and "Check" or capture.switchName((on and draft) or resetIds[i] or 0)
       elseif f==4 then value=can and clock(lens[i] or t.start) or "--"
       else value="Reset" end
-      lcd.drawText(x+8,fy+9,FIELDS[f],VCENTER+SMLSIZE+(can and WHITE or ui.C_MUTED))
-      local bx,bw=x+w-116,108
-      ui.drawButton(bx,fy,bw,18,value,on and can,on and editing and can)
-      if can then hot[#hot+1]={x=bx,y=fy,w=bw,h=18,timer=i,field=f} end
+      lcd.drawText(x+10,fy+15,FIELDS[f],VCENTER+BOLD+(can and WHITE or ui.C_MUTED))
+      local bx,bw=x+w-190,180
+      ui.drawButton(bx,fy,bw,30,value,on and can,on and editing and can)
+      if can and fy>=44 and fy<296 then hot[#hot+1]={x=bx,y=fy,w=bw,h=30,timer=i,field=f} end
     end
   end
   local hint
@@ -185,6 +190,7 @@ end
 function M.init(shared)
   ui,positions=shared,capture.positions()
   focusTimer,focusField=1,1
+  scroll=0
   cancelEdit()
   notice=nil
   lens,resetIds,resetErrs={},{},{}
