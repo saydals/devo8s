@@ -196,7 +196,7 @@ function M.draw(state,t)
     rect(9,y,113,h,ink,true)
     -- A "None" box is left empty, as in the firmware (element skipped).
     if cfg.boxes[i].kind ~= "none" then
-      local fg = alert and WHITE or ink
+      local fg = alert and WHITE or (t.colorOf and t.colorOf(cfg.boxes[i].color) or ink)
       label(10,y,42,h,shortLabel(boxName),SMLSIZE,fg)
       label(54,y,67,h,value,i == 5 and DBLSIZE or MIDSIZE,fg)
     end

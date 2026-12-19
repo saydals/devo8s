@@ -93,6 +93,23 @@ function M.satsValue()
   end
 end
 
+-- Text colors available for main page boxes (index 1 is the default).
+M.colors={
+  {name="Black",   rgb=lcd.RGB(0,0,0)},
+  {name="Red",     rgb=lcd.RGB(240,0,0)},
+  {name="Blue",    rgb=lcd.RGB(0,64,255)},
+  {name="Green",   rgb=lcd.RGB(0,160,0)},
+  {name="Cyan",    rgb=lcd.RGB(0,180,180)},
+  {name="Magenta", rgb=lcd.RGB(200,0,160)},
+  {name="Orange",  rgb=lcd.RGB(255,128,0)},
+  {name="Yellow",  rgb=lcd.RGB(220,180,0)},
+  {name="White",   rgb=lcd.RGB(255,255,255)},
+}
+function M.colorOf(idx)
+  local c=M.colors[idx]
+  return c and c.rgb or M.colors[1].rgb
+end
+
 -- Returns (label, valueText, isAlert)
 function M.readBox(box, linked)
   if not box then return "---", "---", false end

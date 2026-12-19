@@ -137,7 +137,11 @@ function M.read(telemetry)
         end
       end
     end
-    result.boxes[i]=box or PRESETS[defaults[i]]
+    local b=box or PRESETS[defaults[i]]
+    local ci=values[15+i]
+    local maxc=telemetry.colors and #telemetry.colors or 1
+    result.boxes[i]={kind=b.kind,id=b.id,label=b.label,
+      color=(ci and ci>=1 and ci<=maxc) and ci or 1}
   end
   for i=1,4 do
     local n=values[i+6]
@@ -158,6 +162,7 @@ local function saveCurrentCfg()
   for i,key in ipairs(quickKeys) do
     for j,id in ipairs(pages) do if id==cfg.quick[key] then values[i+10]=j end end
   end
+  for i=1,6 do values[15+i]=cfg.boxes[i].color or 1 end
   values[15]=6
   io.write(f,table.concat(values,","))
   io.close(f)
@@ -170,7 +175,14 @@ local function cycleBox(idx, delta)
   if nxt < 1 then nxt = #PRESETS end
   if nxt > #PRESETS then nxt = 1 end
   local p = PRESETS[nxt]
-  cfg.boxes[idx] = { kind = p.kind, id = p.id, label = p.label }
+  cfg.boxes[idx] = { kind = p.kind, id = p.id, label = p.label, color = cfg.boxes[idx].color }
+  statusMsg = ""
+end
+
+local function cycleColor(idx, delta)
+  local maxc = config and config.colors and #config.colors or 1
+  local cur = cfg.boxes[idx].color or 1
+  cfg.boxes[idx].color = (cur - 1 + delta) % maxc + 1
   statusMsg = ""
 end
 
@@ -183,7 +195,8 @@ end
 
 local function adjust(idx, delta)
   statusMsg = ""
-  if bank == 1 then cycleBox(idx,delta)
+  if bank == 1 then
+    if focus % 2 == 1 then cycleColor(idx,delta) else cycleBox(idx,delta) end
   elseif bank==3 then
     local key=quickKeys[idx]
     for i,id in ipairs(pages) do
@@ -194,6 +207,7 @@ end
 
 local function drawPage()
   local n = bank == 1 and 6 or 4
+  local total = bank == 1 and 16 or 4 + n
   UI.clear()
   UI.drawHeader("Main Page")
   for i,name in ipairs({"Boxes","Bargraphs","Quick Page"}) do
@@ -204,7 +218,8 @@ local function drawPage()
   local linked = config.getLinkStatus()
   for i=1,n do
     local y = 83+(i-1)*29
-    local sel = (focus == i + 3)
+    local sel = bank == 1 and (focus == 4+(i-1)*2) or (focus == i + 3)
+    local colSel = bank == 1 and (focus == 5+(i-1)*2)
     local label,value,alert
     if bank == 1 then label,value,alert = config.readBox(cfg.boxes[i],linked)
     elseif bank==3 then
@@ -215,21 +230,25 @@ local function drawPage()
       value = config.readChannelPct(cfg.bars[i]).."%"
     end
     lcd.drawFilledRectangle(10,y,126,26,alert and UI.C_RED or UI.C_EDIT)
-    lcd.drawText(73,y+13,value,CENTER+VCENTER+BOLD+(alert and WHITE or BLACK))
+    if bank == 1 then
+      lcd.drawFilledRectangle(112,y+3,20,20,config.colorOf(cfg.boxes[i].color))
+      lcd.drawRectangle(112,y+3,20,20,colSel and UI.C_YELLOW or BLACK,colSel and 2 or 1)
+    end
+    lcd.drawText(73,y+13,value,CENTER+VCENTER+BOLD+(alert and WHITE or config.colorOf(bank == 1 and cfg.boxes[i].color or 1)))
     if sel then lcd.drawRectangle(9,y-1,128,28,UI.C_YELLOW,2) end
     lcd.drawText(160,y+13,({"Box ","Bar ","Page "})[bank]..i,VCENTER+WHITE)
     UI.drawButton(267,y,34,26,"<")
     UI.drawButton(301,y,134,26,label,sel,sel and editing)
     UI.drawButton(435,y,34,26,">")
   end
-  UI.drawButton(267,260,202,32,"Save",focus == 4 + n)
+  UI.drawButton(267,260,202,32,"Save",focus == total)
   lcd.drawText(10,276,statusMsg,VCENTER+SMLSIZE+UI.C_GREEN)
   UI.drawFooter(editing and "Wheel: Change    ENT: Done" or "Wheel: Move    ENT: Edit / Select    PAGE: Back")
 end
 
 function M.run(act,t)
   local n = bank == 1 and 6 or 4
-  local total = 4 + n
+  local total = bank == 1 and 16 or 4 + n
   local arrow = false
   if act == "TAP" and t then
     if UI.hitTest(t,10,46,460,32) then
@@ -241,10 +260,19 @@ function M.run(act,t)
       saveCurrentCfg()
       return drawPage()
     else
+      if bank == 1 then
+        for i=1,6 do
+          if UI.hitTest(t,112,83+(i-1)*29+3,20,20) then
+            focus,editing = 5+(i-1)*2,false
+            cycleColor(i,1)
+            return drawPage()
+          end
+        end
+      end
       local row,action = UI.rowTap(t,83,29,26,n)
       if not row then return drawPage() end
-      if focus ~= row + 3 then editing = false end
-      focus,act = row + 3, action
+      if focus ~= (bank == 1 and (4+(row-1)*2) or (row + 3)) then editing = false end
+      focus,act = (bank == 1 and (4+(row-1)*2) or (row + 3)), action
       arrow = act == "L" or act == "R"
     end
   end
@@ -258,12 +286,19 @@ function M.run(act,t)
     elseif focus == total then
       editing = false
       saveCurrentCfg()
+    elseif bank == 1 and focus > 3 and focus < total and focus % 2 == 1 then
+      cycleColor(math.floor((focus-5)/2)+1,1)
     else
       editing = not editing
     end
-  elseif (act == "L" or act == "R") and (editing or arrow) then
-    if focus >= 4 and focus <= 3 + n then
-      adjust(focus - 3, act == "L" and -1 or 1)
+  elseif (act == "L" or act == "R") and (editing or arrow
+      or (bank == 1 and focus > 3 and focus < total and focus % 2 == 1)) then
+    local delta = act == "L" and -1 or 1
+    if bank == 1 then
+      local row = math.floor((focus-4)/2)+1
+      if row >= 1 and row <= 6 then adjust(row,delta) end
+    elseif focus >= 4 and focus <= 3 + n then
+      adjust(focus - 3, delta)
     end
   elseif act == "UP" or act == "DN" or act == "L" or act == "R" then
     editing = false
