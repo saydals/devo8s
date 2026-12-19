@@ -2,7 +2,9 @@
 local M = {}
 local bg, header = lcd.RGB(40,80,108), lcd.RGB(112,112,112)
 local paper, ink = lcd.RGB(248,252,248), lcd.RGB(0,0,0)
-local alarm, positive = lcd.RGB(240,0,0), lcd.RGB(0,64,255)
+local alarm = lcd.RGB(240,0,0)
+-- Channel gauge fill/label colors, left to right: orange, blue, red, yellow.
+local gaugeColors = { lcd.RGB(255,128,0), lcd.RGB(0,64,255), lcd.RGB(255,0,0), lcd.RGB(255,255,0) }
 local floor = math.floor
 local icons = {}
 local barColors = {}
@@ -85,7 +87,7 @@ local function trim(rect,x,y,length,vertical,source)
   local ratio = math.max(-1,math.min(1,value/1024))
   local mid = (length-6)/2
   mark(mid + (vertical and -1 or 1)*ratio*(mid-1),6,2,
-       value == 0 and ink or (value < 0 and alarm or positive))
+       value == 0 and ink or alarm)
 end
 
 local switchNames={"sa","sb","sc","sd"}
@@ -208,8 +210,8 @@ function M.draw(state,t)
     local value = math.max(-100,math.min(100,t.readChannelPct(ch)))
     local fill = floor((value+100)*57/200+0.5)
     rect(x,150,10,59,WHITE,true)
-    if fill > 0 then rect(x+1,208-fill,8,fill,ink) end
-    label(x-9,channelTop,28,15,tostring(ch),SMLSIZE,WHITE)
+    if fill > 0 then rect(x+1,208-fill,8,fill,gaugeColors[i]) end
+    label(x-9,channelTop,28,15,tostring(ch),SMLSIZE,gaugeColors[i])
   end
 end
 return M
