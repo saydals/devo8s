@@ -182,25 +182,22 @@ local function drawParamPage()
   UI.clear()
   lcd.drawFilledRectangle(0,0,480,40,UI.C_HEADER)
   lcd.drawText(12,20,param.title,VCENTER+WHITE)
-  UI.drawButton(244,4,132,31,"Cancel",focus==5)
-  UI.drawButton(388,4,84,31,"OK",focus==6)
+  UI.drawButton(244,4,132,31,"Cancel",focus==3)
+  UI.drawButton(388,4,84,31,"OK",focus==4)
 
   local lx, lw = 10, 176
   lcd.drawText(12,54,param.title.." curve",WHITE)
 
+  -- Spin row, same style as the mixer editor: < value >
   local selected = (focus == 1)
-  local active = selected and editing
-  local color = active and BLACK or WHITE
-  lcd.drawFilledRectangle(lx,86,lw,76,active and UI.C_EDIT or UI.C_PANEL)
-  lcd.drawRectangle(lx,86,lw,76,selected and UI.C_RED or UI.C_BORDER,selected and 2 or 1)
-  lcd.drawText(lx+10,92,param.label,SMLSIZE+color)
-  lcd.drawText(lx+10,112,string.format("%+d%%",param.value),BOLD+color)
-  lcd.drawText(lx+lw-10,112,param.min..".."..param.max,RIGHT+SMLSIZE+color)
-  lcd.drawText(lx+10,140,active and "Wheel: Set %" or "ENT: Edit %",SMLSIZE+color)
+  lcd.drawText(lx+2,94,param.label,SMLSIZE+WHITE)
+  lcd.drawText(lx+lw-2,94,param.min..".."..param.max,RIGHT+SMLSIZE+UI.C_MUTED)
+  UI.drawButton(lx,104,34,36,"<")
+  UI.drawButton(lx+34,104,lw-68,36,string.format("%+d%%",param.value),selected,selected and editing)
+  UI.drawButton(lx+lw-34,104,34,36,">")
+  lcd.drawText(lx+2,150,editing and "Wheel: Set % (2%/tick)" or "ENT: Edit %",SMLSIZE+UI.C_MUTED)
 
-  UI.drawButton(lx,170,84,34,"-5%",focus==2)
-  UI.drawButton(lx+92,170,84,34,"+5%",focus==3)
-  UI.drawButton(lx,252,lw,32,"Reset",focus==4)
+  UI.drawButton(lx,170,lw,32,"Reset",focus==2)
 
   drawParamGraph(196, 46, UI.W - 206, 238)
   UI.drawFooter(editing and "Wheel: Change    ENT: Done" or "Wheel: Move    ENT: Edit / Select    PAGE: Back")
@@ -227,16 +224,19 @@ local function runParam(act,t,event)
   if act=="TAP" and t then
     if UI.hitTest(t,388,4,84,31) then return "save",param.value
     elseif UI.hitTest(t,244,4,132,31) then return "cancel"
-    elseif UI.hitTest(t,10,86,176,76) then
-      focus,editing=1,not (focus==1 and editing)
-    elseif UI.hitTest(t,10,170,84,34) then
-      focus,editing=2,false
-      param.value=UI.clamp(param.value-5,param.min,param.max)
-    elseif UI.hitTest(t,102,170,84,34) then
-      focus,editing=3,false
-      param.value=UI.clamp(param.value+5,param.min,param.max)
-    elseif UI.hitTest(t,10,252,176,32) then
-      focus,editing,act=4,false,"ENT"
+    elseif UI.hitTest(t,10,104,176,36) then
+      focus=1
+      if t.x<44 then
+        editing=true
+        param.value=UI.clamp(param.value-2,param.min,param.max)
+      elseif t.x>=152 then
+        editing=true
+        param.value=UI.clamp(param.value+2,param.min,param.max)
+      else
+        editing=not editing
+      end
+    elseif UI.hitTest(t,10,170,176,32) then
+      focus,editing,act=2,false,"ENT"
     elseif inGraph(t) then
       setParamFromTouch(t.y)
     end
@@ -245,17 +245,15 @@ local function runParam(act,t,event)
   elseif act=="EXT" then
     if editing then editing=false else return "cancel" end
   elseif act=="ENT" then
-    if focus==6 then return "save",param.value
-    elseif focus==5 then return "cancel"
-    elseif focus==4 then param.value=param.default
-    elseif focus==3 then param.value=UI.clamp(param.value+5,param.min,param.max)
-    elseif focus==2 then param.value=UI.clamp(param.value-5,param.min,param.max)
+    if focus==4 then return "save",param.value
+    elseif focus==3 then return "cancel"
+    elseif focus==2 then param.value=param.default
     else editing=not editing end
   elseif editing and (act=="R" or act=="L") then
-    param.value=UI.clamp(param.value+(act=="R" and 1 or -1),param.min,param.max)
+    param.value=UI.clamp(param.value+(act=="R" and 2 or -2),param.min,param.max)
   elseif act=="UP" or act=="DN" or act=="L" or act=="R" then
     editing=false
-    focus=(focus-1+((act=="UP" or act=="L") and -1 or 1))%6+1
+    focus=(focus-1+((act=="UP" or act=="L") and -1 or 1))%4+1
   end
   drawParamPage()
 end
