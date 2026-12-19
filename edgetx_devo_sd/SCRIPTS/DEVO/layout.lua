@@ -153,6 +153,21 @@ function M.tap(state,touch)
   end
 end
 
+-- Short box title for the value display: RPM pair gets mRPM/tRPM,
+-- channels keep just "CHn", everything else is cut to 4 characters.
+local function shortLabel(s)
+  if not s or s == "" then return "" end
+  if s == "Main RPM" then return "mRPM" end
+  if s == "Tail RPM" then return "tRPM" end
+  local tn = s:match("^Timer (%d+)")
+  if tn then return "Tmr" .. tn end
+  local ch = s:match("^CH%d+")
+  if ch then return ch end
+  local w = s:gsub("%s", "")
+  if #w > 4 then w = w:sub(1, 4) end
+  return w
+end
+
 function M.draw(state,t)
   local z,cfg = state.zone,state.cfg
   local info = model.getInfo() or {}
@@ -176,12 +191,12 @@ function M.draw(state,t)
   for i=1,6 do
     local y = i == 6 and 193 or 41+(i-1)*27
     local h = i == 5 and 39 or 24
-    local _,value,alert = t.readBox(cfg.boxes[i],linked)
+    local boxName,value,alert = t.readBox(cfg.boxes[i],linked)
     rect(9,y,113,h,alert and alarm or paper)
     rect(9,y,113,h,ink,true)
     -- A "None" box is left empty, as in the firmware (element skipped).
     if cfg.boxes[i].kind ~= "none" then
-      label(10,y,111,h,value,i == 5 and DBLSIZE or MIDSIZE,alert and WHITE or ink)
+      label(10,y,111,h,shortLabel(boxName).." "..value,i == 5 and DBLSIZE or MIDSIZE,alert and WHITE or ink)
     end
   end
 
