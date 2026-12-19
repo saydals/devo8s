@@ -58,6 +58,15 @@ end
 local function isLinear(m)
   return (m.curveType or 0)==0 and (m.curveValue or 0)==0 and not isFixed(m)
 end
+local function switchActive(id)
+  if not id or id==0 then return false end
+  local on=capture.active and capture.active(math.abs(id)) or false
+  if id<0 then return not on end
+  return on
+end
+local function signedStep(list,id,d,unsignedId)
+  return capture.signedStep(list,id,d,unsignedId)
+end
 local function defaultSource()
   local def=(ch<=3 and sources[ch+1]) or sources[1]
   return def and def.id or nil
@@ -184,18 +193,47 @@ local function adjust(field,d,id)
     end
   elseif k=="source" then
     if id then
-      m.source=id
+      -- Re-moving the same input toggles its sign; a different input is positive.
+      if id~=maxSource() and math.abs(m.source or 0)==id then m.source=-m.source else m.source=id end
     else
-      m.source=capture.step(sources,math.abs(m.source or 0),d)
+      local preserved
+      m.source,preserved=signedStep(sources,m.source or 0,d,maxSource())
+      if preserved then warning="Source kept (not in list)" return end
     end
     if mode=="Expo&DR" then
       for i=2,3 do if not isFixed(dr[i]) then dr[i].source=m.source end end
     end
   elseif k=="switch" then
     if #positions<2 then warning="No switch available" return end
-    m.switch=id or capture.step(positions,math.abs(m.switch or 0),d)
+    local other
+    if mode=="Expo&DR" then
+      if m==dr[2] then other=dr[3] elseif m==dr[3] then other=dr[2] end
+    end
+    local newId
+    if id then
+      if id~=0 and math.abs(m.switch or 0)==id then newId=-m.switch else newId=id end
+    else
+      local preserved
+      newId,preserved=signedStep(positions,m.switch or 0,d)
+      if preserved then warning="Switch kept (not in list)" return end
+      -- The wheel skips the other column's condition instead of landing on it.
+      if other then
+        local guard=0
+        while newId~=0 and newId==(other.switch or 0) and guard<128 do
+          newId=signedStep(positions,newId,d)
+          guard=guard+1
+        end
+      end
+    end
+    if other and newId~=0 and (other.switch or 0)==newId then warning="Switch 1/2 must differ" return end
+    m.switch=newId
   elseif k=="multiplex" then m.multiplex=((m.multiplex or 0)+d)%3
-  elseif k=="curve" then changeCurve(m,d)
+  elseif k=="curve" then
+    -- Function/Diff native curves are shown but not replaced by the wheel.
+    if (m.curveType or 0)==2 or ((m.curveType or 0)==0 and (m.curveValue or 0)~=0) then
+      warning="Curve kept (native type)" return
+    end
+    changeCurve(m,d)
   elseif k=="slot" then changeSlot(m,d)
   else
     if math.abs(m[k] or 0)>= 1024 then warning="Linked value" return end
@@ -213,12 +251,21 @@ local function save()
     if mode~="Expo&DR" or i==1 or (m.switch or 0)~=0 then
       local line=store.copy(m)
       if mode=="Expo&DR" then
-        if i==3 and m.switch==dr[2].switch then warning="Choose different switches" return end
         if original~="Expo&DR" or i>count then
           line.name,line.multiplex="DR"..(#result+1),2
         end
       end
       result[#result+1]=line
+    end
+  end
+  if mode=="Expo&DR" then
+    local seenSwitch={}
+    for _,line in ipairs(result) do
+      local sw=line.switch or 0
+      if sw~=0 then
+        if seenSwitch[sw] then warning="Switch 1/2 must differ" return end
+        seenSwitch[sw]=true
+      end
     end
   end
   if mode=="Expo&DR" and #result<2 then warning="Select Switch 1 or Switch 2" return end
@@ -385,9 +432,12 @@ local function draw()
     end
     if m.source then graph(278,123,182,166,m) end
   elseif mode=="Expo&DR" then
+    local activeCol=1
+    if (dr[3].switch or 0)~=0 and switchActive(dr[3].switch) then activeCol=3
+    elseif (dr[2].switch or 0)~=0 and switchActive(dr[2].switch) then activeCol=2 end
     for i,line in ipairs(dr) do
       local x=4+(i-1)*159
-      lcd.drawText(x+76,50,i==1 and "Src" or "Switch "..(i-1),CENTER+VCENTER+SMLSIZE+WHITE)
+      lcd.drawText(x+76,50,i==1 and "Src" or "Switch "..(i-1),CENTER+VCENTER+SMLSIZE+(i==activeCol and ui.C_RED or WHITE))
       if i==1 then spin(x,60,152,"source",sourceLabel(line.source),line)
       else spin(x,60,152,"switch",capture.switchName(line.switch),line) end
       if i==1 or (line.switch or 0)~=0 then

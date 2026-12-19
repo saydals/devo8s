@@ -32,8 +32,7 @@ end
 local function open(id)
   local frame={id=id,sel=1}
   if not menus[id] then
-    local file=({import="import_ini",telemetry="instruments",inputs="instruments",
-                 trims="instruments"})[id] or "page_"..id
+    local file=({telemetry="instruments",inputs="instruments"})[id] or "page_"..id
     frame.page=module(file)
     frame.page.init(ui,id,data)
   end
@@ -43,7 +42,7 @@ local function pop()
   if #stack>1 then
     local id=stack[#stack].id
     stack[#stack]=nil
-    if id=="layout" or id=="setup" or id=="import" then reload() end
+    if id=="layout" or id=="setup" then reload() end
   end
 end
 

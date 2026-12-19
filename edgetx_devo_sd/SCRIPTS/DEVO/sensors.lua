@@ -10,7 +10,7 @@ local catalog={
   {"RX quality","RQly"},{"RX RSSI 1","1RSS"},{"RX RSSI 2","2RSS"},{"RX SNR","RSNR"},
   {"TX RSSI","TRSS"},{"TX quality","TQly","TRly"},{"TX SNR","TSNR"},{"TX power","TPWR"},
   {"Antenna","ANT"},{"RF mode","RFMD"},{"Battery","RxBt","VBat"},{"Current","Curr"},
-  {"Capacity","Capa"},{"Remaining","Bat%"},{"Head RPM","Hspd","RPM1","RPM"},
+  {"Capacity","Capa"},{"Remaining","Bat%"},{"Main RPM","Hspd","RPM1","RPM"},
   {"Tail RPM","TSpd","RPM2"},{"Temperature","Temp","Tmp1"},{"Flight mode","FM"},
   {"Altitude","Alt"},{"Vertical spd","VSpd"},{"Airspeed","ASpd"},{"Pitch","Ptch"},
   {"Roll","Roll"},{"Yaw","Yaw"},{"RX signal","RRSP"},{"RX power","RPWR"},
@@ -29,7 +29,8 @@ local function read(s)
   else return getValue(s.src) end
 end
 
-local function build(cellCounts)
+local layoutMod
+local function build(cellCounts,data)
   local byName,all,rows,missing={},{},{},{}
   local function add(s)
     local key=string.upper(s.name)
@@ -80,24 +81,67 @@ local function build(cellCounts)
       if s and s.unit==(UNIT_DATETIME or 39) then append(list,label=="GPS time" and "GPS date" or label.." date",s,"date") end
     end
   end
-  for _,spec in ipairs(catalog) do
+  -- Sensors shown on the Devo main screen come first: layout-configured
+  -- boxes in configured order, then the always-shown link fields.
+  local usedOrder={}
+  local function markUsed(id)
+    if not id then return end
+    local k=string.upper(id)
+    for _,u in ipairs(usedOrder) do if u==k then return end end
+    usedOrder[#usedOrder+1]=k
+  end
+  if data and data.getModelCfgPath then
+    local ok,cfg=pcall(function()
+      layoutMod=layoutMod or loadScript("/SCRIPTS/DEVO/page_layout.lua")()
+      return layoutMod.read(data)
+    end)
+    if ok and cfg then
+      for _,box in ipairs(cfg.boxes or {}) do
+        if box.kind=="telem" then markUsed(box.id) end
+      end
+    end
+  end
+  markUsed("RQly")
+  markUsed("1RSS")
+  local function usedIndex(spec,sensor)
+    for i,u in ipairs(usedOrder) do
+      if sensor and string.upper(sensor.name or "")==u then return i end
+      for j=2,#spec do if string.upper(spec[j])==u then return i end end
+    end
+  end
+  local found,missingSpecs={},{}
+  for order,spec in ipairs(catalog) do
     local sensor
     for i=2,#spec do
       sensor=byName[string.upper(spec[i])]
       if sensor then break end
     end
+    local used=usedIndex(spec,sensor)
     -- CRSF embeds the source byte in the sensor ID for RPM and temperature.
     if not sensor and (spec[2]=="RPMsrc" or spec[2]=="TmpSrc") then
       local rpm=spec[2]=="RPMsrc"
       local parent=rpm and (byName.RPM or byName.RPM1 or byName.HSPD) or byName.TEMP
       if parent and parent.id and parent.id%256==(rpm and 12 or 13) then
-        append(rows,spec[1],parent,"source")
-      else expand(spec[1],nil) end
-    else expand(spec[1],sensor) end
+        found[#found+1]={spec=spec,parent=parent,used=used,order=order}
+      else missingSpecs[#missingSpecs+1]=spec end
+    elseif sensor then
+      found[#found+1]={spec=spec,sensor=sensor,used=used,order=order}
+    else
+      missingSpecs[#missingSpecs+1]=spec
+    end
+  end
+  table.sort(found,function(a,b)
+    local ua,ub=a.used or 999,b.used or 999
+    if ua~=ub then return ua<ub end
+    return a.order<b.order
+  end)
+  for _,e in ipairs(found) do
+    if e.parent then append(rows,e.spec[1],e.parent,"source") else expand(e.spec[1],e.sensor) end
   end
   for _,s in ipairs(all) do
     if not s.used then expand(s.name..(s.slot and " #"..s.slot or ""),s) end
   end
+  for _,spec in ipairs(missingSpecs) do expand(spec[1],nil) end
   -- Keep unregistered fields at the end, separate from real zero readings.
   for _,r in ipairs(missing) do rows[#rows+1]=r end
   return rows,byName.RQLY~=nil or byName["1RSS"]~=nil
@@ -157,7 +201,7 @@ end
 
 function M.new(ui,data,combined)
   local cellCounts,vtx={}
-  local rows,crsf=build(cellCounts)
+  local rows,crsf=build(cellCounts,data)
   local columns=combined and 1 or 2
   local left=combined and 240 or 6
   local width=math.floor((462-left)/columns)
@@ -165,7 +209,7 @@ function M.new(ui,data,combined)
   local nextScan=getTime()+200
   return function(act,t)
     if getTime()>=nextScan then
-      rows,crsf=build(cellCounts)
+      rows,crsf=build(cellCounts,data)
       nextScan=getTime()+200
     end
     local total=math.ceil(#rows/columns)

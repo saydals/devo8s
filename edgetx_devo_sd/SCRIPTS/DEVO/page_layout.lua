@@ -20,7 +20,7 @@ local PRESETS = {
   { kind = "telem", id = "TRSS", label = "TxRSSI"   },
   { kind = "telem", id = "RxBt", label = "RxBt V"   },
   { kind = "telem", id = "Curr", label = "Curr A"   },
-  { kind = "telem", id = "Hspd", label = "Head RPM" },
+  { kind = "telem", id = "Hspd", label = "Main RPM" },
   { kind = "timer", id = 1,      label = "Timer 1"  },
   { kind = "timer", id = 2,      label = "Timer 2"  },
 }

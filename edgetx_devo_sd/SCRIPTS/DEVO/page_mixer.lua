@@ -54,9 +54,13 @@ local function template(ch,n)
   local m=model.getMix(ch,0)
   if n==1 and (m.switch or 0)==0 and (m.multiplex or 0)~=1 then return "Simple" end
   if n>=2 and n<=3 and (m.switch or 0)==0 and (m.multiplex or 0)~=1 then
+    local maxInfo=getFieldInfo("max")
+    local maxId=maxInfo and maxInfo.id
     for i=2,n do
       local r=model.getMix(ch,i-1)
-      if r.source~=m.source or (r.switch or 0)==0 or r.multiplex~=2 then
+      -- A fixed DR line stores MAX as its source; it still belongs to Expo&DR.
+      local sameSource=r and (r.source==m.source or (maxId and math.abs(r.source or 0)==maxId))
+      if not sameSource or (r.switch or 0)==0 or r.multiplex~=2 then
         return "Complex"
       end
     end

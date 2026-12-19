@@ -64,8 +64,8 @@ function M.run(act,t)
   if draft then return keyboard(act,t) end
   if act=="EXT" then return "home" end
   local info=model.getInfo()
-  local rows={{"Model name",info.name},{"File","Import INI"},{"Channels","Mixer"}}
-  if dir then rows[4]={"Model icon",info.bitmap~="" and info.bitmap or "None"} end
+  local rows={{"Model name",info.name}}
+  if dir then rows[2]={"Model icon",info.bitmap~="" and info.bitmap or "None"} end
   if act=="UP" or act=="L" then sel=(sel-2)%#rows+1
   elseif act=="DN" or act=="R" then sel=sel%#rows+1 end
   ui.clear()
@@ -76,8 +76,7 @@ function M.run(act,t)
     if (act=="TAP" and ui.hitTest(t,10,y,460,42)) or (act=="ENT" and sel==i) then
       sel=i
       if i==1 then draft=info.name or "" return keyboard() end
-      if i==4 then loadIcons() return chooseIcon() end
-      return i==2 and "import" or "mixer"
+      if i==2 then loadIcons() return chooseIcon() end
     end
   end
   lcd.drawText(16,260,info.filename or "",SMLSIZE+WHITE)

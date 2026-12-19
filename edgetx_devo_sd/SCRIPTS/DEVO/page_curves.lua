@@ -35,15 +35,21 @@ local function pointX(c,i)
   return (i-1)/(#c.y-1)
 end
 
+-- Same 8-division grid as the small mixer graph.
+local function drawGrid(gx,gy,gw,gh)
+  for i=1,7 do
+    local color=i==4 and WHITE or lcd.RGB(48,48,48)
+    local lx=gx+math.floor(gw*i/8)
+    local ly=gy+math.floor(gh*i/8)
+    lcd.drawLine(lx,gy,lx,gy+gh,SOLID,color)
+    lcd.drawLine(gx,ly,gx+gw,ly,SOLID,color)
+  end
+end
+
 local function drawGraph(gx, gy, gw, gh, c)
   lcd.drawFilledRectangle(gx, gy, gw, gh, BLACK)
   lcd.drawRectangle(gx, gy, gw, gh, UI.C_BORDER, 1)
-
-  -- Grid center lines
-  local midX = gx + math.floor(gw / 2)
-  local midY = gy + math.floor(gh / 2)
-  lcd.drawLine(gx, midY, gx + gw, midY, DOTTED, WHITE)
-  lcd.drawLine(midX, gy, midX, gy + gh, DOTTED, WHITE)
+  drawGrid(gx,gy,gw,gh)
 
   local n = #c.y
   local prepared=curveMath.prepare(c)
@@ -154,10 +160,7 @@ end
 local function drawParamGraph(gx, gy, gw, gh)
   lcd.drawFilledRectangle(gx, gy, gw, gh, BLACK)
   lcd.drawRectangle(gx, gy, gw, gh, UI.C_BORDER, 1)
-  local midX = gx + math.floor(gw / 2)
-  local midY = gy + math.floor(gh / 2)
-  lcd.drawLine(gx, midY, gx + gw, midY, DOTTED, WHITE)
-  lcd.drawLine(midX, gy, midX, gy + gh, DOTTED, WHITE)
+  drawGrid(gx,gy,gw,gh)
   local function pixel(u,v)
     return gx+10+math.floor((u+1)*(gw-20)/2),
            gy+10+math.floor((1-v)*(gh-20)/2)

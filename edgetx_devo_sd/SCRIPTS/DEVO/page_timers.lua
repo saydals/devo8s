@@ -19,8 +19,7 @@ local function clock(sec)
   return string.format("%s%02d:%02d",sec and sec<0 and "-" or "",math.floor(s/60),s%60)
 end
 local function name(id)
-  if not id or id==0 then return "None" end
-  return getSwitchName(id) or tostring(id)
+  return capture.switchName(id)
 end
 local function switchRow() return row==4 or row==5 end
 local function edit(on)
@@ -65,7 +64,10 @@ local function adjust(d)
   elseif switchRow() then
     if row==5 and resetError then notice=resetError return end
     if row==4 and t.switch==nil then notice="Timer switch unavailable" return end
-    draft=capture.step(positions,draft or (row==4 and t.switch or resetId),d)
+    local base=draft or (row==4 and t.switch or resetId)
+    local preserved
+    draft,preserved=capture.signedStep(positions,base,d)
+    if preserved then draft,notice=nil,"Switch kept (not in list)" return end
     editing,watch,notice=true,capture.watch(positions),nil
   end
 end
@@ -108,7 +110,7 @@ function M.run(act,t)
     row=(row-1+((act=="UP" or act=="L") and -1 or 1))%6+1
   elseif watch then
     local id=watch()
-    if id then draft,notice=id,nil end
+    if id then draft,notice=(draft and math.abs(draft)==id) and -draft or id,nil end
   end
   draw()
 end
