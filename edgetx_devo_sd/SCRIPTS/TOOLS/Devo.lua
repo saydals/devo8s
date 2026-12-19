@@ -126,9 +126,9 @@ local function run(event,t)
   if identity and model.getInfo().filename~=identity then init() end
   local act=ui.mapEvent(event)
   if act=="ENT_LONG" and killEvents then killEvents(event) end
-  -- Short PAGE on the flight screen opens the Main menu (see quick table);
-  -- only a long PAGE press exits the app.
-  if #stack==1 and act=="EXT_LONG" then return 1 end
+  -- PAGE (short or long) never exits the app; holding RTN long exits
+  -- via the firmware default. Short PAGE on the flight screen opens
+  -- the Main menu (see the quick table in dispatch).
   data.battery.update()
   local frame=stack[#stack]
   dispatch(frame,act,t,event)
