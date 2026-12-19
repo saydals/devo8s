@@ -218,7 +218,8 @@ local function drawPage()
   local linked = config.getLinkStatus()
   for i=1,n do
     local y = 83+(i-1)*29
-    local sel = bank == 1 and (focus == 4+(i-1)*2) or (focus == i + 3)
+    local sel
+    if bank == 1 then sel = (focus == 4+(i-1)*2) else sel = (focus == i + 3) end
     local colSel = bank == 1 and (focus == 5+(i-1)*2)
     local label,value,alert
     if bank == 1 then label,value,alert = config.readBox(cfg.boxes[i],linked)
