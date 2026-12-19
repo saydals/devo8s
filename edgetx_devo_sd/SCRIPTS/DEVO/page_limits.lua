@@ -102,7 +102,7 @@ local function drawEdit()
     UI.drawRow(y, rowH, f.label, fmtField(out, f), sel, sel and editing, true)
   end
 
-  local hint=editing and "Wheel: Change    ENT: Done" or "Wheel: Move    ENT: Edit    PAGE: Back"
+  local hint=editing and "Wheel/UPDN: Change    ENT: Done" or "Wheel: Move    ENT: Edit    PAGE: Back"
   if watch then hint="Move switch or turn wheel    ENT: Done" end
   if draft then hint="ENT: Save    PAGE: Cancel" end
   UI.drawFooter(warning or hint)
@@ -132,8 +132,8 @@ function M.run(act,t)
     end
     edit(not editing)
   elseif act=="EXT" then edit(false)
-  elseif (act=="L" or act=="R") and (editing or arrow) then
-    adjustField(chSel-1,FIELDS[fieldSel],act=="L" and -1 or 1)
+  elseif ((act=="L" or act=="R") and (editing or arrow)) or ((act=="UP" or act=="DN") and editing) then
+    adjustField(chSel-1,FIELDS[fieldSel],(act=="L" or act=="UP") and -1 or 1)
     if watch then edit(true) end
   elseif act=="UP" or act=="DN" or act=="L" or act=="R" then
     edit(false)

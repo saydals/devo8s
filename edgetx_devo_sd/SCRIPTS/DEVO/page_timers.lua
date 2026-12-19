@@ -175,8 +175,8 @@ local function draw()
   end
   local hint
   if draft then hint="ENT: Save    PAGE: Cancel"
-  elseif editing and watch then hint="Move switch or wheel    ENT: Save"
-  elseif editing then hint="Wheel: Change    ENT: Done"
+  elseif editing and watch then hint="Move switch / wheel / UPDN    ENT: Save"
+  elseif editing then hint="Wheel/UPDN: Change    ENT: Done"
   elseif focusField==5 then hint="ENT: Reset timer    PAGE: Back"
   else hint="Move    ENT: Edit    PAGE: Back" end
   ui.drawFooter(notice or hint)
@@ -213,8 +213,8 @@ function M.run(act,t)
     elseif draft then saveSwitch(focusTimer-1,focusField==3,draft)
     elseif editing then cancelEdit()
     else enterEdit() end
-  elseif editing and (act=="L" or act=="R") then
-    adjust(act=="L" and -1 or 1)
+  elseif editing and (act=="L" or act=="R" or act=="UP" or act=="DN") then
+    adjust((act=="L" or act=="UP") and -1 or 1)
   elseif act=="UP" or act=="L" then
     cancelEdit()
     move(-1)

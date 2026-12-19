@@ -50,7 +50,7 @@ function M.run(act,t)
     else editing=not editing end
   elseif act=="L" or act=="R" or act=="UP" or act=="DN" then
     local d=(act=="L" or act=="UP") and -1 or 1
-    if editing and (act=="L" or act=="R") then
+    if editing then
       if focus==1 then limit=ui.clamp(limit+10*d,600,760)
       else offset=ui.clamp(offset+d,-100,100) end
     else

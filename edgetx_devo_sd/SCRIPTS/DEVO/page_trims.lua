@@ -252,7 +252,7 @@ local function drawPage()
     end
     ui.drawButton(ROW_X.rev, y, ROW_W.rev, 36, reverseFlags[ch] and "Reverse" or "Normal", sel and col == 3)
   end
-  local hint = editing and (watch and "Trim key or wheel    ENT: Done" or "Wheel: Change    ENT: Done")
+  local hint = editing and (watch and "Trim key or wheel/UPDN    ENT: Done" or "Wheel/UPDN: Change    ENT: Done")
     or "Wheel: Move    ENT: Select    PAGE: Back"
   ui.drawFooter(warning or hint)
 end
@@ -326,8 +326,12 @@ function M.run(act, t)
         col = (col - 1 + d) % 3 + 1
       end
     elseif act == "UP" or act == "DN" then
-      editing, draftKind, watch = false, nil, nil
-      selCh = (selCh - 1 + (act == "DN" and 1 or -1)) % 16 + 1
+      if editing and col == 2 then
+        stepKind(act == "DN" and 1 or -1)
+      else
+        editing, draftKind, watch = false, nil, nil
+        selCh = (selCh - 1 + (act == "DN" and 1 or -1)) % 16 + 1
+      end
     elseif watch then
       local id = watch()
       local slot = id and slotBySwitch[id]

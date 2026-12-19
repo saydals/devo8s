@@ -108,7 +108,7 @@ local function drawPage()
   -- Right visual curve graph (x=196..470, y=46..284)
   drawGraph(196, 46, UI.W - 206, 238, c)
 
-  UI.drawFooter(editing and "Wheel: Change    ENT: Done" or "Wheel: Move    ENT: Edit / Select    PAGE: Back")
+  UI.drawFooter(editing and "Wheel/UPDN: Change    ENT: Done" or "Wheel: Move    ENT: Edit / Select    PAGE: Back")
 end
 
 local function inGraph(t)
@@ -200,7 +200,7 @@ local function drawParamPage()
   UI.drawButton(lx,170,lw,32,"Reset",focus==2)
 
   drawParamGraph(196, 46, UI.W - 206, 238)
-  UI.drawFooter(editing and "Wheel: Change    ENT: Done" or "Wheel: Move    ENT: Edit / Select    PAGE: Back")
+  UI.drawFooter(editing and "Wheel/UPDN: Change    ENT: Done" or "Wheel: Move    ENT: Edit / Select    PAGE: Back")
 end
 
 local function setParamFromTouch(y)
@@ -249,8 +249,8 @@ local function runParam(act,t,event)
     elseif focus==3 then return "cancel"
     elseif focus==2 then param.value=param.default
     else editing=not editing end
-  elseif editing and (act=="R" or act=="L") then
-    param.value=UI.clamp(param.value+(act=="R" and 2 or -2),param.min,param.max)
+  elseif editing and (act=="R" or act=="L" or act=="UP" or act=="DN") then
+    param.value=UI.clamp(param.value+((act=="R" or act=="DN") and 2 or -2),param.min,param.max)
   elseif act=="UP" or act=="DN" or act=="L" or act=="R" then
     editing=false
     focus=(focus-1+((act=="UP" or act=="L") and -1 or 1))%4+1
@@ -310,8 +310,8 @@ function M.run(act,t,event)
     elseif focus==n+3 then
       for i=1,n do c.y[i]=math.floor(-100+pointX(c,i)*200+0.5) end
     else editing=not editing end
-  elseif editing and (act=="R" or act=="L") then
-    local d=act=="R" and 1 or -1
+  elseif editing and (act=="R" or act=="L" or act=="UP" or act=="DN") then
+    local d=(act=="R" or act=="DN") and 1 or -1
     if focus==1 then resizeCurvePoints(c,n+d)
     elseif focus==2 then c.smooth=not c.smooth
     elseif onPoint() then c.y[ptSel]=UI.clamp(c.y[ptSel]+5*d,-100,100) end

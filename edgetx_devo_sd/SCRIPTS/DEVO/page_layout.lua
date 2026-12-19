@@ -231,7 +231,6 @@ local function drawPage()
     end
     lcd.drawFilledRectangle(10,y,126,26,alert and UI.C_RED or UI.C_EDIT)
     lcd.drawText(73,y+13,value,CENTER+VCENTER+BOLD+(alert and WHITE or config.colorOf(bank == 1 and cfg.boxes[i].color or 1)))
-    if sel then lcd.drawRectangle(9,y-1,128,28,UI.C_YELLOW,2) end
     if bank == 1 then
       local active = colSel and editing
       lcd.drawFilledRectangle(160,y,100,26,active and WHITE or UI.C_PANEL)
@@ -246,7 +245,7 @@ local function drawPage()
   end
   UI.drawButton(267,260,202,32,"Save",focus == total)
   lcd.drawText(10,276,statusMsg,VCENTER+SMLSIZE+UI.C_GREEN)
-  UI.drawFooter(editing and "Wheel: Change    ENT: Done" or "Wheel: Move    ENT: Edit / Select    PAGE: Back")
+  UI.drawFooter(editing and "Wheel/UPDN: Change    ENT: Done" or "Wheel: Move    ENT: Edit / Select    PAGE: Back")
 end
 
 function M.run(act,t)
@@ -296,8 +295,9 @@ function M.run(act,t)
     else
       editing = not editing
     end
-  elseif (act == "L" or act == "R") and (editing or arrow) then
-    local delta = act == "L" and -1 or 1
+  elseif ((act == "L" or act == "R") and (editing or arrow))
+      or ((act == "UP" or act == "DN") and editing) then
+    local delta = (act == "L" or act == "UP") and -1 or 1
     if bank == 1 then
       local row = math.floor((focus-4)/2)+1
       if row >= 1 and row <= 6 then adjust(row,delta) end

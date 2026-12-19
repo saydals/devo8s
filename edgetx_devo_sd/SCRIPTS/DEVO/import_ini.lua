@@ -85,10 +85,10 @@ local function mapping(act,t)
       editing=not editing
       watch=editing and capture.watch(capture.positions(18)) or nil
     end
-  elseif (act=="L" or act=="R") and (editing or arrow) then
+  elseif ((act=="L" or act=="R") and (editing or arrow)) or ((act=="UP" or act=="DN") and editing) then
     if sel<=6 then
       local name=convert.names[sel]
-      map.choice[name]=(map.choice[name]-1+(act=="L" and -1 or 1))%6+1
+      map.choice[name]=(map.choice[name]-1+((act=="L" or act=="UP") and -1 or 1))%6+1
       if editing then watch=capture.watch(capture.positions(18)) end
     end
   elseif act=="UP" or act=="DN" or act=="L" or act=="R" then
@@ -105,7 +105,7 @@ local function mapping(act,t)
   end
   lcd.drawText(12,266,string.sub(ini.name or "Model",1,20),WHITE)
   ui.drawButton(260,257,210,35,"Review",sel==7)
-  ui.drawFooter(editing and "Move switch or turn wheel    ENT: Done" or "Wheel: Move    ENT: Edit / Review    PAGE: Back")
+  ui.drawFooter(editing and "Move switch / wheel / UPDN    ENT: Done" or "Wheel: Move    ENT: Edit / Review    PAGE: Back")
 end
 
 local function review(act,t)

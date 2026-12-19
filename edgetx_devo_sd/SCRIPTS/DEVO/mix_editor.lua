@@ -505,8 +505,8 @@ function M.run(act,t,event)
       if save() then return true end
     elseif f.key=="graph" then return editCurve(f.line)
     else edit(not editing) end
-  elseif editing and (act=="L" or act=="R") then
-    adjust(fields[focus],act=="L" and -1 or 1)
+  elseif editing and (act=="L" or act=="R" or act=="UP" or act=="DN") then
+    adjust(fields[focus],(act=="L" or act=="UP") and -1 or 1)
     if watch then edit(true) end
   elseif act=="UP" or act=="DN" or act=="L" or act=="R" then
     edit(false)
