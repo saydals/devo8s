@@ -230,13 +230,16 @@ local function drawPage()
       value = config.readChannelPct(cfg.bars[i]).."%"
     end
     lcd.drawFilledRectangle(10,y,126,26,alert and UI.C_RED or UI.C_EDIT)
-    if bank == 1 then
-      lcd.drawFilledRectangle(112,y+3,20,20,config.colorOf(cfg.boxes[i].color))
-      lcd.drawRectangle(112,y+3,20,20,colSel and UI.C_YELLOW or BLACK,colSel and 2 or 1)
-    end
     lcd.drawText(73,y+13,value,CENTER+VCENTER+BOLD+(alert and WHITE or config.colorOf(bank == 1 and cfg.boxes[i].color or 1)))
     if sel then lcd.drawRectangle(9,y-1,128,28,UI.C_YELLOW,2) end
-    lcd.drawText(160,y+13,({"Box ","Bar ","Page "})[bank]..i,VCENTER+WHITE)
+    if bank == 1 then
+      local active = colSel and editing
+      lcd.drawFilledRectangle(160,y,100,26,active and WHITE or UI.C_PANEL)
+      lcd.drawRectangle(160,y,100,26,colSel and UI.C_RED or UI.C_BORDER,colSel and 2 or 1)
+      lcd.drawText(210,y+13,"Box"..i,CENTER+VCENTER+BOLD+config.colorOf(cfg.boxes[i].color))
+    else
+      lcd.drawText(160,y+13,({"Box ","Bar ","Page "})[bank]..i,VCENTER+WHITE)
+    end
     UI.drawButton(267,y,34,26,"<")
     UI.drawButton(301,y,134,26,label,sel,sel and editing)
     UI.drawButton(435,y,34,26,">")
@@ -260,20 +263,24 @@ function M.run(act,t)
       saveCurrentCfg()
       return drawPage()
     else
+      local handled=false
       if bank == 1 then
         for i=1,6 do
-          if UI.hitTest(t,112,83+(i-1)*29+3,20,20) then
-            focus,editing = 5+(i-1)*2,false
-            cycleColor(i,1)
-            return drawPage()
+          if UI.hitTest(t,160,83+(i-1)*29,100,26) then
+            local target=5+(i-1)*2
+            if focus~=target then editing=false end
+            focus,act,handled=target,"ENT",true
+            break
           end
         end
       end
-      local row,action = UI.rowTap(t,83,29,26,n)
-      if not row then return drawPage() end
-      if focus ~= (bank == 1 and (4+(row-1)*2) or (row + 3)) then editing = false end
-      focus,act = (bank == 1 and (4+(row-1)*2) or (row + 3)), action
-      arrow = act == "L" or act == "R"
+      if not handled then
+        local row,action = UI.rowTap(t,83,29,26,n)
+        if not row then return drawPage() end
+        if focus ~= (bank == 1 and (4+(row-1)*2) or (row + 3)) then editing = false end
+        focus,act = (bank == 1 and (4+(row-1)*2) or (row + 3)), action
+        arrow = act == "L" or act == "R"
+      end
     end
   end
   if act == "EXT" then
@@ -286,13 +293,10 @@ function M.run(act,t)
     elseif focus == total then
       editing = false
       saveCurrentCfg()
-    elseif bank == 1 and focus > 3 and focus < total and focus % 2 == 1 then
-      cycleColor(math.floor((focus-5)/2)+1,1)
     else
       editing = not editing
     end
-  elseif (act == "L" or act == "R") and (editing or arrow
-      or (bank == 1 and focus > 3 and focus < total and focus % 2 == 1)) then
+  elseif (act == "L" or act == "R") and (editing or arrow) then
     local delta = act == "L" and -1 or 1
     if bank == 1 then
       local row = math.floor((focus-4)/2)+1
