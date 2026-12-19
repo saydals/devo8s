@@ -31,6 +31,7 @@ local PRESETS = {
   { kind = "telem", id = "VSpd",  label = "Vario"       },
   { kind = "telem", id = "Alt",   label = "Altitude"    },
   { kind = "telem", id = "Sats",  label = "Gsta"        },
+  { kind = "telem", id = "GSpd",  label = "Gspd"        },
   { kind = "telem", id = "ASpd",  label = "Air Speed"   },
   { kind = "telem", id = "Hspd",  label = "Main RPM"    },
   { kind = "telem", id = "Tmp1",  label = "TEMP1"       },
@@ -51,6 +52,18 @@ local V4_PRESETS = {
   {kind="telem",id="TSpd"},
 }
 for ch=1,16 do V4_PRESETS[#V4_PRESETS+1]={kind="ch",id=ch} end
+
+-- v5 saves stored indices before Gspd was added.
+local V5_PRESETS = {
+  {kind="none",id=0},{kind="timer",id=1},{kind="timer",id=2},
+  {kind="telem",id="1RSS"},{kind="telem",id="RQly"},{kind="telem",id="RSNR"},
+  {kind="telem",id="ANT"},{kind="telem",id="TPWR"},{kind="telem",id="TRSS"},
+  {kind="telem",id="TQly"},{kind="telem",id="TSNR"},{kind="telem",id="RxBt"},
+  {kind="telem",id="FM"},{kind="telem",id="VSpd"},{kind="telem",id="Alt"},
+  {kind="telem",id="Sats"},{kind="telem",id="ASpd"},{kind="telem",id="Hspd"},
+  {kind="telem",id="Tmp1"},{kind="telem",id="TSpd"},
+}
+for ch=1,16 do V5_PRESETS[#V5_PRESETS+1]={kind="ch",id=ch} end
 
 -- v3 saves stored indices into the previous list below. Decode by
 -- (kind,id) like the v2 list; dropped items fall back to the defaults.
@@ -108,14 +121,15 @@ function M.read(telemetry)
   if not values[15] and values[7]==2 and values[8]==1 and values[9]==3 and values[10]==4 then
     values[7],values[8]=1,2
   end
-  local defaults={21,22,23,24,2,12} -- CH1, CH2, CH3, CH4, Timer 1, Volt
+  local defaults={22,23,24,25,2,12} -- CH1, CH2, CH3, CH4, Timer 1, Volt
   for i=1,6 do
     local box
-    if values[15]==5 then
+    if values[15]==6 then
       box=PRESETS[values[i]]
     else
-      local oldList=values[15]==4 and V4_PRESETS
-        or (values[15]==3 and V3_PRESETS or OLD_PRESETS)
+      local oldList=values[15]==5 and V5_PRESETS
+        or (values[15]==4 and V4_PRESETS
+        or (values[15]==3 and V3_PRESETS or OLD_PRESETS))
       local old=values[i] and oldList[values[i]]
       if old then
         for _,p in ipairs(PRESETS) do
@@ -144,7 +158,7 @@ local function saveCurrentCfg()
   for i,key in ipairs(quickKeys) do
     for j,id in ipairs(pages) do if id==cfg.quick[key] then values[i+10]=j end end
   end
-  values[15]=5
+  values[15]=6
   io.write(f,table.concat(values,","))
   io.close(f)
   statusMsg="Saved"
