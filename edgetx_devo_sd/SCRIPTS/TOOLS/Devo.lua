@@ -73,7 +73,7 @@ local function dispatch(frame,act,t,event)
   if frame.id=="flight" then
     local target=screen.cfg.quick[act] or quick[act]
     if act=="TAP" and t then target=lcdPage.tap(screen,t) end
-    if target then data.leaveFlight() open(target) else lcdPage.draw(screen,data) end
+    if target then open(target) else lcdPage.draw(screen,data) end
     return
   end
   local custom=frame.page and frame.page.customHeader and frame.page.customHeader()

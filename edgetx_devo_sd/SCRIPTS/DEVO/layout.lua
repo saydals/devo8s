@@ -66,7 +66,9 @@ local function canvas(zone)
     if scale>0 then
       local dx=floor((width-floor(bw*scale/100))/2)
       local dy=floor((height-floor(bh*scale/100))/2)
-      lcd.drawBitmap(b,left+dx,top+dy,scale)
+      local x,y=left+dx,top+dy
+      lcd.drawBitmap(b,x,y,scale)
+      return x,y,floor(bw*scale/100)
     end
   end
   return rect,label,icon
@@ -86,6 +88,52 @@ local function trim(rect,x,y,length,vertical,source)
        value == 0 and ink or (value < 0 and alarm or positive))
 end
 
+local switchNames={"sa","sb","sc","sd"}
+local controlSources={}
+local knobCenter=lcd.RGB(106,244,176)
+local knobAccent=lcd.RGB(101,222,246)
+
+local function readControl(name)
+  local id=controlSources[name]
+  if id==nil then
+    local source=getFieldInfo(name)
+    if not source and (name=="s1" or name=="s2") then
+      source=getFieldInfo("p"..string.sub(name,2))
+    end
+    id=source and source.id or false
+    controlSources[name]=id
+  end
+  if id then
+    local value=getValue(id)
+    if type(value)=="number" then return math.max(-1024,math.min(1024,value)) end
+  end
+end
+
+local function drawKnob(icon,label,x,name)
+  local value=readControl(name)
+  local centered=value and math.abs(value)<=20
+  local imageName,display="knob-gauge-off","--"
+  if value then
+    display=tostring(floor(value*100/1024+0.5))
+    if centered then
+      imageName="knob-gauge-center"
+    else
+      local direction=value<0 and "negative" or "positive"
+      local level=math.ceil(math.abs(value)*6/1024)
+      imageName="knob-gauge-"..direction.."-"..level
+    end
+  end
+  local left,top,size=icon(x,36,32,36,bitmap(imageName))
+  local color=centered and knobCenter or knobAccent
+  if not left then
+    label(x,36,32,36,display,SMLSIZE,color)
+    return
+  end
+  local width=lcd.sizeText(display,SMLSIZE)
+  local font=width<=size-6 and SMLSIZE or (TINSIZE or SMLSIZE)
+  lcd.drawText(left+floor(size/2),top+floor(size*0.56+0.5),display,CENTER+VCENTER+font+color)
+end
+
 -- Shared edges in the original Devo coordinate system.
 local headerBottom,modeRight,channelTop=32,200,135
 function M.tap(state,touch)
@@ -94,7 +142,6 @@ function M.tap(state,touch)
   if y<headerBottom and x>=95 and x<226 then return "model" end
   if x>=modeRight and y>=headerBottom and y<channelTop then return "setup" end
   if x>=modeRight and y>=channelTop and y<218 then return "monitor" end
-  if x>=145 and x<183 and y>=130 and y<216 then return "timers" end
   if x>=9 and x<122 and y>=41 and y<217 then
     local i=y>=193 and 6 or math.min(5,1+math.floor((y-41)/27))
     local box=state.cfg.boxes[i]
@@ -133,33 +180,23 @@ function M.draw(state,t)
     label(10,y,111,h,value,i == 5 and DBLSIZE or MIDSIZE,alert and WHITE or ink)
   end
 
-  icon(127,38,32,31,bitmap(t.getFlightModeLabel(cfg.fmodeSwitch)))
-  icon(modeRight-32,38,32,31,bitmap("M"..string.sub(t.getFlightModeLabel(cfg.mixSwitch or "sb"),2)))
-  local hold = t.isHoldActive()
-  local running=false
-  label(145,108,36,18,hold and "HLD" or "MIX",SMLSIZE,WHITE)
-  for i=0,2 do
-    local timer = model.getTimer(i)
-    if t.timerRunning(i,timer) then running=true end
-    if timer and i<2 then
-      local y = 132+i*40
-      local time = t.formatTimer(timer.value)
-      if lcd.sizeText(time,SMLSIZE) <= math.floor(z.w*38/320) then
-        label(144,y,38,16,"T"..(i+1),SMLSIZE,WHITE)
-        label(144,y+16,38,20,time,SMLSIZE,WHITE)
-      else
-        local minutes,seconds = string.match(time,"^(.-):(%d+)$")
-        label(144,y,38,18,minutes.."m",SMLSIZE,WHITE)
-        label(144,y+18,38,18,seconds.."s",SMLSIZE,WHITE)
-      end
+  drawKnob(icon,label,127,"s1")
+  drawKnob(icon,label,168,"s2")
+  for i,name in ipairs(switchNames) do
+    local value = readControl(name)
+    local position = value and (value < -512 and "up" or value > 512 and "down" or "mid")
+    local y=77+(i-1)*35
+    if position then
+      icon(149,y,28,32,bitmap("switch-"..string.sub(name,2).."-"..position))
+    else
+      label(149,y,28,32,string.upper(string.sub(name,2)).." ?",SMLSIZE,WHITE)
     end
   end
-  icon(147,76,32,31,bitmap(running and "hold" or "normal"))
   trim(rect,133,75,140,true,"trim-thr")
   trim(rect,183,75,140,true,"trim-ele")
   trim(rect,6,220,125,false,"trim-rud")
   trim(rect,191,220,125,false,"trim-ail")
-  -- Right of M, below the header and above the channel labels.
+  -- Model image sits right of S2 and above the channel labels.
   icon(modeRight,headerBottom,320-modeRight,channelTop-headerBottom,
        modelIcon(state,info.bitmap),6)
   for i=1,4 do

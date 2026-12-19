@@ -1,8 +1,10 @@
 -- EdgeTX retains responsibility for selecting models, RF modules and binding.
 local M={}
-local ui,sel,draft,key,images,chosen
+local ui,sel,draft,key,images,chosen,status
 local keys="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -_"
-function M.init(shared) ui,sel,key=shared,1,1 end
+function M.init(shared)
+  ui,sel,key,status=shared,1,1,nil
+end
 local function keyboard(act,t)
   if act=="EXT" then draft=nil return end
   if act=="L" or act=="R" then key=(key-1+(act=="L" and -1 or 1))%41+1 end
@@ -64,8 +66,8 @@ function M.run(act,t)
   if draft then return keyboard(act,t) end
   if act=="EXT" then return "home" end
   local info=model.getInfo()
-  local rows={{"Model name",info.name}}
-  if dir then rows[2]={"Model icon",info.bitmap~="" and info.bitmap or "None"} end
+  local rows={{"Model Chage","Load"},{"Model name",info.name}}
+  if dir then rows[3]={"Model icon",info.bitmap~="" and info.bitmap or "None"} end
   if act=="UP" or act=="L" then sel=(sel-2)%#rows+1
   elseif act=="DN" or act=="R" then sel=sel%#rows+1 end
   ui.clear()
@@ -75,11 +77,25 @@ function M.run(act,t)
     ui.drawRow(y,42,row[1],row[2] or "",sel==i)
     if (act=="TAP" and ui.hitTest(t,10,y,460,42)) or (act=="ENT" and sel==i) then
       sel=i
-      if i==1 then draft=info.name or "" return keyboard() end
-      if i==2 then loadIcons() return chooseIcon() end
+      if i==1 then
+        if not model.openModelSelect then
+          status="Model selection requires Devo firmware"
+        elseif not model.openModelSelect() then
+          status="Could not open model selection"
+        else
+          status=nil
+        end
+        break
+      elseif i==2 then
+        draft=info.name or ""
+        return keyboard()
+      elseif i==3 then
+        loadIcons()
+        return chooseIcon()
+      end
     end
   end
   lcd.drawText(16,260,info.filename or "",SMLSIZE+WHITE)
-  ui.drawFooter("Current model only")
+  ui.drawFooter(status or "Load opens EdgeTX model selection")
 end
 return M

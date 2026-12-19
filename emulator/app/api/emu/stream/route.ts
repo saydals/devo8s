@@ -12,7 +12,10 @@ export async function GET(request: Request) {
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
+      let closed = false;
+
       const sendFrame = (b64: string, seq: number) => {
+        if (closed) return;
         try {
           controller.enqueue(
             encoder.encode(`id: ${seq}\nevent: frame\ndata: ${b64}\n\n`)
@@ -23,6 +26,7 @@ export async function GET(request: Request) {
       };
 
       const cleanup = () => {
+        closed = true;
         if (keepAlive) {
           clearInterval(keepAlive);
           keepAlive = null;
