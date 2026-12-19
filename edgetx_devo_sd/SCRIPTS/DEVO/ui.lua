@@ -114,7 +114,17 @@ function UI.drawHeader(title, subtitle)
   if subtitle and subtitle ~= "" then
     lcd.drawText(UI.W-86,20,subtitle,RIGHT+VCENTER+SMLSIZE+WHITE)
   end
-  UI.drawButton(UI.W-75,4,70,32,"TELE")
+  -- Top-right box shows the TX battery voltage, like the main page header.
+  -- Tapping it still toggles the channel monitor (see checkHeaderTouch).
+  local batText,batLow="--",false
+  local b=UI.battery
+  if b then
+    batLow=b.low==true
+    if b.value then batText=string.format("%.2fV",b.value/100) end
+  end
+  lcd.drawFilledRectangle(UI.W-75,4,70,32,batLow and UI.C_RED or keyFace)
+  lcd.drawRectangle(UI.W-75,4,70,32,ink,1)
+  lcd.drawText(UI.W-40,20,batText,CENTER+VCENTER+BOLD+(batLow and WHITE or ink))
 end
 
 function UI.checkHeaderTouch(t)

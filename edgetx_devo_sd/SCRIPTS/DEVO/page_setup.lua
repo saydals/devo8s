@@ -66,7 +66,7 @@ function M.run(act,t)
   if draft then return keyboard(act,t) end
   if act=="EXT" then return "home" end
   local info=model.getInfo()
-  local rows={{"Model Chage","Load"},{"Model name",info.name}}
+  local rows={{"Model Change","Load"},{"Model name",info.name}}
   if dir then rows[3]={"Model icon",info.bitmap~="" and info.bitmap or "None"} end
   if act=="UP" or act=="L" then sel=(sel-2)%#rows+1
   elseif act=="DN" or act=="R" then sel=sel%#rows+1 end

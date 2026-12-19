@@ -139,7 +139,7 @@ local headerBottom,modeRight,channelTop=32,200,135
 function M.tap(state,touch)
   local x,y=touch.x*320/state.zone.w,touch.y*240/state.zone.h
   if y<headerBottom and x<48 then return "main" end
-  if y<headerBottom and x>=95 and x<226 then return "model" end
+  if y<headerBottom and x>=95 and x<226 then return "main" end
   if x>=modeRight and y>=headerBottom and y<channelTop then return "setup" end
   if x>=modeRight and y>=channelTop and y<218 then return "monitor" end
   if x>=9 and x<122 and y>=41 and y<217 then
@@ -177,7 +177,10 @@ function M.draw(state,t)
     local _,value,alert = t.readBox(cfg.boxes[i],linked)
     rect(9,y,113,h,alert and alarm or paper)
     rect(9,y,113,h,ink,true)
-    label(10,y,111,h,value,i == 5 and DBLSIZE or MIDSIZE,alert and WHITE or ink)
+    -- A "None" box is left empty, as in the firmware (element skipped).
+    if cfg.boxes[i].kind ~= "none" then
+      label(10,y,111,h,value,i == 5 and DBLSIZE or MIDSIZE,alert and WHITE or ink)
+    end
   end
 
   drawKnob(icon,label,127,"s1")

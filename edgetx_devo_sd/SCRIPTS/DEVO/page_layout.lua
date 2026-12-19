@@ -8,36 +8,49 @@ local UI = nil
 local focus,bank,editing = 4,1,false
 local statusMsg = ""
 
+-- Box sources match the Devo firmware layout picker (_main_config.c):
+-- None, Timer 1-2 (Timer 3-4 are hidden there), the protocol telemetry
+-- sources (Volt/Temp/RPM), then CH1-16 (virtual channels are hidden).
+-- Devo8 has no RTC, so there is no time/date source. EdgeTX CRSF ids:
+-- Volt1=RxBt, Temp1-4=Tmp1-4, RPM1=Hspd (Main RPM), RPM2=TSpd (Tail RPM).
 local PRESETS = {
-  { kind = "ch",    id = 1,      label = "CH1"  },
-  { kind = "ch",    id = 2,      label = "CH2"  },
-  { kind = "ch",    id = 3,      label = "CH3"  },
-  { kind = "ch",    id = 4,      label = "CH4"  },
-  { kind = "ch",    id = 5,      label = "CH5" },
-  { kind = "ch",    id = 6,      label = "CH6" },
-  { kind = "telem", id = "RQly", label = "LQ %"     },
-  { kind = "telem", id = "1RSS", label = "RxRSSI"   },
-  { kind = "telem", id = "TRSS", label = "TxRSSI"   },
-  { kind = "telem", id = "RxBt", label = "RxBt V"   },
-  { kind = "telem", id = "Curr", label = "Curr A"   },
-  { kind = "telem", id = "Hspd", label = "Main RPM" },
+  { kind = "none",  id = 0,      label = "None"     },
   { kind = "timer", id = 1,      label = "Timer 1"  },
   { kind = "timer", id = 2,      label = "Timer 2"  },
+  { kind = "telem", id = "RxBt", label = "RxBt V"   },
+  { kind = "telem", id = "Tmp1", label = "Temp 1"   },
+  { kind = "telem", id = "Tmp2", label = "Temp 2"   },
+  { kind = "telem", id = "Tmp3", label = "Temp 3"   },
+  { kind = "telem", id = "Tmp4", label = "Temp 4"   },
+  { kind = "telem", id = "Hspd", label = "Main RPM" },
+  { kind = "telem", id = "TSpd", label = "Tail RPM" },
 }
+for ch=1,16 do
+  PRESETS[#PRESETS+1] = {kind="ch",id=ch,label="CH"..ch}
+end
+
+-- v2 saves stored preset indices into this older, wider list. Decode them by
+-- (kind,id) so saved boxes keep their meaning; dropped items fall back to
+-- the per-box default below.
+local OLD_PRESETS = {}
+for ch=1,6 do OLD_PRESETS[#OLD_PRESETS+1]={kind="ch",id=ch} end
+for _,id in ipairs({"RQly","1RSS","TRSS","RxBt","Curr","Hspd"}) do
+  OLD_PRESETS[#OLD_PRESETS+1]={kind="telem",id=id}
+end
+OLD_PRESETS[#OLD_PRESETS+1]={kind="timer",id=1}
+OLD_PRESETS[#OLD_PRESETS+1]={kind="timer",id=2}
+for ch=7,16 do OLD_PRESETS[#OLD_PRESETS+1]={kind="ch",id=ch} end
+for _,id in ipairs({"Capa","TPWR","2RSS","FM","TRly","TSpd"}) do
+  OLD_PRESETS[#OLD_PRESETS+1]={kind="telem",id=id}
+end
 
 local cfg = nil
 local quickKeys={"UP","DN","L","R"}
 local quickLabels={"MDL","RTN","Wheel L","Wheel R"}
-local pages={"telemetry","model","setup","monitor","mixer","timers","inputs","trims","tx"}
-local labels={"Telemetry","Model menu","Model","Channels","Mixer","Timers","Inputs","Trims","Tx menu"}
+local pages={"telemetry","main","setup","monitor","mixer","timers","inputs","trims"}
+local labels={"Telemetry","Main menu","Model","Channels","Mixer","Timers","Inputs","Trims"}
 
 local config
-for ch=7,16 do
-  PRESETS[#PRESETS+1] = {kind="ch",id=ch,label="CH"..ch}
-end
-for _,id in ipairs({"Capa","TPWR","2RSS","FM","TRly","TSpd"}) do
-  PRESETS[#PRESETS+1] = {kind="telem",id=id,label=id}
-end
 
 local function findPresetIdx(box)
   if not box then return 1 end
@@ -62,8 +75,21 @@ function M.read(telemetry)
   if not values[15] and values[7]==2 and values[8]==1 and values[9]==3 and values[10]==4 then
     values[7],values[8]=1,2
   end
-  local defaults={1,2,3,4,7,10}
-  for i=1,6 do result.boxes[i]=PRESETS[values[i]] or PRESETS[defaults[i]] end
+  local defaults={11,12,13,14,2,4} -- CH1, CH2, CH3, CH4, Timer 1, RxBt
+  for i=1,6 do
+    local box
+    if values[15]==3 then
+      box=PRESETS[values[i]]
+    else
+      local old=values[i] and OLD_PRESETS[values[i]]
+      if old then
+        for _,p in ipairs(PRESETS) do
+          if p.kind==old.kind and p.id==old.id then box=p break end
+        end
+      end
+    end
+    result.boxes[i]=box or PRESETS[defaults[i]]
+  end
   for i=1,4 do
     local n=values[i+6]
     if n and n>=1 and n<=16 then result.bars[i]=n end
@@ -83,7 +109,7 @@ local function saveCurrentCfg()
   for i,key in ipairs(quickKeys) do
     for j,id in ipairs(pages) do if id==cfg.quick[key] then values[i+10]=j end end
   end
-  values[15]=2
+  values[15]=3
   io.write(f,table.concat(values,","))
   io.close(f)
   statusMsg="Saved"

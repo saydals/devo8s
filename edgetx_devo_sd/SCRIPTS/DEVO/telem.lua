@@ -53,6 +53,7 @@ end
 -- Returns (label, valueText, isAlert)
 function M.readBox(box, linked)
   if not box then return "---", "---", false end
+  if box.kind == "none" then return box.label or "None", "", false end
   if box.kind == "ch" then
     local pct = M.readChannelPct(box.id or 1)
     local out=model.getOutput(box.id-1)
@@ -73,6 +74,8 @@ function M.readBox(box, linked)
     if type(val) == "number" then
       if sensor == "RxBt" or sensor == "VBat" or sensor == "Curr" then
         return box.label or sensor, string.format("%.1f", val)..(sensor == "Curr" and "A" or "V"), false
+      elseif sensor == "Temp" or string.match(sensor, "^Tmp%d*$") then
+        return box.label or sensor, string.format("%dC", math.floor(val + 0.5)), false
       else
         return box.label or sensor, string.format("%d", math.floor(val + 0.5))..((sensor == "RQly" or sensor == "TRly") and "%" or ""), false
       end
