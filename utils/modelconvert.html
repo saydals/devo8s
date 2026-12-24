@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devo8S Model Icon Converter (96×96 8-bit BMP)</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1e232d;
+    --border: #3a4256;
+    --text: #f0f4fb;
+    --muted: #a9b5cc;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --success: #10b981;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 18px; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans KR", "Malgun Gothic", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    font-size: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    padding: 14px 26px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .spec-pill {
+    font-size: 0.85rem;
+    color: var(--muted);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 640px;
+    min-height: 0;
+  }
+  @media (max-width: 1300px) {
+    main { grid-template-columns: minmax(0, 1fr) 520px; }
+  }
+  @media (max-width: 1000px) {
+    body { height: auto; overflow: auto; }
+    main { grid-template-columns: 1fr; }
+  }
+
+  /* Left: Image / Crop Canvas */
+  .left-pane {
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    gap: 12px;
+    min-height: 0;
+    border-right: 1px solid var(--border);
+  }
+  .canvas-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 0.95rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .canvas-toolbar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    color: var(--text);
+  }
+  input[type="checkbox"], input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .canvas-wrap {
+    flex: 1;
+    min-height: 400px;
+    background: #090b0e;
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .canvas-wrap.dragover {
+    border-color: var(--accent);
+    background: #10192b;
+  }
+  #srcCanvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    cursor: crosshair;
+    user-select: none;
+    touch-action: none;
+  }
+  .empty-hint {
+    position: absolute;
+    text-align: center;
+    color: var(--muted);
+    pointer-events: none;
+    padding: 24px;
+    line-height: 1.7;
+    font-size: 1rem;
+  }
+  .empty-hint strong {
+    color: var(--text);
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1.25rem;
+  }
+
+  /* Right: Workspace */
+  .right-pane {
+    background: var(--panel);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+  .card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 0 0 14px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title > span:first-child {
+    color: var(--text);
+    font-size: 1.1rem;
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #2a3142;
+    color: var(--text);
+    padding: 14px 14px;
+    min-height: 52px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  button:hover:not(:disabled) {
+    background: #364058;
+    border-color: #5a6785;
+  }
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+  button.success {
+    background: var(--success);
+    border-color: var(--success);
+    color: #062118;
+    width: 100%;
+    padding: 16px;
+    min-height: 60px;
+    font-size: 1.2rem;
+  }
+  button.success:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 1rem;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    height: 32px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .pct-badge {
+    min-width: 70px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    color: var(--accent);
+    font-size: 1.35rem;
+  }
+
+  .fit-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .fit-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .preview-grid {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .preview-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .preview-box span {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  #preview1x {
+    width: 96px;
+    height: 96px;
+    border: 1px solid var(--border);
+    background: #000;
+    image-rendering: pixelated;
+  }
+  #preview2x {
+    width: 192px;
+    height: 192px;
+    border: 1px solid var(--border);
+    background: #000;
+    image-rendering: pixelated;
+  }
+  .stats {
+    margin-top: 16px;
+    font-size: 0.95rem;
+    color: var(--muted);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats b { color: var(--text); font-weight: 700; }
+
+  /* Guide table */
+  table.guide {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+  }
+  table.guide th, table.guide td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  table.guide th {
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  table.guide tr.clickable {
+    cursor: pointer;
+  }
+  table.guide tr.clickable:hover td {
+    background: rgba(59, 130, 246, 0.2);
+  }
+  table.guide td:last-child {
+    text-align: right;
+    font-weight: 700;
+    color: #93c5fd;
+  }
+  .subnote {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+  .left-pane .card { flex: none; }
+  table.guide thead { display: none; }
+  table.guide, table.guide tbody { display: block; width: 100%; }
+  table.guide tbody { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  table.guide tr.clickable {
+    display: flex; flex-direction: column; gap: 2px;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: #2a3142; padding: 10px 14px;
+  }
+  table.guide tr.clickable:hover { background: #364058; border-color: #5a6785; }
+  table.guide td { border: 0 !important; padding: 0 !important; text-align: left !important; }
+  table.guide td:first-child { font-weight: 700; }
+  table.guide tr.clickable:hover td { background: transparent; }
+  .left-pane .card-title { margin-bottom: 10px; }
+  .mode-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; }
+  .mode-badge { font-size:0.95rem; font-weight:700; padding:6px 12px; border-radius:999px;
+    background:#2a3142; border:1px solid var(--border); color:var(--muted); }
+  .mode-badge.on { background:rgba(16,185,129,0.15); border-color:var(--success); color:#6ee7b7; }
+  button.small { min-height:40px; padding:8px 16px; font-size:0.95rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Devo8S Model Icon Converter</h1>
+  <span class="spec-pill">96×96 · 8-bit Indexed BMP (BI_RGB) · RGB565 · Wu+OKLab K-Means · Adaptive Stucki</span>
+</header>
+
+<main>
+  <!-- Left: Image Loader & Crop Box -->
+  <section class="left-pane">
+    <div class="canvas-toolbar">
+      <span id="srcInfo">이미지를 열어주세요 (JPG / PNG / BMP)</span>
+      <div style="display:flex; gap:12px; align-items:center;">
+        <label title="선택 영역을 1:1 정사각형으로 고정">
+          <input type="checkbox" id="chkSquare" checked>
+          1:1 정사각형 선택
+        </label>
+        <span id="selInfo">선택 영역: 없음</span>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="dropZone">
+      <canvas id="srcCanvas"></canvas>
+      <div class="empty-hint" id="emptyHint">
+        <strong>여기에 이미지를 드래그하거나 오른쪽 [Open]을 누르세요</strong>
+        지원 형식: JPG, PNG, BMP<br>
+        이미지 위에 마우스로 네모 박스를 그린 뒤 [Crop]을 누르면 잘라냅니다.
+      </div>
+    </div>
+
+    <!-- Guide -->
+    <div class="card">
+      <div class="card-title">
+        <span>권장 디더링 강도 안내</span>
+        <span style="font-weight:400;">클릭 시 즉시 적용</span>
+      </div>
+      <table class="guide">
+        <thead>
+          <tr><th>이미지 종류</th><th style="text-align:right;">권장 디더링 강도 시작값</th></tr>
+        </thead>
+        <tbody>
+          <tr class="clickable" data-val="100"><td>풍경 사진</td><td>100%</td></tr>
+          <tr class="clickable" data-val="85"><td>인물 사진</td><td>70~100%</td></tr>
+          <tr class="clickable" data-val="90"><td>그라데이션 배경</td><td>80~100%</td></tr>
+          <tr class="clickable" data-val="60"><td>게임 그래픽</td><td>40~80%</td></tr>
+          <tr class="clickable" data-val="20"><td>계기판 및 GUI</td><td>0~30%</td></tr>
+          <tr class="clickable" data-val="0"><td>아이콘 및 글자</td><td>0%</td></tr>
+        </tbody>
+      </table>
+      <div class="subnote">
+        고유 RGB565 색상이 256색 이하인 경우 팔레트가 무손실이므로 디더링 없이 원본 색상을 그대로 보존합니다.
+      </div>
+    </div>
+  </section>
+
+  <!-- Right: Workspace (Open / Crop / Dithering / Export + Guide) -->
+  <aside class="right-pane">
+    <!-- 1. Open / Crop / Reset -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. Open &amp; Crop</span>
+        <span id="fileNameLabel" style="font-weight:400;"></span>
+      </div>
+      <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp,image/jpeg,image/png,image/bmp" hidden>
+      <div class="btn-row">
+        <button id="btnOpen" class="primary">Open</button>
+        <button id="btnCrop" disabled>Crop</button>
+        <button id="btnReset" disabled>원본 복원</button>
+      </div>
+      <div class="fit-row">
+        <label><input type="radio" name="fitMode" value="contain" checked> 비율 유지 (96×96 여백)</label>
+        <label><input type="radio" name="fitMode" value="cover"> 꽉 채우기 (중앙 크롭)</label>
+      </div>
+    </div>
+
+    <!-- 2. Dithering & 96x96 Preview -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. Dithering &amp; 96×96 Preview</span>
+        <span id="procTime" style="font-weight:400;"></span>
+      </div>
+      <div class="slider-row">
+        <span style="font-size:1rem; color:var(--muted); font-weight:700;">강도</span>
+        <input type="range" id="ditherSlider" min="0" max="100" value="85" step="1">
+        <span class="pct-badge" id="ditherPct">85%</span>
+      </div>
+      <div class="mode-row">
+        <span id="modeBadge" class="mode-badge">원본 표시 중 · 슬라이더/권장 버튼을 누르면 변환</span>
+        <button id="btnOrig" class="small" disabled>원본 보기</button>
+      </div>
+      <div class="preview-grid">
+        <div class="preview-box">
+          <canvas id="preview1x" width="96" height="96"></canvas>
+          <span>실제 크기 (96×96)</span>
+        </div>
+        <div class="preview-box">
+          <canvas id="preview2x" width="192" height="192"></canvas>
+          <span>2× 확대 미리보기</span>
+        </div>
+      </div>
+      <div class="stats" id="statsBox">
+        <div>고유 RGB565: <b id="stUniq">-</b></div>
+        <div>팔레트: <b id="stPal">-</b></div>
+        <div>OKLab RMSE: <b id="stRmse">-</b></div>
+        <div>출력 크기: <b id="stSize">10,294 B</b></div>
+      </div>
+    </div>
+
+    <!-- 3. Export -->
+    <div class="card">
+      <div class="card-title"><span>3. Export (8-bit BI_RGB BMP)</span></div>
+      <button id="btnExport" class="success" disabled>Export 96×96 BMP</button>
+    </div>
+
+  </aside>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const OUT_W = 96;
+  const OUT_H = 96;
+
+  // ---------- DOM ----------
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const emptyHint = document.getElementById('emptyHint');
+  const srcCanvas = document.getElementById('srcCanvas');
+  const srcCtx = srcCanvas.getContext('2d');
+  const chkSquare = document.getElementById('chkSquare');
+  const srcInfo = document.getElementById('srcInfo');
+  const selInfo = document.getElementById('selInfo');
+  const fileNameLabel = document.getElementById('fileNameLabel');
+
+  const btnOpen = document.getElementById('btnOpen');
+  const btnCrop = document.getElementById('btnCrop');
+  const btnReset = document.getElementById('btnReset');
+  const btnExport = document.getElementById('btnExport');
+  const btnOrig = document.getElementById('btnOrig');
+  const modeBadge = document.getElementById('modeBadge');
+
+  const ditherSlider = document.getElementById('ditherSlider');
+  const ditherPct = document.getElementById('ditherPct');
+  const preview1x = document.getElementById('preview1x');
+  const p1Ctx = preview1x.getContext('2d');
+  const preview2x = document.getElementById('preview2x');
+  const p2Ctx = preview2x.getContext('2d');
+  p2Ctx.imageSmoothingEnabled = false;
+
+  const stUniq = document.getElementById('stUniq');
+  const stPal = document.getElementById('stPal');
+  const stRmse = document.getElementById('stRmse');
+  const stSize = document.getElementById('stSize');
+  const procTime = document.getElementById('procTime');
+
+  // Offscreen canvas holding the active (original or cropped) full-res image
+  const workCanvas = document.createElement('canvas');
+  const workCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+  const origCanvas = document.createElement('canvas');
+  const origCtx = origCanvas.getContext('2d', { willReadFrequently: true });
+  const out96Canvas = document.createElement('canvas');
+  out96Canvas.width = OUT_W;
+  out96Canvas.height = OUT_H;
+  const out96Ctx = out96Canvas.getContext('2d', { willReadFrequently: true });
+
+  let baseFileName = 'model_icon';
+  let hasImage = false;
+  let converted = false; // false: show original 96x96 / true: show quantized+dithered
+
+  // Selection rectangle in workCanvas pixel coordinates
+  let sel = null; // { x, y, w, h }
+  let dragStart = null;
+
+  // Cached 96x96 quantization state so slider dragging only re-runs dithering
+  let cached96 = null; // { rgb: Uint8Array(96*96*3), palR, palG, palB, palN, uniq565, edge }
+  let lastIndices = null; // Uint8Array(96*96)
+
+  // ---------- RGB565 & OKLab ----------
+  const srgbToLin = new Float32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const c = i / 255;
+    srgbToLin[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+
+  function linToSrgb(x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    return x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
+  }
+
+  function snap5(v) {
+    v = v < 0 ? 0 : (v > 255 ? 255 : v);
+    const q = ((v * 31 + 127) / 255) | 0;
+    return (q << 3) | (q >> 2);
+  }
+  function snap6(v) {
+    v = v < 0 ? 0 : (v > 255 ? 255 : v);
+    const q = ((v * 63 + 127) / 255) | 0;
+    return (q << 2) | (q >> 4);
+  }
+  function rgbTo565(r, g, b) {
+    const r5 = ((r * 31 + 127) / 255) | 0;
+    const g6 = ((g * 63 + 127) / 255) | 0;
+    const b5 = ((b * 31 + 127) / 255) | 0;
+    return (r5 << 11) | (g6 << 5) | b5;
+  }
+  function rgb565ToR(c) { const q = (c >> 11) & 31; return (q << 3) | (q >> 2); }
+  function rgb565ToG(c) { const q = (c >> 5) & 63; return (q << 2) | (q >> 4); }
+  function rgb565ToB(c) { const q = c & 31; return (q << 3) | (q >> 2); }
+
+  function rgbToOklabArr(r, g, b, out, idx) {
+    const lr = srgbToLin[r], lg = srgbToLin[g], lb = srgbToLin[b];
+    const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+    const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+    const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+    const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+    out[idx]     = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_;
+    out[idx + 1] = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_;
+    out[idx + 2] = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_;
+  }
+
+  function rgbfToOklab(r, g, b) {
+    const cr = (r < 0 ? 0 : (r > 255 ? 255 : r)) / 255;
+    const cg = (g < 0 ? 0 : (g > 255 ? 255 : g)) / 255;
+    const cb = (b < 0 ? 0 : (b > 255 ? 255 : b)) / 255;
+    const lr = cr <= 0.04045 ? cr / 12.92 : Math.pow((cr + 0.055) / 1.055, 2.4);
+    const lg = cg <= 0.04045 ? cg / 12.92 : Math.pow((cg + 0.055) / 1.055, 2.4);
+    const lb = cb <= 0.04045 ? cb / 12.92 : Math.pow((cb + 0.055) / 1.055, 2.4);
+    const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+    const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+    const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+    const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+    return [
+      0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+      1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+      0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_,
+    ];
+  }
+
+  function oklabToRgb565(L, a, b) {
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+    const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+    const lr = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+    const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+    const lb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+    return [
+      snap5(Math.round(linToSrgb(lr) * 255)),
+      snap6(Math.round(linToSrgb(lg) * 255)),
+      snap5(Math.round(linToSrgb(lb) * 255)),
+    ];
+  }
+
+  // ---------- Wu's 3D Quantizer ----------
+  const WU_N = 33;
+  const WU_SZ = WU_N * WU_N * WU_N;
+  const wuIdx = (r, g, b) => (r * WU_N + g) * WU_N + b;
+
+  function buildPalette(rgb, n) {
+    const hist565 = new Uint32Array(65536);
+    for (let i = 0; i < n; i++) {
+      hist565[rgbTo565(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2])]++;
+    }
+    let uniq = 0;
+    for (let c = 0; c < 65536; c++) if (hist565[c]) uniq++;
+
+    const palR = new Uint8Array(256);
+    const palG = new Uint8Array(256);
+    const palB = new Uint8Array(256);
+
+    if (uniq <= 256) {
+      let idx = 0;
+      for (let c = 0; c < 65536; c++) {
+        if (hist565[c]) {
+          palR[idx] = rgb565ToR(c);
+          palG[idx] = rgb565ToG(c);
+          palB[idx] = rgb565ToB(c);
+          idx++;
+        }
+      }
+      return { palR, palG, palB, palN: idx, uniq565: uniq };
+    }
+
+    // Wu histogram
+    const wt = new Int32Array(WU_SZ);
+    const mr = new Int32Array(WU_SZ);
+    const mg = new Int32Array(WU_SZ);
+    const mb = new Int32Array(WU_SZ);
+    const m2 = new Float64Array(WU_SZ);
+
+    for (let i = 0; i < n; i++) {
+      const r = rgb[i * 3], g = rgb[i * 3 + 1], b = rgb[i * 3 + 2];
+      const idx = wuIdx((r >> 3) + 1, (g >> 3) + 1, (b >> 3) + 1);
+      wt[idx]++;
+      mr[idx] += r;
+      mg[idx] += g;
+      mb[idx] += b;
+      m2[idx] += r * r + g * g + b * b;
+    }
+
+    const areaWt = new Int32Array(WU_N);
+    const areaR = new Int32Array(WU_N);
+    const areaG = new Int32Array(WU_N);
+    const areaB = new Int32Array(WU_N);
+    const area2 = new Float64Array(WU_N);
+
+    for (let r = 1; r < WU_N; r++) {
+      areaWt.fill(0); areaR.fill(0); areaG.fill(0); areaB.fill(0); area2.fill(0);
+      for (let g = 1; g < WU_N; g++) {
+        let lWt = 0, lR = 0, lG = 0, lB = 0, l2 = 0;
+        for (let b = 1; b < WU_N; b++) {
+          const cur = wuIdx(r, g, b);
+          const prev = wuIdx(r - 1, g, b);
+          lWt += wt[cur]; lR += mr[cur]; lG += mg[cur]; lB += mb[cur]; l2 += m2[cur];
+          areaWt[b] += lWt; areaR[b] += lR; areaG[b] += lG; areaB[b] += lB; area2[b] += l2;
+          wt[cur] = wt[prev] + areaWt[b];
+          mr[cur] = mr[prev] + areaR[b];
+          mg[cur] = mg[prev] + areaG[b];
+          mb[cur] = mb[prev] + areaB[b];
+          m2[cur] = m2[prev] + area2[b];
+        }
+      }
+    }
+
+    const vol = (c, m) => (
+      m[wuIdx(c.r1, c.g1, c.b1)] - m[wuIdx(c.r1, c.g1, c.b0)]
+    - m[wuIdx(c.r1, c.g0, c.b1)] + m[wuIdx(c.r1, c.g0, c.b0)]
+    - m[wuIdx(c.r0, c.g1, c.b1)] + m[wuIdx(c.r0, c.g1, c.b0)]
+    + m[wuIdx(c.r0, c.g0, c.b1)] - m[wuIdx(c.r0, c.g0, c.b0)]
+    );
+    const bottom = (c, dir, m) => {
+      if (dir === 0) return -m[wuIdx(c.r0, c.g1, c.b1)] + m[wuIdx(c.r0, c.g1, c.b0)] + m[wuIdx(c.r0, c.g0, c.b1)] - m[wuIdx(c.r0, c.g0, c.b0)];
+      if (dir === 1) return -m[wuIdx(c.r1, c.g0, c.b1)] + m[wuIdx(c.r1, c.g0, c.b0)] + m[wuIdx(c.r0, c.g0, c.b1)] - m[wuIdx(c.r0, c.g0, c.b0)];
+      return -m[wuIdx(c.r1, c.g1, c.b0)] + m[wuIdx(c.r1, c.g0, c.b0)] + m[wuIdx(c.r0, c.g1, c.b0)] - m[wuIdx(c.r0, c.g0, c.b0)];
+    };
+    const top = (c, dir, pos, m) => {
+      if (dir === 0) return m[wuIdx(pos, c.g1, c.b1)] - m[wuIdx(pos, c.g1, c.b0)] - m[wuIdx(pos, c.g0, c.b1)] + m[wuIdx(pos, c.g0, c.b0)];
+      if (dir === 1) return m[wuIdx(c.r1, pos, c.b1)] - m[wuIdx(c.r1, pos, c.b0)] - m[wuIdx(c.r0, pos, c.b1)] + m[wuIdx(c.r0, pos, c.b0)];
+      return m[wuIdx(c.r1, c.g1, pos)] - m[wuIdx(c.r1, c.g0, pos)] - m[wuIdx(c.r0, c.g1, pos)] + m[wuIdx(c.r0, c.g0, pos)];
+    };
+    const variance = (c) => {
+      const dr = vol(c, mr), dg = vol(c, mg), db = vol(c, mb), w = vol(c, wt);
+      if (w <= 0) return 0;
+      return vol(c, m2) - (dr * dr + dg * dg + db * db) / w;
+    };
+    const maximize = (c, dir, first, last, wholeR, wholeG, wholeB, wholeW) => {
+      const bR = bottom(c, dir, mr), bG = bottom(c, dir, mg), bB = bottom(c, dir, mb), bW = bottom(c, dir, wt);
+      let maxv = 0, cut = -1;
+      for (let i = first; i < last; i++) {
+        const hR = bR + top(c, dir, i, mr);
+        const hG = bG + top(c, dir, i, mg);
+        const hB = bB + top(c, dir, i, mb);
+        const hW = bW + top(c, dir, i, wt);
+        if (hW === 0) continue;
+        let temp = (hR * hR + hG * hG + hB * hB) / hW;
+        const rR = wholeR - hR, rG = wholeG - hG, rB = wholeB - hB, rW = wholeW - hW;
+        if (rW === 0) continue;
+        temp += (rR * rR + rG * rG + rB * rB) / rW;
+        if (temp > maxv) { maxv = temp; cut = i; }
+      }
+      return { maxv, cut };
+    };
+    const cutBox = (s1, s2) => {
+      const wR = vol(s1, mr), wG = vol(s1, mg), wB = vol(s1, mb), wW = vol(s1, wt);
+      const rRes = maximize(s1, 0, s1.r0 + 1, s1.r1, wR, wG, wB, wW);
+      const gRes = maximize(s1, 1, s1.g0 + 1, s1.g1, wR, wG, wB, wW);
+      const bRes = maximize(s1, 2, s1.b0 + 1, s1.b1, wR, wG, wB, wW);
+      let dir, cut;
+      if (rRes.maxv >= gRes.maxv && rRes.maxv >= bRes.maxv) { dir = 0; cut = rRes.cut; }
+      else if (gRes.maxv >= rRes.maxv && gRes.maxv >= bRes.maxv) { dir = 1; cut = gRes.cut; }
+      else { dir = 2; cut = bRes.cut; }
+      if (cut < 0) return false;
+      s2.r1 = s1.r1; s2.g1 = s1.g1; s2.b1 = s1.b1;
+      if (dir === 0) { s2.r0 = s1.r1 = cut; s2.g0 = s1.g0; s2.b0 = s1.b0; }
+      else if (dir === 1) { s2.g0 = s1.g1 = cut; s2.r0 = s1.r0; s2.b0 = s1.b0; }
+      else { s2.b0 = s1.b1 = cut; s2.r0 = s1.r0; s2.g0 = s1.g0; }
+      s1.vol = (s1.r1 - s1.r0) * (s1.g1 - s1.g0) * (s1.b1 - s1.b0);
+      s2.vol = (s2.r1 - s2.r0) * (s2.g1 - s2.g0) * (s2.b1 - s2.b0);
+      return true;
+    };
+
+    const cube = Array.from({ length: 256 }, () => ({ r0:0, r1:0, g0:0, g1:0, b0:0, b1:0, vol:0 }));
+    const vv = new Float64Array(256);
+    cube[0] = { r0: 0, r1: 32, g0: 0, g1: 32, b0: 0, b1: 32, vol: 32 * 32 * 32 };
+    let K = 256, next = 0;
+    for (let i = 1; i < K; i++) {
+      if (cutBox(cube[next], cube[i])) {
+        vv[next] = cube[next].vol > 1 ? variance(cube[next]) : 0;
+        vv[i] = cube[i].vol > 1 ? variance(cube[i]) : 0;
+      } else {
+        vv[next] = 0;
+        i--;
+      }
+      next = 0;
+      let temp = vv[0];
+      for (let k = 1; k <= i; k++) {
+        if (vv[k] > temp) { temp = vv[k]; next = k; }
+      }
+      if (temp <= 0) { K = i + 1; break; }
+    }
+
+    const used565 = new Uint8Array(65536);
+    let palN = 0;
+    for (let k = 0; k < K && palN < 256; k++) {
+      const w = vol(cube[k], wt);
+      if (w <= 0) continue;
+      const r = ((vol(cube[k], mr) + (w >> 1)) / w) | 0;
+      const g = ((vol(cube[k], mg) + (w >> 1)) / w) | 0;
+      const b = ((vol(cube[k], mb) + (w >> 1)) / w) | 0;
+      const c565 = rgbTo565(r, g, b);
+      if (!used565[c565]) {
+        used565[c565] = 1;
+        palR[palN] = rgb565ToR(c565);
+        palG[palN] = rgb565ToG(c565);
+        palB[palN] = rgb565ToB(c565);
+        palN++;
+      }
+    }
+
+    // Build weighted unique RGB565 table for OKLab K-Means
+    const eC565 = new Uint16Array(uniq);
+    const eR = new Uint8Array(uniq);
+    const eG = new Uint8Array(uniq);
+    const eB = new Uint8Array(uniq);
+    const eLab = new Float32Array(uniq * 3);
+    const eCnt = new Uint32Array(uniq);
+    let ei = 0;
+    for (let c = 0; c < 65536; c++) {
+      if (hist565[c]) {
+        const rr = rgb565ToR(c), gg = rgb565ToG(c), bb = rgb565ToB(c);
+        eC565[ei] = c;
+        eR[ei] = rr; eG[ei] = gg; eB[ei] = bb;
+        rgbToOklabArr(rr, gg, bb, eLab, ei * 3);
+        eCnt[ei] = hist565[c];
+        ei++;
+      }
+    }
+
+    const palLab = new Float32Array(256 * 3);
+    for (let i = 0; i < palN; i++) rgbToOklabArr(palR[i], palG[i], palB[i], palLab, i * 3);
+
+    while (palN < 256) {
+      let bestErr = -1, bestE = -1;
+      for (let i = 0; i < uniq; i++) {
+        if (used565[eC565[i]]) continue;
+        const L = eLab[i * 3], a = eLab[i * 3 + 1], b = eLab[i * 3 + 2];
+        let md = 1e30;
+        for (let j = 0; j < palN; j++) {
+          const dL = L - palLab[j * 3], da = a - palLab[j * 3 + 1], db = b - palLab[j * 3 + 2];
+          const d = dL * dL + da * da + db * db;
+          if (d < md) md = d;
+        }
+        const err = md * eCnt[i];
+        if (err > bestErr) { bestErr = err; bestE = i; }
+      }
+      if (bestE < 0) break;
+      used565[eC565[bestE]] = 1;
+      palR[palN] = eR[bestE]; palG[palN] = eG[bestE]; palB[palN] = eB[bestE];
+      palLab[palN * 3] = eLab[bestE * 3];
+      palLab[palN * 3 + 1] = eLab[bestE * 3 + 1];
+      palLab[palN * 3 + 2] = eLab[bestE * 3 + 2];
+      palN++;
+    }
+
+    // OKLab K-Means refinement with RGB565 constraint
+    const assign = new Int32Array(uniq);
+    const sumL = new Float64Array(256);
+    const sumA = new Float64Array(256);
+    const sumB = new Float64Array(256);
+    const sumW = new Float64Array(256);
+
+    for (let iter = 0; iter < 12; iter++) {
+      sumL.fill(0); sumA.fill(0); sumB.fill(0); sumW.fill(0);
+      for (let i = 0; i < uniq; i++) {
+        const L = eLab[i * 3], a = eLab[i * 3 + 1], b = eLab[i * 3 + 2];
+        let md = 1e30, best = 0;
+        for (let j = 0; j < palN; j++) {
+          const dL = L - palLab[j * 3], da = a - palLab[j * 3 + 1], db = b - palLab[j * 3 + 2];
+          const d = dL * dL + da * da + db * db;
+          if (d < md) { md = d; best = j; }
+        }
+        assign[i] = best;
+        const w = eCnt[i];
+        sumL[best] += L * w; sumA[best] += a * w; sumB[best] += b * w; sumW[best] += w;
+      }
+
+      let changed = 0;
+      used565.fill(0);
+      const empties = [];
+      for (let j = 0; j < palN; j++) {
+        if (sumW[j] <= 0) { empties.push(j); continue; }
+        const [sr, sg, sb] = oklabToRgb565(sumL[j] / sumW[j], sumA[j] / sumW[j], sumB[j] / sumW[j]);
+        const c565 = rgbTo565(sr, sg, sb);
+        if (used565[c565]) { empties.push(j); continue; }
+        used565[c565] = 1;
+        if (sr !== palR[j] || sg !== palG[j] || sb !== palB[j]) {
+          palR[j] = sr; palG[j] = sg; palB[j] = sb;
+          rgbToOklabArr(sr, sg, sb, palLab, j * 3);
+          changed++;
+        }
+      }
+      for (let e = 0; e < empties.length; e++) {
+        const j = empties[e];
+        let bestErr = -1, bestIdx = -1;
+        for (let i = 0; i < uniq; i++) {
+          if (used565[eC565[i]]) continue;
+          const k = assign[i];
+          const dL = eLab[i * 3] - palLab[k * 3];
+          const da = eLab[i * 3 + 1] - palLab[k * 3 + 1];
+          const db = eLab[i * 3 + 2] - palLab[k * 3 + 2];
+          const err = (dL * dL + da * da + db * db) * eCnt[i];
+          if (err > bestErr) { bestErr = err; bestIdx = i; }
+        }
+        if (bestIdx >= 0) {
+          used565[eC565[bestIdx]] = 1;
+          palR[j] = eR[bestIdx]; palG[j] = eG[bestIdx]; palB[j] = eB[bestIdx];
+          palLab[j * 3] = eLab[bestIdx * 3];
+          palLab[j * 3 + 1] = eLab[bestIdx * 3 + 1];
+          palLab[j * 3 + 2] = eLab[bestIdx * 3 + 2];
+          changed++;
+        }
+      }
+      if (changed === 0) break;
+    }
+
+    return { palR, palG, palB, palN, uniq565: uniq };
+  }
+
+  // ---------- OKLab Sobel Edge Map ----------
+  function computeEdgeMap(rgb, w, h) {
+    const n = w * h;
+    const lab = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) rgbToOklabArr(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2], lab, i * 3);
+    const edge = new Float32Array(n);
+    for (let y = 0; y < h; y++) {
+      const y0 = y > 0 ? y - 1 : 0;
+      const y2 = y + 1 < h ? y + 1 : h - 1;
+      for (let x = 0; x < w; x++) {
+        const x0 = x > 0 ? x - 1 : 0;
+        const x2 = x + 1 < w ? x + 1 : w - 1;
+        const i00 = (y0 * w + x0) * 3, i01 = (y0 * w + x) * 3, i02 = (y0 * w + x2) * 3;
+        const i10 = (y  * w + x0) * 3,                        i12 = (y  * w + x2) * 3;
+        const i20 = (y2 * w + x0) * 3, i21 = (y2 * w + x) * 3, i22 = (y2 * w + x2) * 3;
+
+        const gxL = (-lab[i00] + lab[i02] - 2 * lab[i10] + 2 * lab[i12] - lab[i20] + lab[i22]) * 0.25;
+        const gyL = (-lab[i00] - 2 * lab[i01] - lab[i02] + lab[i20] + 2 * lab[i21] + lab[i22]) * 0.25;
+        const gxA = (-lab[i00+1] + lab[i02+1] - 2 * lab[i10+1] + 2 * lab[i12+1] - lab[i20+1] + lab[i22+1]) * 0.25;
+        const gyA = (-lab[i00+1] - 2 * lab[i01+1] - lab[i02+1] + lab[i20+1] + 2 * lab[i21+1] + lab[i22+1]) * 0.25;
+        const gxB = (-lab[i00+2] + lab[i02+2] - 2 * lab[i10+2] + 2 * lab[i12+2] - lab[i20+2] + lab[i22+2]) * 0.25;
+        const gyB = (-lab[i00+2] - 2 * lab[i01+2] - lab[i02+2] + lab[i20+2] + 2 * lab[i21+2] + lab[i22+2]) * 0.25;
+
+        edge[y * w + x] = Math.sqrt(gxL*gxL + gyL*gyL + gxA*gxA + gyA*gyA + gxB*gxB + gyB*gyB);
+      }
+    }
+    return edge;
+  }
+
+  // ---------- Adaptive Serpentine Stucki Dithering ----------
+  const ST_DX = [1, 2, -2, -1, 0, 1, 2, -2, -1, 0, 1, 2];
+  const ST_DY = [0, 0,  1,  1, 1, 1, 1,  2,  2, 2, 2, 2];
+  const ST_WT = [8/42, 4/42, 2/42, 4/42, 8/42, 4/42, 2/42, 1/42, 2/42, 4/42, 2/42, 1/42];
+
+  function ditherStucki(state, strength) {
+    const { rgb, palR, palG, palB, palN, edge } = state;
+    const w = OUT_W, h = OUT_H, n = w * h;
+    const palLab = new Float32Array(palN * 3);
+    for (let i = 0; i < palN; i++) rgbToOklabArr(palR[i], palG[i], palB[i], palLab, i * 3);
+
+    const bufR = new Float32Array(n);
+    const bufG = new Float32Array(n);
+    const bufB = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      bufR[i] = rgb[i * 3];
+      bufG[i] = rgb[i * 3 + 1];
+      bufB[i] = rgb[i * 3 + 2];
+    }
+
+    const outIdx = new Uint8Array(n);
+    for (let y = 0; y < h; y++) {
+      const rev = (y & 1) !== 0;
+      const xStart = rev ? w - 1 : 0;
+      const xEnd = rev ? -1 : w;
+      const xStep = rev ? -1 : 1;
+
+      for (let x = xStart; x !== xEnd; x += xStep) {
+        const idx = y * w + x;
+        let r = bufR[idx], g = bufG[idx], b = bufB[idx];
+        r = r < 0 ? 0 : (r > 255 ? 255 : r);
+        g = g < 0 ? 0 : (g > 255 ? 255 : g);
+        b = b < 0 ? 0 : (b > 255 ? 255 : b);
+
+        const [L, a, lb] = rgbfToOklab(r, g, b);
+        let bestD = 1e30, bestI = 0;
+        for (let j = 0; j < palN; j++) {
+          const dL = L - palLab[j * 3], da = a - palLab[j * 3 + 1], db = lb - palLab[j * 3 + 2];
+          const d = dL * dL + da * da + db * db;
+          if (d < bestD) { bestD = d; bestI = j; }
+        }
+        outIdx[idx] = bestI;
+
+        if (strength <= 0) continue;
+        const e = edge[idx];
+        let t = (e - 0.05) / (0.25 - 0.05);
+        t = t < 0 ? 0 : (t > 1 ? 1 : t);
+        const smooth = t * t * (3 - 2 * t);
+        const scale = strength * (1 - 0.85 * smooth);
+
+        let er = (r - palR[bestI]) * scale;
+        let eg = (g - palG[bestI]) * scale;
+        let eb = (b - palB[bestI]) * scale;
+        er = er > 64 ? 64 : (er < -64 ? -64 : er);
+        eg = eg > 64 ? 64 : (eg < -64 ? -64 : eg);
+        eb = eb > 64 ? 64 : (eb < -64 ? -64 : eb);
+
+        for (let k = 0; k < 12; k++) {
+          const nx = x + ST_DX[k] * xStep;
+          const ny = y + ST_DY[k];
+          if (nx >= 0 && nx < w && ny < h) {
+            const nidx = ny * w + nx;
+            const wk = ST_WT[k];
+            bufR[nidx] += er * wk;
+            bufG[nidx] += eg * wk;
+            bufB[nidx] += eb * wk;
+          }
+        }
+      }
+    }
+    return outIdx;
+  }
+
+  // ---------- 8-bit BI_RGB BMP Encoder (4-byte row aligned) ----------
+  function encodeBmp8(w, h, palR, palG, palB, indices) {
+    const stride = (w + 3) & ~3;
+    const imgSize = stride * h;
+    const offBits = 14 + 40 + 256 * 4;
+    const buf = new Uint8Array(offBits + imgSize);
+    const dv = new DataView(buf.buffer);
+
+    // BITMAPFILEHEADER
+    buf[0] = 0x42; buf[1] = 0x4d; // 'BM'
+    dv.setUint32(2, buf.length, true);
+    dv.setUint32(10, offBits, true);
+
+    // BITMAPINFOHEADER
+    dv.setUint32(14, 40, true);
+    dv.setInt32(18, w, true);
+    dv.setInt32(22, h, true); // bottom-up
+    dv.setUint16(26, 1, true);
+    dv.setUint16(28, 8, true);
+    dv.setUint32(30, 0, true); // BI_RGB
+    dv.setUint32(34, imgSize, true);
+    dv.setInt32(38, 2835, true);
+    dv.setInt32(42, 2835, true);
+    dv.setUint32(46, 256, true);
+    dv.setUint32(50, 256, true);
+
+    // 256-entry RGBQUAD (BGRX), RGB565-constrained
+    for (let i = 0; i < 256; i++) {
+      const c565 = rgbTo565(palR[i], palG[i], palB[i]);
+      const p = 54 + i * 4;
+      buf[p]     = rgb565ToB(c565);
+      buf[p + 1] = rgb565ToG(c565);
+      buf[p + 2] = rgb565ToR(c565);
+      buf[p + 3] = 0;
+    }
+
+    // Pixel rows bottom-up
+    for (let y = 0; y < h; y++) {
+      const srcRow = (h - 1 - y) * w;
+      const dstOff = offBits + y * stride;
+      buf.set(indices.subarray(srcRow, srcRow + w), dstOff);
+    }
+    return buf;
+  }
+
+  // ---------- Image Pipeline & Preview ----------
+  // Large sources are halved step by step first so photos don't alias when shrunk to 96px.
+  function resampleToOut(sx, sy, sw, sh, dx, dy, dw, dh) {
+    let cur = workCanvas, cx = sx, cy = sy, cw = sw, ch = sh;
+    while (cw > dw * 2 || ch > dh * 2) {
+      const nw = cw > dw * 2 ? Math.ceil(cw / 2) : Math.ceil(cw);
+      const nh = ch > dh * 2 ? Math.ceil(ch / 2) : Math.ceil(ch);
+      const tmp = document.createElement('canvas');
+      tmp.width = nw; tmp.height = nh;
+      const tctx = tmp.getContext('2d');
+      tctx.imageSmoothingEnabled = true;
+      tctx.imageSmoothingQuality = 'high';
+      tctx.drawImage(cur, cx, cy, cw, ch, 0, 0, nw, nh);
+      cur = tmp; cx = 0; cy = 0; cw = nw; ch = nh;
+    }
+    out96Ctx.drawImage(cur, cx, cy, cw, ch, dx, dy, dw, dh);
+  }
+
+  function rebuild96AndPalette() {
+    if (!hasImage) return;
+    const t0 = performance.now();
+    const fitMode = document.querySelector('input[name="fitMode"]:checked').value;
+    const sw = workCanvas.width, sh = workCanvas.height;
+
+    out96Ctx.fillStyle = '#000000';
+    out96Ctx.fillRect(0, 0, OUT_W, OUT_H);
+    out96Ctx.imageSmoothingEnabled = true;
+    out96Ctx.imageSmoothingQuality = 'high';
+
+    if (fitMode === 'contain') {
+      const scale = Math.min(OUT_W / sw, OUT_H / sh);
+      const dw = Math.max(1, Math.round(sw * scale));
+      const dh = Math.max(1, Math.round(sh * scale));
+      const dx = Math.floor((OUT_W - dw) / 2);
+      const dy = Math.floor((OUT_H - dh) / 2);
+      resampleToOut(0, 0, sw, sh, dx, dy, dw, dh);
+    } else {
+      const scale = Math.max(OUT_W / sw, OUT_H / sh);
+      const cw = OUT_W / scale;
+      const ch = OUT_H / scale;
+      const sx = (sw - cw) / 2;
+      const sy = (sh - ch) / 2;
+      resampleToOut(sx, sy, cw, ch, 0, 0, OUT_W, OUT_H);
+    }
+
+    const imgData = out96Ctx.getImageData(0, 0, OUT_W, OUT_H).data;
+    const n = OUT_W * OUT_H;
+    const rgb = new Uint8Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      rgb[i * 3]     = imgData[i * 4];
+      rgb[i * 3 + 1] = imgData[i * 4 + 1];
+      rgb[i * 3 + 2] = imgData[i * 4 + 2];
+    }
+
+    const pal = buildPalette(rgb, n);
+    const edge = computeEdgeMap(rgb, OUT_W, OUT_H);
+    cached96 = { rgb, ...pal, edge };
+    renderPreview(t0);
+  }
+
+  function setMode(isConverted) {
+    converted = isConverted;
+    modeBadge.textContent = isConverted ? '변환 결과 표시 중' : '원본 표시 중 · 슬라이더/권장 버튼을 누르면 변환';
+    modeBadge.classList.toggle('on', isConverted);
+    btnOrig.disabled = !isConverted;
+  }
+
+  function renderPreview(t0 = performance.now()) {
+    if (converted) renderDitherPreview(t0);
+    else renderOriginalPreview(t0);
+  }
+
+  function renderOriginalPreview(tStart = performance.now()) {
+    if (!cached96) return;
+    setMode(false);
+    lastIndices = null;
+    p1Ctx.clearRect(0, 0, OUT_W, OUT_H);
+    p1Ctx.drawImage(out96Canvas, 0, 0);
+    p2Ctx.imageSmoothingEnabled = false;
+    p2Ctx.clearRect(0, 0, 192, 192);
+    p2Ctx.drawImage(preview1x, 0, 0, 192, 192);
+    stUniq.textContent = cached96.uniq565.toLocaleString();
+    stPal.textContent = '-';
+    stRmse.textContent = '-';
+    stSize.textContent = `${(14 + 40 + 1024 + ((OUT_W + 3) & ~3) * OUT_H).toLocaleString()} B`;
+    procTime.textContent = `${Math.round(performance.now() - tStart)} ms`;
+    btnExport.disabled = false;
+  }
+
+  // Coalesce rapid slider events into one render per frame
+  let rafPending = false;
+  function requestConvert() {
+    if (!cached96) return;
+    setMode(true);
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => { rafPending = false; renderDitherPreview(); });
+  }
+
+  function renderDitherPreview(tStart = performance.now()) {
+    if (!cached96) return;
+    setMode(true);
+    const pct = Number(ditherSlider.value);
+    const effStrength = cached96.uniq565 <= 256 ? 0 : pct / 100;
+    const indices = ditherStucki(cached96, effStrength);
+    lastIndices = indices;
+
+    const { rgb, palR, palG, palB, palN, uniq565 } = cached96;
+    const n = OUT_W * OUT_H;
+    const outImg = p1Ctx.createImageData(OUT_W, OUT_H);
+    const d = outImg.data;
+    const origLab = new Float32Array(3);
+    const quantLab = new Float32Array(3);
+    let mse = 0;
+
+    for (let i = 0; i < n; i++) {
+      const pi = indices[i];
+      const r = palR[pi], g = palG[pi], b = palB[pi];
+      d[i * 4]     = r;
+      d[i * 4 + 1] = g;
+      d[i * 4 + 2] = b;
+      d[i * 4 + 3] = 255;
+
+      rgbToOklabArr(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2], origLab, 0);
+      rgbToOklabArr(r, g, b, quantLab, 0);
+      const dL = origLab[0] - quantLab[0];
+      const da = origLab[1] - quantLab[1];
+      const db = origLab[2] - quantLab[2];
+      mse += dL * dL + da * da + db * db;
+    }
+
+    p1Ctx.putImageData(outImg, 0, 0);
+    p2Ctx.imageSmoothingEnabled = false;
+    p2Ctx.clearRect(0, 0, 192, 192);
+    p2Ctx.drawImage(preview1x, 0, 0, 192, 192);
+
+    stUniq.textContent = uniq565.toLocaleString();
+    stPal.textContent = `${palN} / 256` + (uniq565 <= 256 ? ' (무손실)' : '');
+    stRmse.textContent = Math.sqrt(mse / n).toFixed(4);
+    stSize.textContent = `${(14 + 40 + 1024 + ((OUT_W + 3) & ~3) * OUT_H).toLocaleString()} B`;
+    procTime.textContent = `${Math.round(performance.now() - tStart)} ms`;
+    btnExport.disabled = false;
+  }
+
+  // ---------- Left Canvas Rendering & Crop Box Interaction ----------
+  function drawLeftCanvas() {
+    if (!hasImage) return;
+    if (srcCanvas.width !== workCanvas.width) srcCanvas.width = workCanvas.width;
+    if (srcCanvas.height !== workCanvas.height) srcCanvas.height = workCanvas.height;
+    srcCtx.clearRect(0, 0, srcCanvas.width, srcCanvas.height);
+    srcCtx.drawImage(workCanvas, 0, 0);
+
+    if (sel && sel.w > 1 && sel.h > 1) {
+      srcCtx.save();
+      srcCtx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+      srcCtx.beginPath();
+      srcCtx.rect(0, 0, srcCanvas.width, srcCanvas.height);
+      srcCtx.rect(sel.x, sel.y, sel.w, sel.h);
+      srcCtx.fill('evenodd');
+
+      srcCtx.strokeStyle = '#3b82f6';
+      srcCtx.lineWidth = Math.max(1.5, Math.min(srcCanvas.width, srcCanvas.height) / 250);
+      srcCtx.strokeRect(sel.x, sel.y, sel.w, sel.h);
+
+      srcCtx.setLineDash([6, 4]);
+      srcCtx.strokeStyle = '#ffffff';
+      srcCtx.strokeRect(sel.x, sel.y, sel.w, sel.h);
+      srcCtx.restore();
+
+      selInfo.textContent = `선택 영역: ${sel.w}×${sel.h} px`;
+      btnCrop.disabled = false;
+    } else {
+      selInfo.textContent = '선택 영역: 없음 (드래그하여 지정)';
+      btnCrop.disabled = true;
+    }
+  }
+
+  function clientToCanvas(e) {
+    const rect = srcCanvas.getBoundingClientRect();
+    const x = Math.round(((e.clientX - rect.left) / rect.width) * srcCanvas.width);
+    const y = Math.round(((e.clientY - rect.top) / rect.height) * srcCanvas.height);
+    return {
+      x: Math.max(0, Math.min(srcCanvas.width, x)),
+      y: Math.max(0, Math.min(srcCanvas.height, y)),
+    };
+  }
+
+  srcCanvas.addEventListener('pointerdown', (e) => {
+    if (!hasImage || e.button !== 0) return;
+    srcCanvas.setPointerCapture(e.pointerId);
+    dragStart = clientToCanvas(e);
+    sel = { x: dragStart.x, y: dragStart.y, w: 0, h: 0 };
+    drawLeftCanvas();
+  });
+
+  srcCanvas.addEventListener('pointermove', (e) => {
+    if (!dragStart) return;
+    const pt = clientToCanvas(e);
+    let dx = pt.x - dragStart.x;
+    let dy = pt.y - dragStart.y;
+
+    if (chkSquare.checked) {
+      const side = Math.max(Math.abs(dx), Math.abs(dy));
+      const maxW = dx >= 0 ? (srcCanvas.width - dragStart.x) : dragStart.x;
+      const maxH = dy >= 0 ? (srcCanvas.height - dragStart.y) : dragStart.y;
+      const clamped = Math.min(side, maxW, maxH);
+      dx = (dx >= 0 ? 1 : -1) * clamped;
+      dy = (dy >= 0 ? 1 : -1) * clamped;
+    }
+
+    sel = {
+      x: dx >= 0 ? dragStart.x : dragStart.x + dx,
+      y: dy >= 0 ? dragStart.y : dragStart.y + dy,
+      w: Math.abs(dx),
+      h: Math.abs(dy),
+    };
+    drawLeftCanvas();
+  });
+
+  function endDrag() {
+    if (!dragStart) return;
+    dragStart = null;
+    if (!sel || sel.w < 4 || sel.h < 4) sel = null;
+    drawLeftCanvas();
+  }
+  srcCanvas.addEventListener('pointerup', endDrag);
+  srcCanvas.addEventListener('pointercancel', endDrag);
+
+  // ---------- Load File (JPG / PNG / BMP) ----------
+  function loadFile(file) {
+    if (!file) return;
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const okType = ['jpg', 'jpeg', 'png', 'bmp'].includes(ext) ||
+                   ['image/jpeg', 'image/png', 'image/bmp'].includes(file.type);
+    if (!okType) {
+      alert('JPG, PNG, BMP 이미지 파일만 지원합니다.');
+      return;
+    }
+
+    baseFileName = file.name.replace(/\.[^.]+$/, '') || 'model_icon';
+    fileNameLabel.textContent = file.name;
+
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      origCanvas.width = img.naturalWidth;
+      origCanvas.height = img.naturalHeight;
+      origCtx.drawImage(img, 0, 0);
+
+      workCanvas.width = img.naturalWidth;
+      workCanvas.height = img.naturalHeight;
+      workCtx.drawImage(img, 0, 0);
+
+      hasImage = true;
+      converted = false;
+      sel = null;
+      emptyHint.style.display = 'none';
+      btnReset.disabled = false;
+      srcInfo.textContent = `원본: ${img.naturalWidth}×${img.naturalHeight} px`;
+      drawLeftCanvas();
+      rebuild96AndPalette();
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      alert('이미지를 불러올 수 없습니다.');
+    };
+    img.src = url;
+  }
+
+  // ---------- Button & Control Handlers ----------
+  btnOpen.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) loadFile(e.target.files[0]);
+    fileInput.value = '';
+  });
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+  });
+
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.target.closest && !e.target.closest('#dropZone') && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+  });
+
+  btnCrop.addEventListener('click', () => {
+    if (!hasImage || !sel || sel.w < 4 || sel.h < 4) return;
+    const tmp = document.createElement('canvas');
+    tmp.width = sel.w;
+    tmp.height = sel.h;
+    tmp.getContext('2d').drawImage(workCanvas, sel.x, sel.y, sel.w, sel.h, 0, 0, sel.w, sel.h);
+
+    workCanvas.width = sel.w;
+    workCanvas.height = sel.h;
+    workCtx.drawImage(tmp, 0, 0);
+
+    sel = null;
+    srcInfo.textContent = `작업 크기: ${workCanvas.width}×${workCanvas.height} px`;
+    drawLeftCanvas();
+    rebuild96AndPalette();
+  });
+
+  btnReset.addEventListener('click', () => {
+    if (!hasImage) return;
+    workCanvas.width = origCanvas.width;
+    workCanvas.height = origCanvas.height;
+    workCtx.drawImage(origCanvas, 0, 0);
+    sel = null;
+    srcInfo.textContent = `원본: ${workCanvas.width}×${workCanvas.height} px`;
+    drawLeftCanvas();
+    rebuild96AndPalette();
+  });
+
+  document.querySelectorAll('input[name="fitMode"]').forEach((r) => {
+    r.addEventListener('change', () => rebuild96AndPalette());
+  });
+
+  ditherSlider.addEventListener('input', () => {
+    ditherPct.textContent = `${ditherSlider.value}%`;
+    requestConvert();
+  });
+  // clicking the slider without changing its value should also convert
+  ditherSlider.addEventListener('change', requestConvert);
+
+  btnOrig.addEventListener('click', () => renderOriginalPreview());
+
+  document.querySelectorAll('table.guide tr.clickable').forEach((row) => {
+    row.addEventListener('click', () => {
+      ditherSlider.value = row.dataset.val;
+      ditherPct.textContent = `${ditherSlider.value}%`;
+      requestConvert();
+    });
+  });
+
+  btnExport.addEventListener('click', () => {
+    if (!cached96) return;
+    if (!converted || !lastIndices) renderDitherPreview();
+    const bmpBytes = encodeBmp8(OUT_W, OUT_H, cached96.palR, cached96.palG, cached96.palB, lastIndices);
+    const blob = new Blob([bmpBytes], { type: 'image/bmp' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${baseFileName}.bmp`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+})();
+</script>
+</body>
+</html>

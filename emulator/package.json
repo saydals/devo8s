@@ -1,0 +1,23 @@
+{
+  "name": "devo8s-emulator",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:native": "make -C native -j4",
+    "dev": "next dev -p 3000",
+    "build": "npm run build:native && next build",
+    "start": "next start -p 3000"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "5.9.3"
+  }
+}

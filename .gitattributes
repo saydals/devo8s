@@ -1,0 +1,12 @@
+* text eol=lf
+src/libopencm3/scripts/* eol=lf
+*.pl eol=lf
+*.py eol=lf
+*.ini eol=lf
+*.luac binary
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.JPG binary
+src/fs/language/* eol=lf

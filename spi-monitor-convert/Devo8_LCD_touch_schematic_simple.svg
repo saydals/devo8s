@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1860" viewBox="0 0 1500 1860" font-family="Noto Sans CJK KR, DejaVu Sans, sans-serif" xmlns:c2pa="http://c2pa.org/manifest"><rect width="1500" height="1860" fill="#fff"/>
+<text x="40" y="42" font-size="36" fill="#222" text-anchor="start" dominant-baseline="central" font-weight="bold">Devo8  STM32F103VCT6  →  LCD + 터치 J2 (14핀)</text>
+<text x="40" y="90" font-size="21" fill="#666" text-anchor="start" dominant-baseline="central" font-weight="normal">빨강 실선 부품 = 필수    회색 점선 부품 = 권장    보라 = SPI1 공용선(같은 이름끼리 연결)</text>
+<text x="165" y="128" font-size="24" fill="#222" text-anchor="middle" dominant-baseline="central" font-weight="bold">STM32 핀</text>
+<text x="1300" y="128" font-size="24" fill="#222" text-anchor="middle" dominant-baseline="central" font-weight="bold">J2</text>
+<rect x="1150" y="148" width="300" height="1254" rx="12" fill="#f5f5f5" stroke="#222" stroke-width="3"/>
+<text x="1200" y="1343" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">1</text>
+<rect x="1218" y="1342" width="36" height="36" rx="0" fill="#fff" stroke="#c00000" stroke-width="5"/>
+<text x="1272" y="1360" font-size="26" fill="#c00000" text-anchor="start" dominant-baseline="central" font-weight="bold">VCC</text>
+<text x="1200" y="1253" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">2</text>
+<circle cx="1236" cy="1270" r="18" fill="#fff" stroke="#222" stroke-width="5"/>
+<text x="1272" y="1270" font-size="26" fill="#222" text-anchor="start" dominant-baseline="central" font-weight="bold">GND</text>
+<text x="1200" y="1163" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">3</text>
+<circle cx="1236" cy="1180" r="18" fill="#fff" stroke="#0a58ca" stroke-width="5"/>
+<text x="1272" y="1180" font-size="26" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">CS</text>
+<text x="1200" y="1073" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">4</text>
+<circle cx="1236" cy="1090" r="18" fill="#fff" stroke="#0a58ca" stroke-width="5"/>
+<text x="1272" y="1090" font-size="26" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">RESET</text>
+<text x="1200" y="983" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">5</text>
+<circle cx="1236" cy="1000" r="18" fill="#fff" stroke="#0a58ca" stroke-width="5"/>
+<text x="1272" y="1000" font-size="26" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">D/C</text>
+<text x="1200" y="893" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">6</text>
+<circle cx="1236" cy="910" r="18" fill="#fff" stroke="#0a58ca" stroke-width="5"/>
+<text x="1272" y="910" font-size="26" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">SDI(MOSI)</text>
+<text x="1200" y="803" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">7</text>
+<circle cx="1236" cy="820" r="18" fill="#fff" stroke="#0a58ca" stroke-width="5"/>
+<text x="1272" y="820" font-size="26" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">SCK</text>
+<text x="1200" y="713" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">8</text>
+<circle cx="1236" cy="730" r="18" fill="#fff" stroke="#0a58ca" stroke-width="5"/>
+<text x="1272" y="730" font-size="26" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">LED</text>
+<text x="1200" y="623" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">9</text>
+<circle cx="1236" cy="640" r="18" fill="#fff" stroke="#0a58ca" stroke-width="5"/>
+<text x="1272" y="640" font-size="26" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">SDO(MISO)</text>
+<text x="1200" y="533" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">10</text>
+<circle cx="1236" cy="550" r="18" fill="#fff" stroke="#0a7a3f" stroke-width="5"/>
+<text x="1272" y="550" font-size="26" fill="#0a7a3f" text-anchor="start" dominant-baseline="central" font-weight="bold">T_CLK</text>
+<text x="1200" y="443" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">11</text>
+<circle cx="1236" cy="460" r="18" fill="#fff" stroke="#0a7a3f" stroke-width="5"/>
+<text x="1272" y="460" font-size="26" fill="#0a7a3f" text-anchor="start" dominant-baseline="central" font-weight="bold">T_CS</text>
+<text x="1200" y="353" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">12</text>
+<circle cx="1236" cy="370" r="18" fill="#fff" stroke="#0a7a3f" stroke-width="5"/>
+<text x="1272" y="370" font-size="26" fill="#0a7a3f" text-anchor="start" dominant-baseline="central" font-weight="bold">T_DIN</text>
+<text x="1200" y="263" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">13</text>
+<circle cx="1236" cy="280" r="18" fill="#fff" stroke="#0a7a3f" stroke-width="5"/>
+<text x="1272" y="280" font-size="26" fill="#0a7a3f" text-anchor="start" dominant-baseline="central" font-weight="bold">T_DO</text>
+<text x="1200" y="173" font-size="21" fill="#222" text-anchor="end" dominant-baseline="central" font-weight="normal">14</text>
+<circle cx="1236" cy="190" r="18" fill="#fff" stroke="#0a7a3f" stroke-width="5"/>
+<text x="1272" y="190" font-size="26" fill="#0a7a3f" text-anchor="start" dominant-baseline="central" font-weight="bold">T_IRQ</text>
+<rect x="40" y="163" width="250" height="54" rx="8" fill="#fff" stroke="#0a7a3f" stroke-width="3"/>
+<text x="56" y="190" font-size="25" fill="#0a7a3f" text-anchor="start" dominant-baseline="central" font-weight="bold">PB5</text>
+<text x="276" y="190" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">91번</text>
+<polyline points="290,190 1218,190" fill="none" stroke="#0a7a3f" stroke-width="4"/>
+<circle cx="480" cy="190" r="7" fill="#0a7a3f"/>
+<polyline points="480,190 480,138" fill="none" stroke="#666" stroke-width="3"/>
+<rect x="470" y="148" width="20" height="30" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<polyline points="464,138 496,138" fill="none" stroke="#c00000" stroke-width="4"/>
+<text x="458" y="138" font-size="16" fill="#c00000" text-anchor="end" dominant-baseline="central" font-weight="normal">3.3V</text>
+<text x="500" y="163" font-size="19" fill="#666" text-anchor="start" dominant-baseline="central" font-weight="normal">10k</text>
+<circle cx="900" cy="190" r="7" fill="#666"/>
+<polyline points="900,190 900,210" fill="none" stroke="#666" stroke-width="3"/>
+<polyline points="884,210 916,210" fill="none" stroke="#666" stroke-width="4"/>
+<polyline points="884,219 916,219" fill="none" stroke="#666" stroke-width="4"/>
+<polyline points="900,219 900,230" fill="none" stroke="#666" stroke-width="3"/>
+<polyline points="882,230 918,230" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="889,237 911,237" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="896,244 904,244" fill="none" stroke="#222" stroke-width="3"/>
+<text x="924" y="218" font-size="19" fill="#666" text-anchor="start" dominant-baseline="central" font-weight="normal">1nF</text>
+<rect x="40" y="253" width="250" height="54" rx="8" fill="#fff" stroke="#7a2fd0" stroke-width="3"/>
+<text x="56" y="280" font-size="25" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="bold">PA6 MISO</text>
+<text x="276" y="280" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">31번</text>
+<polyline points="290,280 1218,280" fill="none" stroke="#7a2fd0" stroke-width="4"/>
+<circle cx="480" cy="280" r="7" fill="#7a2fd0"/>
+<polyline points="480,280 480,228" fill="none" stroke="#666" stroke-width="3"/>
+<rect x="470" y="238" width="20" height="30" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<polyline points="464,228 496,228" fill="none" stroke="#c00000" stroke-width="4"/>
+<text x="458" y="228" font-size="16" fill="#c00000" text-anchor="end" dominant-baseline="central" font-weight="normal">3.3V</text>
+<text x="500" y="253" font-size="19" fill="#666" text-anchor="start" dominant-baseline="central" font-weight="normal">22k</text>
+<rect x="682" y="267" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="720" y="252" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">220Ω</text>
+<rect x="40" y="343" width="250" height="54" rx="8" fill="#fff" stroke="#7a2fd0" stroke-width="3"/>
+<text x="56" y="370" font-size="25" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="bold">PA7 MOSI</text>
+<text x="276" y="370" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">32번</text>
+<polyline points="290,370 1218,370" fill="none" stroke="#7a2fd0" stroke-width="4"/>
+<rect x="682" y="357" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="720" y="342" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">33Ω</text>
+<rect x="40" y="433" width="250" height="54" rx="8" fill="#fff" stroke="#0a7a3f" stroke-width="3"/>
+<text x="56" y="460" font-size="25" fill="#0a7a3f" text-anchor="start" dominant-baseline="central" font-weight="bold">PB0</text>
+<text x="276" y="460" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">35번</text>
+<polyline points="290,460 1218,460" fill="none" stroke="#0a7a3f" stroke-width="4"/>
+<circle cx="480" cy="460" r="7" fill="#0a7a3f"/>
+<polyline points="480,460 480,408" fill="none" stroke="#c00000" stroke-width="3"/>
+<rect x="470" y="418" width="20" height="30" rx="4" fill="#fff" stroke="#c00000" stroke-width="3"/>
+<polyline points="464,408 496,408" fill="none" stroke="#c00000" stroke-width="4"/>
+<text x="458" y="408" font-size="16" fill="#c00000" text-anchor="end" dominant-baseline="central" font-weight="normal">3.3V</text>
+<text x="500" y="433" font-size="19" fill="#c00000" text-anchor="start" dominant-baseline="central" font-weight="bold">10k</text>
+<rect x="682" y="447" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="720" y="432" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">22Ω</text>
+<rect x="40" y="523" width="250" height="54" rx="8" fill="#fff" stroke="#7a2fd0" stroke-width="3"/>
+<text x="56" y="550" font-size="25" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="bold">PA5 SCK</text>
+<text x="276" y="550" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">30번</text>
+<polyline points="290,550 1218,550" fill="none" stroke="#7a2fd0" stroke-width="4"/>
+<rect x="682" y="537" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="720" y="522" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">47Ω</text>
+<rect x="40" y="613" width="250" height="54" rx="8" fill="#fff" stroke="#7a2fd0" stroke-width="3"/>
+<text x="56" y="640" font-size="25" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="bold">PA6 MISO</text>
+<text x="276" y="640" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">31번</text>
+<polyline points="290,640 1218,640" fill="none" stroke="#7a2fd0" stroke-width="4" stroke-dasharray="10 8"/>
+<rect x="682" y="627" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="720" y="612" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">220Ω</text>
+<text x="920" y="620" font-size="19" fill="#666" text-anchor="start" dominant-baseline="central" font-weight="normal">선택: 안 이어도 됨</text>
+<rect x="40" y="703" width="250" height="54" rx="8" fill="#fff" stroke="#0a58ca" stroke-width="3"/>
+<text x="56" y="730" font-size="25" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">PB1</text>
+<text x="276" y="730" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">36번</text>
+<polyline points="290,730 1218,730" fill="none" stroke="#0a58ca" stroke-width="4"/>
+<rect x="520" y="704" width="400" height="52" rx="8" fill="#fff0f0" stroke="#c00000" stroke-width="3"/>
+<text x="720" y="730" font-size="22" fill="#c00000" text-anchor="middle" dominant-baseline="central" font-weight="bold">백라이트 버퍼  → 아래 A</text>
+<rect x="40" y="793" width="250" height="54" rx="8" fill="#fff" stroke="#7a2fd0" stroke-width="3"/>
+<text x="56" y="820" font-size="25" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="bold">PA5 SCK</text>
+<text x="276" y="820" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">30번</text>
+<polyline points="290,820 1218,820" fill="none" stroke="#7a2fd0" stroke-width="4"/>
+<rect x="682" y="807" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="720" y="792" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">22~33Ω</text>
+<rect x="40" y="883" width="250" height="54" rx="8" fill="#fff" stroke="#7a2fd0" stroke-width="3"/>
+<text x="56" y="910" font-size="25" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="bold">PA7 MOSI</text>
+<text x="276" y="910" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">32번</text>
+<polyline points="290,910 1218,910" fill="none" stroke="#7a2fd0" stroke-width="4"/>
+<rect x="682" y="897" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="720" y="882" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">22~33Ω</text>
+<rect x="40" y="973" width="250" height="54" rx="8" fill="#fff" stroke="#0a58ca" stroke-width="3"/>
+<text x="56" y="1000" font-size="25" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">PC5</text>
+<text x="276" y="1000" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">34번</text>
+<polyline points="290,1000 1218,1000" fill="none" stroke="#0a58ca" stroke-width="4"/>
+<rect x="682" y="987" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="720" y="972" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">22Ω</text>
+<rect x="40" y="1063" width="250" height="54" rx="8" fill="#fff" stroke="#0a58ca" stroke-width="3"/>
+<text x="56" y="1090" font-size="25" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">PA15</text>
+<text x="276" y="1090" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">77번</text>
+<polyline points="290,1090 1218,1090" fill="none" stroke="#0a58ca" stroke-width="4"/>
+<circle cx="480" cy="1090" r="7" fill="#0a58ca"/>
+<polyline points="480,1090 480,1038" fill="none" stroke="#c00000" stroke-width="3"/>
+<rect x="470" y="1048" width="20" height="30" rx="4" fill="#fff" stroke="#c00000" stroke-width="3"/>
+<polyline points="464,1038 496,1038" fill="none" stroke="#c00000" stroke-width="4"/>
+<text x="458" y="1038" font-size="16" fill="#c00000" text-anchor="end" dominant-baseline="central" font-weight="normal">3.3V</text>
+<text x="500" y="1063" font-size="19" fill="#c00000" text-anchor="start" dominant-baseline="central" font-weight="bold">10k</text>
+<rect x="682" y="1077" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="720" y="1062" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">100Ω</text>
+<circle cx="900" cy="1090" r="7" fill="#666"/>
+<polyline points="900,1090 900,1110" fill="none" stroke="#666" stroke-width="3"/>
+<polyline points="884,1110 916,1110" fill="none" stroke="#666" stroke-width="4"/>
+<polyline points="884,1119 916,1119" fill="none" stroke="#666" stroke-width="4"/>
+<polyline points="900,1119 900,1130" fill="none" stroke="#666" stroke-width="3"/>
+<polyline points="882,1130 918,1130" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="889,1137 911,1137" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="896,1144 904,1144" fill="none" stroke="#222" stroke-width="3"/>
+<text x="924" y="1118" font-size="19" fill="#666" text-anchor="start" dominant-baseline="central" font-weight="normal">1nF</text>
+<rect x="40" y="1153" width="250" height="54" rx="8" fill="#fff" stroke="#0a58ca" stroke-width="3"/>
+<text x="56" y="1180" font-size="25" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">PD3</text>
+<text x="276" y="1180" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">84번</text>
+<polyline points="290,1180 1218,1180" fill="none" stroke="#0a58ca" stroke-width="4"/>
+<circle cx="480" cy="1180" r="7" fill="#0a58ca"/>
+<polyline points="480,1180 480,1128" fill="none" stroke="#c00000" stroke-width="3"/>
+<rect x="470" y="1138" width="20" height="30" rx="4" fill="#fff" stroke="#c00000" stroke-width="3"/>
+<polyline points="464,1128 496,1128" fill="none" stroke="#c00000" stroke-width="4"/>
+<text x="458" y="1128" font-size="16" fill="#c00000" text-anchor="end" dominant-baseline="central" font-weight="normal">3.3V</text>
+<text x="500" y="1153" font-size="19" fill="#c00000" text-anchor="start" dominant-baseline="central" font-weight="bold">10k</text>
+<rect x="682" y="1167" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="720" y="1152" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">22Ω</text>
+<rect x="40" y="1243" width="250" height="54" rx="8" fill="#fff" stroke="#222" stroke-width="3"/>
+<text x="56" y="1270" font-size="25" fill="#222" text-anchor="start" dominant-baseline="central" font-weight="bold">GND</text>
+<text x="276" y="1270" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal"></text>
+<polyline points="290,1270 1218,1270" fill="none" stroke="#222" stroke-width="4"/>
+<rect x="40" y="1333" width="250" height="54" rx="8" fill="#fff" stroke="#c00000" stroke-width="3"/>
+<text x="56" y="1360" font-size="25" fill="#c00000" text-anchor="start" dominant-baseline="central" font-weight="bold">3.3V</text>
+<text x="276" y="1360" font-size="18" fill="#666" text-anchor="end" dominant-baseline="central" font-weight="normal">전원</text>
+<polyline points="290,1360 1218,1360" fill="none" stroke="#c00000" stroke-width="4"/>
+<rect x="482" y="1347" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="520" y="1332" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">비드 120Ω</text>
+<circle cx="800" cy="1360" r="7" fill="#c00000"/>
+<polyline points="800,1360 800,1380" fill="none" stroke="#c00000" stroke-width="3"/>
+<polyline points="784,1380 816,1380" fill="none" stroke="#c00000" stroke-width="4"/>
+<polyline points="784,1389 816,1389" fill="none" stroke="#c00000" stroke-width="4"/>
+<polyline points="800,1389 800,1400" fill="none" stroke="#c00000" stroke-width="3"/>
+<polyline points="782,1400 818,1400" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="789,1407 811,1407" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="796,1414 804,1414" fill="none" stroke="#222" stroke-width="3"/>
+<text x="824" y="1388" font-size="19" fill="#c00000" text-anchor="start" dominant-baseline="central" font-weight="bold">100nF</text>
+<circle cx="980" cy="1360" r="7" fill="#c00000"/>
+<polyline points="980,1360 980,1380" fill="none" stroke="#c00000" stroke-width="3"/>
+<polyline points="964,1380 996,1380" fill="none" stroke="#c00000" stroke-width="4"/>
+<polyline points="964,1389 996,1389" fill="none" stroke="#c00000" stroke-width="4"/>
+<polyline points="980,1389 980,1400" fill="none" stroke="#c00000" stroke-width="3"/>
+<polyline points="962,1400 998,1400" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="969,1407 991,1407" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="976,1414 984,1414" fill="none" stroke="#222" stroke-width="3"/>
+<text x="1004" y="1388" font-size="19" fill="#c00000" text-anchor="start" dominant-baseline="central" font-weight="bold">10µF</text>
+<rect x="30" y="1495" width="900" height="340" rx="12" fill="none" stroke="#c00000" stroke-width="2"/>
+<text x="55" y="1525" font-size="25" fill="#c00000" text-anchor="start" dominant-baseline="central" font-weight="bold">A. 백라이트 버퍼</text>
+<rect x="55" y="1675" width="130" height="50" rx="8" fill="#fff" stroke="#0a58ca" stroke-width="3"/>
+<text x="120" y="1700" font-size="24" fill="#0a58ca" text-anchor="middle" dominant-baseline="central" font-weight="bold">PB1</text>
+<polyline points="185,1700 420,1700" fill="none" stroke="#0a58ca" stroke-width="4"/>
+<circle cx="240" cy="1700" r="7" fill="#0a58ca"/>
+<polyline points="240,1700 240,1780" fill="none" stroke="#c00000" stroke-width="3"/>
+<rect x="229" y="1722" width="22" height="42" rx="4" fill="#fff" stroke="#c00000" stroke-width="3"/>
+<polyline points="222,1780 258,1780" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="229,1787 251,1787" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="236,1794 244,1794" fill="none" stroke="#222" stroke-width="3"/>
+<text x="262" y="1743" font-size="19" fill="#c00000" text-anchor="start" dominant-baseline="central" font-weight="bold">10k</text>
+<rect x="292" y="1687" width="76" height="26" rx="4" fill="#fff" stroke="#c00000" stroke-width="3"/>
+<text x="330" y="1672" font-size="19" fill="#c00000" text-anchor="middle" dominant-baseline="central" font-weight="bold">1k</text>
+<rect x="420" y="1670" width="100" height="60" rx="8" fill="#fff" stroke="#222" stroke-width="3"/>
+<text x="470" y="1691" font-size="22" fill="#222" text-anchor="middle" dominant-baseline="central" font-weight="bold">Q1</text>
+<text x="470" y="1715" font-size="17" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">2N3904</text>
+<polyline points="470,1730 470,1780" fill="none" stroke="#222" stroke-width="4"/>
+<polyline points="452,1780 488,1780" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="459,1787 481,1787" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="466,1794 474,1794" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="470,1670 470,1620 610,1620" fill="none" stroke="#222" stroke-width="4"/>
+<circle cx="545" cy="1620" r="7" fill="#222"/>
+<polyline points="545,1620 545,1555" fill="none" stroke="#c00000" stroke-width="3"/>
+<rect x="534" y="1570" width="22" height="36" rx="4" fill="#fff" stroke="#c00000" stroke-width="3"/>
+<polyline points="525,1555 565,1555" fill="none" stroke="#c00000" stroke-width="4"/>
+<text x="575" y="1555" font-size="17" fill="#c00000" text-anchor="start" dominant-baseline="central" font-weight="normal">3.3V</text>
+<text x="524" y="1590" font-size="19" fill="#c00000" text-anchor="end" dominant-baseline="central" font-weight="bold">10k</text>
+<rect x="610" y="1592" width="120" height="60" rx="8" fill="#fff" stroke="#222" stroke-width="3"/>
+<text x="670" y="1611" font-size="22" fill="#222" text-anchor="middle" dominant-baseline="central" font-weight="bold">Q2</text>
+<text x="670" y="1636" font-size="17" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">AO3401</text>
+<polyline points="670,1592 670,1555" fill="none" stroke="#c00000" stroke-width="4"/>
+<polyline points="650,1555 690,1555" fill="none" stroke="#c00000" stroke-width="4"/>
+<text x="700" y="1555" font-size="17" fill="#c00000" text-anchor="start" dominant-baseline="central" font-weight="normal">3.3V</text>
+<polyline points="670,1652 670,1700 850,1700" fill="none" stroke="#0a58ca" stroke-width="4"/>
+<rect x="742" y="1687" width="76" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="780" y="1672" font-size="19" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">4.7~10Ω</text>
+<text x="855" y="1700" font-size="22" fill="#0a58ca" text-anchor="start" dominant-baseline="central" font-weight="bold">J2-8</text>
+<text x="410" y="1684" font-size="16" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">B</text>
+<text x="482" y="1656" font-size="16" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">C</text>
+<text x="482" y="1745" font-size="16" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">E</text>
+<text x="598" y="1605" font-size="16" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">G</text>
+<text x="685" y="1578" font-size="16" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">S</text>
+<text x="685" y="1670" font-size="16" fill="#666" text-anchor="middle" dominant-baseline="central" font-weight="normal">D</text>
+<rect x="955" y="1495" width="515" height="340" rx="12" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="980" y="1525" font-size="24" fill="#222" text-anchor="start" dominant-baseline="central" font-weight="bold">B. 기존 SPI Flash (보드 내장)</text>
+<rect x="1270" y="1590" width="170" height="215" rx="4" fill="#f5f5f5" stroke="#222" stroke-width="3"/>
+<text x="985" y="1620" font-size="23" fill="#666" text-anchor="start" dominant-baseline="central" font-weight="bold">PB2</text>
+<polyline points="1055,1620 1270,1620" fill="none" stroke="#666" stroke-width="4"/>
+<text x="1290" y="1620" font-size="22" fill="#666" text-anchor="start" dominant-baseline="central" font-weight="normal">CS</text>
+<text x="985" y="1672" font-size="23" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="bold">PA5</text>
+<polyline points="1055,1672 1270,1672" fill="none" stroke="#7a2fd0" stroke-width="4"/>
+<text x="1290" y="1672" font-size="22" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="normal">CLK</text>
+<text x="985" y="1724" font-size="23" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="bold">PA7</text>
+<polyline points="1055,1724 1270,1724" fill="none" stroke="#7a2fd0" stroke-width="4"/>
+<text x="1290" y="1724" font-size="22" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="normal">DI</text>
+<text x="985" y="1776" font-size="23" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="bold">PA6</text>
+<polyline points="1055,1776 1270,1776" fill="none" stroke="#7a2fd0" stroke-width="4"/>
+<text x="1290" y="1776" font-size="22" fill="#7a2fd0" text-anchor="start" dominant-baseline="central" font-weight="normal">DO</text>
+<circle cx="1150" cy="1620" r="7" fill="#666"/>
+<polyline points="1150,1620 1150,1568" fill="none" stroke="#666" stroke-width="3"/>
+<rect x="1140" y="1578" width="20" height="30" rx="4" fill="#fff" stroke="#666" stroke-width="3" stroke-dasharray="7 5"/>
+<polyline points="1134,1568 1166,1568" fill="none" stroke="#c00000" stroke-width="4"/>
+<text x="1128" y="1568" font-size="16" fill="#c00000" text-anchor="end" dominant-baseline="central" font-weight="normal">3.3V</text>
+<text x="1170" y="1593" font-size="19" fill="#666" text-anchor="start" dominant-baseline="central" font-weight="normal">10k 확인 후</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToxNjE0NmFhMS0xOTEzLTQ2MzQtODc5OC01ZDc3NTM3YjcxOTUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaNwmtWHNmZKUO73jKSeSLsAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiMWE3NmQxMC1lY2YxLTQzMjktOWY1OS0yNTA5ZDk1ZjhkNjlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo5cfagafvZaugGTPoaxgOnwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggtRLNtAE3qDBuW6ym3fL29B243AwuD5nrEutf4XKaffqkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaIrnMsbTZ6BSUAGglvvPEYwAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIKajEAfeMF6Q0/d7BonKzS+TSCwSw/EhGnbiBbhi12bFZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GW60Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjE2MTQ2YWExLTE5MTMtNDYzNC04Nzk4LTVkNzc1MzdiNzE5NS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjJjNGRjMmZlLWNkNzUtNGE0Zi04NTMwLTljOWI3ODM4NGIxZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC1Es20ATeoMG5brKbd8vb0HbjcDC4PmesS61/hcpp9+qJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggbazTSSyI5Z6WhhSPyS4Q+6kgiS3tLaHQkq6tDxh4IMGiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggbBtAb0Erj3h0rAUEE4BYFGQcS3PbAtzUVMvqw7E9aSt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKKiBDjisAxDov4zrzPARXHz17YOjOORGg3cB7H4ATisTe2zJCoQ3hJm8VS2wKJQFfp5vJprBu5Sb8tlJam60ZQ=</c2pa:manifest></metadata></svg>
